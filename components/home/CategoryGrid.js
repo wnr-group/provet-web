@@ -5,7 +5,7 @@ import Reveal, { RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { Parallax, Tilt } from "@/components/motion/effects";
 import { categoryTheme } from "@/lib/categoryTheme";
 import RangeLogo from "@/components/ui/RangeLogo";
-import Pic from "@/components/ui/Pic";
+import FallbackPic from "@/components/ui/FallbackPic";
 
 const FALLBACK_IMG =
   "https://images.unsplash.com/photo-1589922583749-6b8473a85048?auto=format&fit=crop&w=1200&h=900&q=80";
@@ -98,8 +98,9 @@ function RangePanel({ category, override = {} }) {
           it reads as a window onto the scene rather than a flat card. It is
           taller than the card, so the drift never shows an edge. */}
       <Parallax distance={22} className="absolute -inset-y-8 inset-x-0 -z-10">
-        <Pic
-          src={override.image || category.image || FALLBACK_IMG}
+        <FallbackPic
+          src={override.image || category.image}
+          fallback={FALLBACK_IMG}
           alt=""
           sizes="(min-width: 1024px) 380px, (min-width: 640px) 48vw, 92vw"
           className="h-full w-full object-cover brightness-105 saturate-110 transition-transform duration-1000 ease-out group-hover:scale-105"

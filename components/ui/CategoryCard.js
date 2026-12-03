@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import Pic from "@/components/ui/Pic";
+import FallbackPic from "@/components/ui/FallbackPic";
 import RangeLogo from "@/components/ui/RangeLogo";
 import { categoryTheme } from "@/lib/categoryTheme";
 
@@ -26,8 +26,9 @@ export default function CategoryCard({ category }) {
           lifts - two speeds in one gesture, which is what stops a grid of six
           identical tiles feeling flat on hover. */}
       <div className="h-[72px] w-[72px] shrink-0 overflow-hidden rounded-2xl bg-mist-100 ring-4 ring-mist-50 transition duration-300 group-hover:ring-accent-100">
-        <Pic
-          src={category.image || ICON_FALLBACK}
+        <FallbackPic
+          src={category.image}
+          fallback={ICON_FALLBACK}
           alt=""
           sizes="72px"
           widths={[96, 128, 256]}
