@@ -7,6 +7,12 @@ import { categoryTheme } from "@/lib/categoryTheme";
 const ICON_FALLBACK =
   "https://images.unsplash.com/photo-1598016717029-026340d417d4?auto=format&fit=crop&w=300&h=300&q=80";
 
+// A range with its own stand-in picture, used when its uploaded one is missing.
+// Blunova's is the shrimp photo from the homepage's aquaculture banner.
+const RANGE_FALLBACKS = {
+  blunova: "https://idunefhzkgfcpwqwefbr.supabase.co/storage/v1/object/public/uploads/1795438786915-e403b8398fbe.png",
+};
+
 export default function CategoryCard({ category }) {
   const logo = category.logo || categoryTheme(category).logo;
   return (
@@ -28,7 +34,7 @@ export default function CategoryCard({ category }) {
       <div className="h-[72px] w-[72px] shrink-0 overflow-hidden rounded-2xl bg-mist-100 ring-4 ring-mist-50 transition duration-300 group-hover:ring-accent-100">
         <FallbackPic
           src={category.image}
-          fallback={ICON_FALLBACK}
+          fallback={RANGE_FALLBACKS[category.slug] || ICON_FALLBACK}
           alt=""
           sizes="72px"
           widths={[96, 128, 256]}
