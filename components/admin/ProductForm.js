@@ -32,7 +32,7 @@ const emptyForm = {
 // that way here too.
 const DETAIL_FIELDS = [
   { key: "composition", label: "Composition", placeholder: "e.g. Each kg contains Avilamycin 100 g." },
-  { key: "uses", label: "Uses", placeholder: "Indications and benefits, one per line." },
+  { key: "uses", label: "Uses & Benefits", placeholder: "Indications and benefits, one per line." },
   { key: "dosage", label: "Dosage & administration", placeholder: "e.g. 1000 g per MT of feed, mixed thoroughly before use." },
   { key: "applications", label: "Target species", placeholder: "e.g. Broilers, layers, breeders." },
 ];

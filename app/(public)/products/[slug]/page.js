@@ -21,7 +21,7 @@ const FALLBACK_IMG =
 // copy become tabs.
 const DETAIL_FIELDS = [
   { key: "composition", title: "Composition" },
-  { key: "uses", title: "Uses" },
+  { key: "uses", title: "Uses & Benefits" },
   { key: "dosage", title: "Dosage & Administration" },
   { key: "applications", title: "Target Species" },
 ];
