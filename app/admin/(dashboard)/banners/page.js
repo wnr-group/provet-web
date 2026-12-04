@@ -98,8 +98,8 @@ export default function BannersAdmin() {
       setFormError("Choose a video for this slide, or switch its background to Photo.");
       return;
     }
-    if (!form.image) {
-      setFormError(isVideo ? "Add a poster image for the video." : "Add a photo for this slide.");
+    if (!isVideo && !form.image) {
+      setFormError("Add a photo for this slide.");
       return;
     }
     // A photo slide saves no video, so switching back to Photo really does
@@ -321,9 +321,8 @@ export default function BannersAdmin() {
                     )}
                   </Field>
                   <Field
-                    label="Poster image"
-                    required
-                    hint="Shown while the video loads, and instead of it for visitors who prefer less motion."
+                    label="Poster image (optional)"
+                    hint="Shown while the video loads, and instead of it for visitors who prefer less motion. Without one they see a plain dark background."
                   >
                     <ImagePicker value={form.image} onChange={(image) => set({ image })} />
                   </Field>

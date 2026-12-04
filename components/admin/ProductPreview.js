@@ -11,7 +11,7 @@ import ProductTabs from "@/components/catalogue/ProductTabs";
 // as DETAIL_FIELDS in app/(public)/products/[slug]/page.js.
 const DETAIL_FIELDS = [
   { key: "composition", title: "Composition" },
-  { key: "uses", title: "Uses" },
+  { key: "uses", title: "Uses & Benefits" },
   { key: "dosage", title: "Dosage & Administration" },
   { key: "applications", title: "Target Species" },
 ];

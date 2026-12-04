@@ -426,3 +426,8 @@ button.card {
 @media (prefers-reduced-motion: reduce) {
   .mask-mount, .mask-mount-zoom { animation: none; }
 }
+
+/* Sideways scroll entrances (components/motion/ScrollEffects.js) must never
+   widen the page. */
+main,
+.scroll-scene { overflow-x: clip; }

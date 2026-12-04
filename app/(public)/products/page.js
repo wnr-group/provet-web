@@ -14,9 +14,14 @@ import BrochureDownload from "@/components/products/BrochureDownload";
 import { brochureAvailable } from "@/lib/brochureSettings";
 import { CatalogueNavigationProvider, PendingResults } from "@/components/catalogue/CatalogueNavigation";
 import { categoryTheme, rangeThemeVars } from "@/lib/categoryTheme";
+import BookletRequest from "@/components/products/BookletRequest";
+
+// Product groups that list no products online: visitors are sent to the
+// booklets page to request one instead.
+const BOOKLET_GROUPS = ["injectables"];
 
 const LIMIT = 12;
-const SORTS = ["newest", "name"];
+const SORTS = ["name", "newest"];
 
 // " across three specialist ranges: Avinova for poultry, Blunova for aquaculture
 // and Bovinova for cattle", from the ranges as they are now, so a new range
@@ -51,7 +56,7 @@ export default async function Products({ searchParams }) {
   const category = params.category || "";
   const search = params.search || "";
   const page = Math.max(1, Number(params.page) || 1);
-  const sort = SORTS.includes(params.sort) ? params.sort : "newest";
+  const sort = SORTS.includes(params.sort) ? params.sort : "name";
   const view = params.view === "list" ? "list" : "grid";
 
   const [baseTree, result, brochure, homeContent] = await Promise.all([
@@ -78,6 +83,9 @@ export default async function Products({ searchParams }) {
   const activeSubcategory = active?.subcategory || null;
   const activeNode = activeSubcategory || activeCategory;
   const theme = categoryTheme(activeCategory);
+  // A booklet-only group with nothing listed gets the request panel in place
+  // of the product count, toolbar and empty list.
+  const bookletOnly = !search && !result.total && BOOKLET_GROUPS.includes(activeSubcategory?.slug);
 
   // The filters in force, as chips above the products. Removing a product
   // group steps back up to its range; removing the range shows every range.
@@ -100,7 +108,6 @@ export default async function Products({ searchParams }) {
           activeCategory?.description ||
           `Explore Provet's complete catalogue${rangesSentence(tree)}. From anticoccidials, growth promoters and probiotics to mineral mixtures, feed additives and water-quality solutions, every formulation is research-based and backed by our technical services and support.`
         }
-        count={result.total}
         logo={activeCategory ? { logo: theme.logo, alt: activeCategory.name, asTitle: !activeSubcategory } : null}
         // The range's own photo from the admin; for the whole catalogue, the
         // ranges' photos (the header shows the first two that are set).
@@ -138,68 +145,69 @@ export default async function Products({ searchParams }) {
             activeSubcategoryId={activeSubcategory?.id}
             category={category}
             search={search}
-            total={result.total}
           />
 
           <PendingResults>
-            <ProductsToolbar
-              shown={result.items.length}
-              total={result.total}
-              page={page}
-              limit={LIMIT}
-              sort={sort}
-              view={view}
-              chips={chips}
-            />
-            {result.items.length ? (
-              <>
-                {/* Keyed on the query, so the products fade in afresh whenever
-                    the filter, search, sort, view or page changes - a visible
-                    answer to the click. mode="mount" because they are above
-                    the fold. */}
-                {view === "list" ? (
-                  <div className="overflow-hidden rounded-xl border border-brand-100">
-                    <ProductListHeader />
-                    <RevealGroup
-                      key={`${category}|${search}|${sort}|${page}|list`}
-                      mode="mount"
-                      stagger={0.025}
-                      className="divide-y divide-brand-100"
-                    >
-                      {result.items.map((p) => (
-                        <RevealItem key={p.id} distance={8} duration={0.3}>
-                          <ProductRow product={p} />
-                        </RevealItem>
-                      ))}
-                    </RevealGroup>
-                  </div>
-                ) : (
-                  <RevealGroup
-                    key={`${category}|${search}|${sort}|${page}|grid`}
-                    mode="mount"
-                    stagger={0.03}
-                    className="grid grid-cols-1 gap-x-4 gap-y-6 min-[480px]:grid-cols-2 md:grid-cols-3 lg:gap-x-5 lg:gap-y-8 xl:grid-cols-4"
-                  >
-                    {result.items.map((p) => (
-                      <RevealItem key={p.id} className="h-full" distance={10} duration={0.35}>
-                        <CatalogueCard product={p} />
-                      </RevealItem>
-                    ))}
-                  </RevealGroup>
-                )}
-                <ProductsPagination page={page} totalPages={totalPages} />
-              </>
+            {bookletOnly ? (
+              <BookletRequest group={activeSubcategory.name} />
             ) : (
-              // A search with no matches, or a range or product group just
-              // added in the admin that has no products yet.
-              <EmptyState
-                title={search || !activeNode ? "No products found" : `No products in ${activeNode.name} yet`}
-                description={
-                  search || !activeNode
-                    ? "Try a different search term, or choose another range or product group."
-                    : "Products added to it in the admin will appear here. Meanwhile, browse the other ranges above."
-                }
-              />
+              <>
+                <ProductsToolbar
+                  sort={sort}
+                  view={view}
+                  chips={chips}
+                />
+                {result.items.length ? (
+                  <>
+                    {/* Keyed on the query, so the products fade in afresh whenever
+                        the filter, search, sort, view or page changes - a visible
+                        answer to the click. mode="mount" because they are above
+                        the fold. */}
+                    {view === "list" ? (
+                      <div className="overflow-hidden rounded-xl border border-brand-100">
+                        <ProductListHeader />
+                        <RevealGroup
+                          key={`${category}|${search}|${sort}|${page}|list`}
+                          mode="mount"
+                          stagger={0.025}
+                          className="divide-y divide-brand-100"
+                        >
+                          {result.items.map((p) => (
+                            <RevealItem key={p.id} distance={8} duration={0.3}>
+                              <ProductRow product={p} />
+                            </RevealItem>
+                          ))}
+                        </RevealGroup>
+                      </div>
+                    ) : (
+                      <RevealGroup
+                        key={`${category}|${search}|${sort}|${page}|grid`}
+                        mode="mount"
+                        stagger={0.03}
+                        className="grid grid-cols-1 gap-x-4 gap-y-6 min-[480px]:grid-cols-2 md:grid-cols-3 lg:gap-x-5 lg:gap-y-8 xl:grid-cols-4"
+                      >
+                        {result.items.map((p) => (
+                          <RevealItem key={p.id} className="h-full" distance={10} duration={0.35}>
+                            <CatalogueCard product={p} />
+                          </RevealItem>
+                        ))}
+                      </RevealGroup>
+                    )}
+                    <ProductsPagination page={page} totalPages={totalPages} />
+                  </>
+                ) : (
+                  // A search with no matches, or a range or product group just
+                  // added in the admin that has no products yet.
+                  <EmptyState
+                    title={search || !activeNode ? "No products found" : `No products in ${activeNode.name} yet`}
+                    description={
+                      search || !activeNode
+                        ? "Try a different search term, or choose another range or product group."
+                        : "Products added to it in the admin will appear here. Meanwhile, browse the other ranges above."
+                    }
+                  />
+                )}
+              </>
             )}
           </PendingResults>
         </div>

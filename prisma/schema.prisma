@@ -107,7 +107,7 @@ model Banner {
   subtitle  String?
   image     String
   // Set when the slide's background is a video rather than its photo. The
-  // image stays required: it is the video's poster, shown while it loads
+  // image is then its optional poster (empty for none), shown while it loads
   // and instead of it for visitors who prefer reduced motion.
   video     String?
   ctaText   String?

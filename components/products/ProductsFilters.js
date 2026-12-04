@@ -25,8 +25,8 @@ const TYPEAHEAD_DELAY_MS = 350;
 // it.
 //
 // `tree` is navCategoryTree's output: ranges, each with its groups as
-// `children` (names, slugs and counts only).
-export default function ProductsFilters({ tree = [], activeCategoryId, activeSubcategoryId, category, search, total }) {
+// `children` (names and slugs).
+export default function ProductsFilters({ tree = [], activeCategoryId, activeSubcategoryId, category, search }) {
   const { navigate, isPending } = useCatalogueNavigation();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -240,18 +240,17 @@ export default function ProductsFilters({ tree = [], activeCategoryId, activeSub
               <ul className="mt-2 space-y-0.5">
                 {range && (
                   <li>
-                    <OptionButton active={!activeSubcategoryId} onClick={() => updateParams({ category: r.slug })} count={r.productCount}>
+                    <OptionButton active={!activeSubcategoryId} onClick={() => updateParams({ category: r.slug })}>
                       All {r.name}
                     </OptionButton>
                   </li>
                 )}
-                {/* Every group, a new empty one too (its count reads 0). */}
+                {/* Every group, a new empty one too. */}
                 {r.children.map((sub) => (
                   <li key={sub.id}>
                     <OptionButton
                       active={sub.id === activeSubcategoryId}
                       onClick={() => updateParams({ category: sub.slug })}
-                      count={sub.productCount}
                     >
                       {sub.name}
                     </OptionButton>
@@ -259,7 +258,7 @@ export default function ProductsFilters({ tree = [], activeCategoryId, activeSub
                 ))}
                 {!range && r.children.length === 0 && (
                   <li>
-                    <OptionButton active={false} onClick={() => updateParams({ category: r.slug })} count={r.productCount}>
+                    <OptionButton active={false} onClick={() => updateParams({ category: r.slug })}>
                       All {r.name}
                     </OptionButton>
                   </li>
@@ -273,7 +272,7 @@ export default function ProductsFilters({ tree = [], activeCategoryId, activeSub
         {/* Drawer footer: back to the results. */}
         <div className="border-t border-brand-100 p-4 lg:hidden">
           <button type="button" onClick={() => setDrawerOpen(false)} className="btn-primary w-full">
-            {isPending ? "Updating…" : `Show ${total} ${total === 1 ? "product" : "products"}`}
+            {isPending ? "Updating…" : "Show products"}
           </button>
         </div>
       </div>
@@ -290,17 +289,16 @@ function SectionLabel({ children, htmlFor }) {
   );
 }
 
-// One product group: its name on one line (the full name on hover when cut
-// short) and its count at the end. The chosen one fills with the range's soft
+// One product group: its full name (wrapping onto a second line when long)
+// The chosen one fills with the range's soft
 // colour, with an accent bar on its left edge and a tick.
-function OptionButton({ active, onClick, count, disabled = false, children }) {
+function OptionButton({ active, onClick, disabled = false, children }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
       aria-pressed={active}
-      title={typeof children === "string" ? children : undefined}
       className={clsx(
         "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition disabled:cursor-not-allowed disabled:opacity-40 lg:py-1.5 lg:text-[13px]",
         active
@@ -308,12 +306,8 @@ function OptionButton({ active, onClick, count, disabled = false, children }) {
           : "text-ink-soft enabled:hover:bg-(--range-soft)/60 enabled:hover:text-(--range-text)"
       )}
     >
-      <span className="min-w-0 flex-1 truncate">{children}</span>
-      {active ? (
-        <Check size={14} className="shrink-0" aria-hidden="true" />
-      ) : (
-        typeof count === "number" && <span className="shrink-0 text-[11px] tabular-nums text-ink-soft/70">{count}</span>
-      )}
+      <span className="min-w-0 flex-1 break-words">{children}</span>
+      {active && <Check size={14} className="shrink-0" aria-hidden="true" />}
     </button>
   );
 }

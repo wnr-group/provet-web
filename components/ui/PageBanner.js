@@ -2,7 +2,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import { ChevronRight } from "lucide-react";
 import Reveal from "@/components/motion/Reveal";
-import { DrawLine, MaskReveal, Parallax, ScrollDrift, SplitText, Tilt } from "@/components/motion/effects";
+import { DrawLine, MaskReveal, Parallax, ScrollDrift, SplitText } from "@/components/motion/effects";
 import { Enter } from "@/components/sections/entrances";
 import Pic from "@/components/ui/Pic";
 
@@ -13,11 +13,12 @@ import Pic from "@/components/ui/Pic";
 // different composition per kind of page, so moving between pages never
 // feels like the same template with new text:
 //
-//   layered     About Us - a dark band; the page photo and a second one
-//               overlap at different depths with a floating stat card, and
-//               the stack shifts in 3D with the pointer.
-//   asymmetric  Who We Are - a light band; the page photo large and offset,
+//   layered     About Us - a light band; the page photo and a second one side
+//               by side with the figure beneath, nothing overlapping.
+//   asymmetric  the default - a light band; the page photo large and offset,
 //               a second photo overlapping its corner.
+//   split       Who We Are - a light band: the words left, a large photo right
+//               with a second one inset.
 //   editorial   Core Values, Media, Search - oversized headline, a hairline,
 //               then the intro beside a wide photo strip. Pure typography
 //               when the page has no photo.
@@ -129,68 +130,52 @@ const Photo = ({ src, alt = "", className, secondary = false }) =>
 
 function Layered({ crumb, title, description, image, imageAlt, secondaryImage, chip, children }) {
   return (
-    <section className="relative isolate overflow-hidden bg-brand-600 text-white">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-40 top-0 -z-10 h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.14),transparent_65%)]"
-      />
-      <div className="container-page grid items-center gap-10 py-12 sm:py-14 lg:grid-cols-2">
-        {/* Motion: the headline rises word by word; on scroll the copy lifts
-            away faster than the picture beside it. */}
-        <ScrollDrift y={-50} fade={0.4}>
-          <Reveal mode="mount" distance={10}>{crumb("dark")}</Reveal>
+    <section className="relative isolate overflow-hidden bg-gradient-to-br from-brand-100 via-[#f7f5fd] to-[#fdeaf3]">
+      <DualGlow />
+      <div className="container-page grid items-center gap-10 py-10 sm:py-12 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <Reveal mode="mount" distance={10}>{crumb("light")}</Reveal>
           <SplitText
             as="h1"
             mode="mount"
             text={title}
-            className="mt-5 block text-balance font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl"
+            className="mt-5 block text-balance font-display text-3xl font-extrabold leading-[1.1] tracking-tight text-brand-900 sm:text-4xl lg:text-5xl"
           />
           <Reveal mode="mount" delay={0.3} distance={12}>
-            {description && <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-brand-100">{description}</p>}
+            <DualRule className="mt-5" />
+            {description && <p className="mt-5 max-w-lg text-pretty text-lg leading-relaxed text-ink-soft">{description}</p>}
             <Actions>{children}</Actions>
           </Reveal>
-        </ScrollDrift>
+        </div>
 
-        {/* Three planes at different depths - the second photo set back, the
-            page photo in front, the stat card nearest - each arriving from
-            its own depth in turn, then separating as the stack tilts toward
-            the pointer and drifting slower than the copy on scroll. */}
-        <ScrollDrift y={30} className="hidden md:block">
-          <Tilt max={8} lift={1.02} className="relative h-[24rem] lg:h-[26rem]">
-            <div className="relative h-full w-full [transform-style:preserve-3d]">
+        {/* The two photographs and the figure each keep their own space: the
+            page photo tall, the second one beside it with the figure below. */}
+        <div className="grid gap-4 sm:h-[24rem] sm:grid-cols-5 lg:col-span-7">
+          <Enter preset="depth" delay={0.15} className={clsx("h-64 overflow-hidden rounded-3xl shadow-card sm:h-full", secondaryImage || chip ? "sm:col-span-3" : "sm:col-span-5")}>
+            <Photo src={image} alt={imageAlt} />
+          </Enter>
+          {(secondaryImage || chip) && (
+            <div className="flex min-h-0 flex-col gap-4 sm:col-span-2">
               {secondaryImage && (
-                <div className="absolute right-0 top-0 h-[68%] w-[58%] [transform:translateZ(-40px)]">
-                  <Enter preset="depth" delay={0.1} className="h-full w-full overflow-hidden rounded-3xl opacity-90 ring-1 ring-white/10">
-                    <Photo src={secondaryImage} secondary />
-                  </Enter>
-                </div>
-              )}
-              <div className="absolute bottom-0 left-0 h-[74%] w-[70%] [transform:translateZ(30px)]">
-                <Enter
-                  preset="depth"
-                  delay={0.3}
-                  className="h-full w-full overflow-hidden rounded-3xl shadow-[0_40px_70px_-30px_rgba(0,0,0,0.7)] ring-1 ring-white/15"
-                >
-                  <Photo src={image} alt={imageAlt} />
+                <Enter preset="depth" delay={0.3} className="h-48 min-h-0 overflow-hidden rounded-3xl shadow-card sm:h-auto sm:flex-1">
+                  <Photo src={secondaryImage} secondary />
                 </Enter>
-              </div>
+              )}
               {chip && (
-                <div className="absolute bottom-[12%] right-[4%] [transform:translateZ(80px)]">
-                  <Enter preset="pop" delay={0.65} className="rounded-2xl bg-white px-5 py-4 text-ink shadow-[0_24px_40px_-16px_rgba(0,0,0,0.5)]">
-                    <p className="font-display text-3xl font-extrabold leading-none text-brand-700">{chip.value}</p>
-                    <p className="mt-1.5 text-xs font-medium text-ink-soft">{chip.label}</p>
-                  </Enter>
-                </div>
+                <Enter preset="pop" delay={0.55} className="rounded-3xl bg-brand-600 px-6 py-5 text-white shadow-card">
+                  <p className="font-display text-3xl font-extrabold leading-none">{chip.value}</p>
+                  <p className="mt-2 text-sm text-brand-100">{chip.label}</p>
+                </Enter>
               )}
             </div>
-          </Tilt>
-        </ScrollDrift>
+          )}
+        </div>
       </div>
     </section>
   );
 }
 
-// ---- asymmetric: Who We Are ---------------------------------------------------
+// ---- asymmetric: the default --------------------------------------------------
 
 function Asymmetric({ crumb, title, description, image, imageAlt, secondaryImage, chip, children }) {
   return (
@@ -238,6 +223,51 @@ function Asymmetric({ crumb, title, description, image, imageAlt, secondaryImage
                 </Parallax>
               )}
             </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+// ---- split: Who We Are ----------------------------------------------------------
+
+// A light, airy banner: the words on the left, a large photo on the right with a
+// second one inset inside it (below the words on smaller screens).
+function Split({ crumb, title, description, image, imageAlt, secondaryImage, chip, children }) {
+  return (
+    <section className="relative isolate overflow-hidden bg-mist-50">
+      <DualGlow />
+      <div className="container-page grid items-center gap-8 py-8 sm:py-10 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <Reveal mode="mount" distance={10}>{crumb("light")}</Reveal>
+          <SplitText
+            as="h1"
+            mode="mount"
+            text={title}
+            className="mt-4 block text-balance font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-brand-900 sm:text-5xl lg:text-6xl"
+          />
+          <Reveal mode="mount" delay={0.3} distance={12}>
+            <DualRule className="mt-5" />
+            {description && <p className="mt-4 max-w-lg text-pretty text-lg leading-relaxed text-ink-soft">{description}</p>}
+            <Actions>{children}</Actions>
+            <Stat chip={chip} className="mt-6 max-w-xs" />
+          </Reveal>
+        </div>
+
+        {/* One large photo with the second framed wholly inside it. */}
+        {image && (
+          <div className="relative h-64 overflow-hidden rounded-[2rem] shadow-card sm:h-[24rem] lg:col-span-7">
+            <MaskReveal mode="mount" direction="up" wrapperClassName="h-full" className="h-full w-full">
+              <Photo src={image} alt={imageAlt} className="object-[70%_20%]" />
+            </MaskReveal>
+            {secondaryImage && (
+              <div className="absolute bottom-4 left-4 aspect-[4/3] w-[36%] overflow-hidden rounded-2xl ring-4 ring-white sm:bottom-6 sm:left-6 sm:w-[34%]">
+                <MaskReveal mode="mount" direction="circle" delay={0.45} wrapperClassName="h-full" className="h-full w-full">
+                  <Photo src={secondaryImage} secondary />
+                </MaskReveal>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -458,6 +488,7 @@ function Product({ crumb, title, description, chip, media, tone = "#393185", chi
 const VARIANTS = {
   layered: Layered,
   asymmetric: Asymmetric,
+  split: Split,
   editorial: Editorial,
   oversized: Oversized,
   immersive: Immersive,

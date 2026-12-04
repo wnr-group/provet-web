@@ -2,6 +2,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ScrollProgress from "@/components/motion/ScrollProgress";
 import BackToTop from "@/components/motion/BackToTop";
+import ScrollEffects from "@/components/motion/ScrollEffects";
 import { getCategoryTree } from "@/lib/data";
 import { navCategoryTree } from "@/lib/categoryTree";
 
@@ -18,6 +19,7 @@ export default async function PublicLayout({ children }) {
       <main className="flex-1">{children}</main>
       <Footer />
       <BackToTop />
+      <ScrollEffects />
     </div>
   );
 }

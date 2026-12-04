@@ -10,6 +10,8 @@ import TopBrands from "@/components/home/TopBrands";
 import Stats from "@/components/home/Stats";
 import Testimonials from "@/components/home/Testimonials";
 import CtaBanner from "@/components/home/CtaBanner";
+import KnowledgeCentre from "@/components/home/KnowledgeCentre";
+import VideoGallery from "@/components/home/VideoGallery";
 
 // Without this, Next.js prerenders this page once at build time (no
 // searchParams/cookies/etc. here to trigger dynamic rendering automatically)
@@ -94,12 +96,24 @@ export default async function Home() {
           anywhere among the built-in ones. */}
       {homeLayout(homeSectionOrder(content), added).map((entry) =>
         entry.added ? (
-          <PageSections key={entry.key} sections={[entry.added]} offset={entry.addedIndex} flat />
+          entry.added.type === "imageCards" && entry.added.config?.imageStyle === "accordion" ? (
+      <KnowledgeCentre key={entry.key} section={entry.added} />
+    ) : entry.added.type === "videos" ? (
+      <VideoGallery key={entry.key} section={entry.added} />
+    ) : (
+      <PageSections key={entry.key} sections={[entry.added]} offset={entry.addedIndex} flat />
+    )
         ) : (
-          renderSection(entry.block)
+          <div key={entry.key} className="scroll-scene">
+            {renderSection(entry.block)}
+          </div>
         )
       )}
-      {cta && <CtaBanner title={cta.title || undefined} body={cta.body} />}
+      {cta && (
+        <div className="scroll-scene">
+          <CtaBanner title={cta.title || undefined} body={cta.body} />
+        </div>
+      )}
     </>
   );
 }

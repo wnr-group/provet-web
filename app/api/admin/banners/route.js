@@ -1,6 +1,6 @@
 const prisma = require("../../../../lib/prisma");
 const { requireAdmin } = require("../../../../lib/requireAdmin");
-const { bannerSchema } = require("../../../../lib/bannerSchema");
+const { bannerSchema, missingPhoto } = require("../../../../lib/bannerSchema");
 
 // GET /api/admin/banners - all banners, including inactive
 export async function GET() {
@@ -21,6 +21,9 @@ export async function POST(request) {
   if (!parsed.success) {
     return Response.json({ error: parsed.error.issues[0]?.message || "Invalid input" }, { status: 400 });
   }
+
+  const error = missingPhoto(parsed.data);
+  if (error) return Response.json({ error }, { status: 400 });
 
   const banner = await prisma.banner.create({ data: parsed.data });
   return Response.json(banner, { status: 201 });
