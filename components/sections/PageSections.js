@@ -1244,7 +1244,7 @@ export default function PageSections({ sections, offset = 0, flat = false, navy 
           <section
             key={section.key}
             className={clsx(
-              "relative overflow-hidden",
+              "scroll-scene relative overflow-hidden",
               openBand ? openBand.pad : isEditorialIntro ? "pb-2 pt-10 sm:pb-3 sm:pt-12" : flat ? "py-10 sm:py-12" : "py-12 sm:py-16",
               openBand ? openBand.bg : isCtaBand ? "bg-gradient-to-r from-brand-700 via-brand-600 to-brand-800" : isList ? (tinted ? "bg-mist-50/60" : "bg-white") : isMagazine ? "bg-white" : navy ? NAVY_CLASS[surfaces[index]] : flat ? (tinted ? "bg-brand-600 [&_h2]:text-white [&_.band-desc]:text-brand-100" : "bg-white") : tinted ? "bg-mist-50/60" : "bg-white"
             )}

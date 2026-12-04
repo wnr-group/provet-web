@@ -16,8 +16,10 @@ import Pic from "@/components/ui/Pic";
 //   layered     About Us - a dark band; the page photo and a second one
 //               overlap at different depths with a floating stat card, and
 //               the stack shifts in 3D with the pointer.
-//   asymmetric  Who We Are - a light band; the page photo large and offset,
+//   asymmetric  the default - a light band; the page photo large and offset,
 //               a second photo overlapping its corner.
+//   split       Who We Are - a light band: the words left, a large photo right
+//               with a second one inset.
 //   editorial   Core Values, Media, Search - oversized headline, a hairline,
 //               then the intro beside a wide photo strip. Pure typography
 //               when the page has no photo.
@@ -190,7 +192,7 @@ function Layered({ crumb, title, description, image, imageAlt, secondaryImage, c
   );
 }
 
-// ---- asymmetric: Who We Are ---------------------------------------------------
+// ---- asymmetric: the default --------------------------------------------------
 
 function Asymmetric({ crumb, title, description, image, imageAlt, secondaryImage, chip, children }) {
   return (
@@ -238,6 +240,51 @@ function Asymmetric({ crumb, title, description, image, imageAlt, secondaryImage
                 </Parallax>
               )}
             </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+// ---- split: Who We Are ----------------------------------------------------------
+
+// A light, airy banner: the words on the left, a large photo on the right with a
+// second one inset inside it (below the words on smaller screens).
+function Split({ crumb, title, description, image, imageAlt, secondaryImage, chip, children }) {
+  return (
+    <section className="relative isolate overflow-hidden bg-mist-50">
+      <DualGlow />
+      <div className="container-page grid items-center gap-8 py-8 sm:py-10 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <Reveal mode="mount" distance={10}>{crumb("light")}</Reveal>
+          <SplitText
+            as="h1"
+            mode="mount"
+            text={title}
+            className="mt-4 block text-balance font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-brand-900 sm:text-5xl lg:text-6xl"
+          />
+          <Reveal mode="mount" delay={0.3} distance={12}>
+            <DualRule className="mt-5" />
+            {description && <p className="mt-4 max-w-lg text-pretty text-lg leading-relaxed text-ink-soft">{description}</p>}
+            <Actions>{children}</Actions>
+            <Stat chip={chip} className="mt-6 max-w-xs" />
+          </Reveal>
+        </div>
+
+        {/* One large photo with the second framed wholly inside it. */}
+        {image && (
+          <div className="relative h-64 overflow-hidden rounded-[2rem] shadow-card sm:h-[24rem] lg:col-span-7">
+            <MaskReveal mode="mount" direction="up" wrapperClassName="h-full" className="h-full w-full">
+              <Photo src={image} alt={imageAlt} className="object-[70%_20%]" />
+            </MaskReveal>
+            {secondaryImage && (
+              <div className="absolute bottom-4 left-4 aspect-[4/3] w-[36%] overflow-hidden rounded-2xl ring-4 ring-white sm:bottom-6 sm:left-6 sm:w-[34%]">
+                <MaskReveal mode="mount" direction="circle" delay={0.45} wrapperClassName="h-full" className="h-full w-full">
+                  <Photo src={secondaryImage} secondary />
+                </MaskReveal>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -458,6 +505,7 @@ function Product({ crumb, title, description, chip, media, tone = "#393185", chi
 const VARIANTS = {
   layered: Layered,
   asymmetric: Asymmetric,
+  split: Split,
   editorial: Editorial,
   oversized: Oversized,
   immersive: Immersive,

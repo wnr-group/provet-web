@@ -96,10 +96,16 @@ export default async function Home() {
         entry.added ? (
           <PageSections key={entry.key} sections={[entry.added]} offset={entry.addedIndex} flat />
         ) : (
-          renderSection(entry.block)
+          <div key={entry.key} className="scroll-scene">
+            {renderSection(entry.block)}
+          </div>
         )
       )}
-      {cta && <CtaBanner title={cta.title || undefined} body={cta.body} />}
+      {cta && (
+        <div className="scroll-scene">
+          <CtaBanner title={cta.title || undefined} body={cta.body} />
+        </div>
+      )}
     </>
   );
 }

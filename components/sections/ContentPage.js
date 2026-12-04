@@ -15,7 +15,7 @@ const unsplash = (id, w = 1200, h = 900) =>
 // banner's title, intro and main photo stay the admin's (page settings); a
 // composition that pairs two photos takes its second from here.
 const BANNERS = {
-  "about/who-we-are": { variant: "asymmetric", secondaryImage: unsplash("1582719471384-894fbb16e074", 800, 600) },
+  "about/who-we-are": { variant: "split", secondaryImage: unsplash("1582719471384-894fbb16e074", 800, 600) },
   "about/core-values": { variant: "editorial" },
   "about/why-provet": { variant: "oversized" },
   careers: { variant: "immersive" },

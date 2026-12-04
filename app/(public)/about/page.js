@@ -64,12 +64,16 @@ export default async function About() {
         chip={{ value: "15+", label: "Years in animal health" }}
       />
 
-      <OurStory story={story} />
+      <div className="scroll-scene">
+        <OurStory story={story} />
+      </div>
 
-      <VisionMission vision={vision} mission={mission} />
+      <div className="scroll-scene">
+        <VisionMission vision={vision} mission={mission} />
+      </div>
 
       {values.length > 0 && (
-        <section className="bg-white">
+        <section className="scroll-scene bg-white">
           {/* Open, not boxed: the title and a picture on the left, the two values
               on the right as soft-tinted rows - the same arrangement as the
               Trial Reports lists. A light band, so the copy leads rather than a
@@ -107,12 +111,20 @@ export default async function About() {
         </section>
       )}
 
-      {whyUs && <WhyUs section={whyUs} figure={figure} />}
+      {whyUs && (
+        <div className="scroll-scene">
+          <WhyUs section={whyUs} figure={figure} />
+        </div>
+      )}
 
       {/* Sections added in Admin > Website Content > About Us. */}
       <PageSections navy offset={3} sections={added} />
 
-      {cta && <CtaBanner title={cta.title || undefined} body={cta.body} />}
+      {cta && (
+        <div className="scroll-scene">
+          <CtaBanner title={cta.title || undefined} body={cta.body} />
+        </div>
+      )}
     </div>
   );
 }

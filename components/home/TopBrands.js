@@ -57,7 +57,7 @@ function BrandTile({ product, tagline, placeholder = false }) {
     <Link
       href={placeholder ? "/products?category=bovinova" : `/products/${product.slug}`}
       style={rangeThemeVars(theme)}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-soft ring-1 ring-brand-100/70 transition duration-300 ease-out hover:-translate-y-1 hover:shadow-hover hover:ring-(--range-ring) focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-500"
+      className="group flex h-full flex-col overflow-hidden rounded-[2rem] bg-white shadow-soft ring-1 ring-brand-100/70 transition duration-300 ease-out hover:-translate-y-1 hover:shadow-hover hover:ring-(--range-ring) focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-500"
     >
       {/* The label artwork fills the tile's image area edge to edge. It is a
           wordmark across the middle of a square with a thin grey frame line
