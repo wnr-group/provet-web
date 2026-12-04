@@ -21,7 +21,7 @@ import BookletRequest from "@/components/products/BookletRequest";
 const BOOKLET_GROUPS = ["injectables"];
 
 const LIMIT = 12;
-const SORTS = ["newest", "name"];
+const SORTS = ["name", "newest"];
 
 // " across three specialist ranges: Avinova for poultry, Blunova for aquaculture
 // and Bovinova for cattle", from the ranges as they are now, so a new range
@@ -56,7 +56,7 @@ export default async function Products({ searchParams }) {
   const category = params.category || "";
   const search = params.search || "";
   const page = Math.max(1, Number(params.page) || 1);
-  const sort = SORTS.includes(params.sort) ? params.sort : "newest";
+  const sort = SORTS.includes(params.sort) ? params.sort : "name";
   const view = params.view === "list" ? "list" : "grid";
 
   const [baseTree, result, brochure, homeContent] = await Promise.all([
