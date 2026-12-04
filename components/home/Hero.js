@@ -287,7 +287,9 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
                 optimizer, so each screen gets a WebP at its own width rather
                 than the 2400px master; external URLs stay plain images. On a
                 video slide this is the poster, under the video. */}
-            <HeroPhoto src={slide.image || HERO_FALLBACK} eager />
+            {/* A video slide may have no poster: the section's own dark
+                background shows until the video plays. */}
+            {(slide.image || !slide.video) && <HeroPhoto src={slide.image || HERO_FALLBACK} eager />}
             {mountsVideo && (
               <video
                 ref={attachVideo}
@@ -322,7 +324,7 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
             of sight - the same size as the visible one, so when it fades in
             it comes from the cache instead of popping in half-way through
             the crossfade. */}
-        {slides.length > 1 && (
+        {slides.length > 1 && (next.image || !next.video) && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0">
             <HeroPhoto key={next.id ?? next.image} src={next.image || HERO_FALLBACK} />
           </div>

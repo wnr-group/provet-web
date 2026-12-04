@@ -1,6 +1,6 @@
 const prisma = require("../../../../../lib/prisma");
 const { requireAdmin } = require("../../../../../lib/requireAdmin");
-const { bannerSchema } = require("../../../../../lib/bannerSchema");
+const { bannerSchema, missingPhoto } = require("../../../../../lib/bannerSchema");
 
 // PUT /api/admin/banners/:id
 export async function PUT(request, { params }) {
@@ -16,6 +16,9 @@ export async function PUT(request, { params }) {
 
   const existing = await prisma.banner.findUnique({ where: { id } });
   if (!existing) return Response.json({ error: "Banner not found" }, { status: 404 });
+
+  const error = missingPhoto({ ...existing, ...parsed.data });
+  if (error) return Response.json({ error }, { status: 400 });
 
   const banner = await prisma.banner.update({ where: { id }, data: parsed.data });
   return Response.json(banner);
