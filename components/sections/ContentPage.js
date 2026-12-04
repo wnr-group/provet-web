@@ -77,7 +77,17 @@ const PAGE_LAYOUTS = {
   },
 };
 
+// Layouts chosen by a section's type rather than its key: page key -> type ->
+// layout. Why Provet shows its list as "pillars" and its ranges as "ranges".
+const TYPE_LAYOUTS = {
+  "about/why-provet": { list: "pillars", categoryGrid: "ranges", cards: "pillars" },
+};
+
 function withPageLayouts(pageKey, sections) {
+  const byType = TYPE_LAYOUTS[pageKey];
+  if (byType) {
+    return sections.map((s) => (byType[s.type] ? { ...s, config: { ...(s.config || {}), layout: byType[s.type] } } : s));
+  }
   const patches = PAGE_LAYOUTS[pageKey];
   if (!patches) return sections;
   return sections.map((s) => (patches[s.key] ? { ...s, config: { ...(s.config || {}), ...patches[s.key] } } : s));

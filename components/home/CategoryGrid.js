@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import SectionHeading from "@/components/ui/SectionHeading";
+import clsx from "clsx";
 import Reveal, { RevealGroup, RevealItem } from "@/components/motion/Reveal";
-import { Parallax, Tilt } from "@/components/motion/effects";
 import { categoryTheme } from "@/lib/categoryTheme";
 import RangeLogo from "@/components/ui/RangeLogo";
 import FallbackPic from "@/components/ui/FallbackPic";
@@ -10,12 +9,18 @@ import FallbackPic from "@/components/ui/FallbackPic";
 const FALLBACK_IMG =
   "https://images.unsplash.com/photo-1589922583749-6b8473a85048?auto=format&fit=crop&w=1200&h=900&q=80";
 
-// The homepage's view of the portfolio: one large panel per top-level range
-// (Avinova, Blunova, ...), presented the way animal-health companies present
-// their species ranges - not as shop departments. Each panel is kept to what
-// reads at a glance: the range's photograph, the animals it serves, its name
-// and one line of counts, and it opens the range in the catalogue. (The full
-// description is on the range's catalogue page.)
+// Each range's own stand-in, for when its uploaded photo is missing.
+const RANGE_FALLBACKS = {
+  blunova: "/content/ranges/blunova-shrimp.jpg",
+  bovinova: "/content/ranges/bovinova-cattle.jpg",
+};
+
+// A six-sided window, point at the top.
+const HEXAGON = "[clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]";
+
+// The homepage's view of the portfolio: a honeycomb of top-level ranges
+// (Avinova, Blunova, ...), each photograph in a hexagon with its wordmark and
+// counts beneath. Each opens its range in the catalogue.
 // Takes the tree from getCategoryTree, so the counts include every
 // subcategory.
 // `title` / `description` come from the "species" block in Admin > Website
@@ -27,47 +32,36 @@ export default function CategoryGrid({ categories, title = "Solutions by Species
   const overrides = new Map((config.ranges || []).map((r) => [r.slug, r]));
 
   return (
-    // Solid mist-50 (not a translucent tint) so it continues the lower half of
-    // the feature strip's background seamlessly.
-    <section className="bg-brand-600 pb-10 pt-10 sm:pb-12 sm:pt-12">
-      <div className="container-page">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <Reveal>
-            <SectionHeading animated tone="light" eyebrow={eyebrow} title={title} description={description || undefined} />
-          </Reveal>
-          <Link href="/products" className="btn border border-white/40 text-white hover:bg-white/10 hidden sm:inline-flex">
-            {buttonLabel} <ArrowRight size={16} />
-          </Link>
-        </div>
+    <section className="relative isolate overflow-hidden bg-gradient-to-br from-[#fdf0d8] via-[#f1effb] to-[#d9eefb] py-10 sm:py-12">
+      {/* Soft glows in the ranges' colours under a faint honeycomb that fades
+          out behind the photographs. */}
+      <span aria-hidden="true" className="absolute -left-40 top-10 -z-10 h-[30rem] w-[30rem] rounded-full bg-[#ffcf7a]/45 blur-3xl" />
+      <span aria-hidden="true" className="absolute -right-40 bottom-0 -z-10 h-[30rem] w-[30rem] rounded-full bg-[#7fd0f5]/45 blur-3xl" />
+      <span aria-hidden="true" className="absolute left-1/2 top-1/2 -z-10 h-96 w-[40rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/80 blur-3xl" />
+      <svg aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full text-brand-600/[0.13] [mask-image:radial-gradient(ellipse_at_center,transparent_25%,black_80%)]">
+        <defs>
+          <pattern id="species-honeycomb" width="56" height="97" patternUnits="userSpaceOnUse">
+            <path d="M28 0v16L0 32v33l28 16 28-16V32L28 16M28 81v16" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#species-honeycomb)" />
+      </svg>
+      <Reveal className="container-page text-center">
+        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent-600">{eyebrow}</p>
+        <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-brand-800 sm:text-3xl">{title}</h2>
+        {description && <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">{description}</p>}
+      </Reveal>
 
-        {/* The panels scale up into place rather than sliding, which tells the
-            eye they are peers of one another.
+      <RevealGroup as="ul" className="mx-auto mt-8 flex max-w-[84rem] flex-wrap justify-center gap-x-6 gap-y-8 px-4 lg:gap-x-16" stagger={0.16}>
+        {categories.map((category, i) => (
+          <RevealItem key={category.id} as="li" distance={34} duration={0.7} className={clsx("w-full max-w-[19rem] sm:w-72 lg:w-[calc((100%-8rem)/3)] lg:max-w-[22rem]", i % 2 === 1 && "lg:mt-10")}>
+            <RangeCell category={category} override={overrides.get(category.slug)} />
+          </RevealItem>
+        ))}
+      </RevealGroup>
 
-            One row of equal columns for however many ranges there are: every
-            range on one line from `lg` (four per row past four), up to three
-            on one line on tablets. A fixed two-column grid pushed a third
-            range onto a row of its own beside an empty gap. Phones get a
-            swipeable row, the next range peeking in from the edge, rather
-            than a stack of full-height panels. */}
-        <RevealGroup
-          className="-mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:mt-10 sm:grid sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 md:grid-cols-[repeat(var(--cols-md),minmax(0,1fr))] lg:grid-cols-[repeat(var(--cols-lg),minmax(0,1fr))] [&::-webkit-scrollbar]:hidden"
-          style={{
-            "--cols-md": categories.length <= 3 ? categories.length : 2,
-            "--cols-lg": Math.min(categories.length, 4),
-          }}
-          stagger={0.1}
-        >
-          {categories.map((category) => (
-            <RevealItem key={category.id} className="h-auto w-[80%] shrink-0 snap-start sm:h-full sm:w-auto" direction="none" scale={0.96} duration={0.55}>
-              {/* Leans toward the cursor in 3D (flat on touch screens). */}
-              <Tilt max={6} lift={1.02} shadow className="h-full">
-                <RangePanel category={category} override={overrides.get(category.slug)} />
-              </Tilt>
-            </RevealItem>
-          ))}
-        </RevealGroup>
-
-        <Link href="/products" className="btn border border-white/40 text-white hover:bg-white/10 mt-8 w-full justify-center sm:hidden">
+      <div className="mt-6 text-center">
+        <Link href="/products" className="btn-accent">
           {buttonLabel} <ArrowRight size={16} />
         </Link>
       </div>
@@ -75,10 +69,7 @@ export default function CategoryGrid({ categories, title = "Solutions by Species
   );
 }
 
-function RangePanel({ category, override = {} }) {
-  const href = `/products?category=${category.slug}`;
-  // The range's own colour (amber for Avinova, ocean for Blunova) marks its
-  // label rule and link, the same colours the catalogue themes it with.
+function RangeCell({ category, override = {} }) {
   const theme = categoryTheme(category);
   // Set in Admin > Website Content > Homepage > Solutions by Species; empty
   // keeps the range's own name, photo, label and wordmark.
@@ -86,75 +77,32 @@ function RangePanel({ category, override = {} }) {
   const label = override.label || theme.label;
   const logo = override.logo ? { src: override.logo } : theme.logo;
 
-  // The whole panel is one link, so a click anywhere on it - the photo, the
-  // name, the counts or the arrow - opens the range in the catalogue.
   return (
-    <Link
-      href={href}
-      aria-label={`${name}: ${category.productCount} products`}
-      className="group relative isolate flex h-full min-h-[15rem] flex-col justify-end overflow-hidden rounded-3xl text-white shadow-[0_24px_48px_-20px_rgba(8,6,30,0.75)] ring-1 ring-white/25 transition-shadow duration-300 hover:ring-2 hover:ring-white/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-500 sm:min-h-[18rem]"
-    >
-      {/* The photo drifts more slowly than the page as it scrolls past, so
-          it reads as a window onto the scene rather than a flat card. It is
-          taller than the card, so the drift never shows an edge. */}
-      <Parallax distance={22} className="absolute -inset-y-8 inset-x-0 -z-10">
-        <FallbackPic
-          src={override.image || category.image}
-          fallback={FALLBACK_IMG}
-          alt=""
-          sizes="(min-width: 1024px) 380px, (min-width: 640px) 48vw, 92vw"
-          className="h-full w-full object-cover brightness-105 saturate-110 transition-transform duration-1000 ease-out group-hover:scale-105"
-        />
-      </Parallax>
-      <span
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(12,10,28,0.88)_0%,rgba(12,10,28,0.55)_34%,rgba(12,10,28,0)_62%)]"
-      />
-
-      <div className="p-5 sm:p-6">
-        {label && (
-          <p className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-white/80">
-            <span
-              aria-hidden="true"
-              className="h-0.5 w-8 rounded-full transition-all duration-300 group-hover:w-12"
-              style={{ backgroundColor: theme.bannerAccent }}
-            />
-            {label}
-          </p>
-        )}
-        {/* A range with its own wordmark (Avinova, Blunova) shows that in
-            place of its name - the logo's alt text keeps it the heading. */}
-        <h3 className="mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
-          {logo ? (
-            <RangeLogo
-              logo={logo}
-              alt={name}
-              sizes="(min-width: 640px) 216px, 172px"
-              className="mt-3 h-8 drop-shadow-[0_4px_14px_rgba(10,8,30,0.35)] sm:h-10"
-            />
-          ) : (
-            name
-          )}
+    <Link href={`/products?category=${category.slug}`} className="group block text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-500">
+      {/* The hexagon behind, in the range's colour, shows as its border. */}
+      <span className={clsx("relative block aspect-[0.9] w-full transition-transform duration-500 group-hover:-translate-y-2", HEXAGON)} style={{ backgroundColor: theme.bannerAccent }}>
+        <span className={clsx("absolute inset-1 overflow-hidden bg-white", HEXAGON)}>
+          <FallbackPic
+            src={override.image || category.image}
+            fallback={RANGE_FALLBACKS[category.slug] || FALLBACK_IMG}
+            alt=""
+            sizes="(min-width: 1024px) 360px, 300px"
+            className="h-full w-full object-cover object-[center_25%] transition-transform duration-1000 ease-out group-hover:scale-110"
+          />
+        </span>
+      </span>
+      <span className="mt-4 block">
+        {label && <span className="block text-[11px] font-bold uppercase tracking-[0.18em] text-ink-soft">{label}</span>}
+        <h3 className="mt-2 flex justify-center font-display text-xl font-bold text-brand-800">
+          {logo ? <RangeLogo logo={logo} alt={name} sizes="180px" className="h-8" /> : name}
         </h3>
-        <div className="mt-4 flex items-center justify-between gap-4 border-t border-white/15 pt-4">
-          {/* Each count stays in one piece, so on a narrow panel the line
-              breaks between them rather than mid-phrase. */}
-          <p className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5 text-sm text-white/80">
-            <span className="whitespace-nowrap">
-              <span className="font-semibold text-white">{category.productCount}</span> products
-            </span>
-            <span className="whitespace-nowrap">
-              <span className="font-semibold text-white">{category.children.length}</span> product groups
-            </span>
-          </p>
-          <span
-            aria-hidden="true"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition duration-300 group-hover:translate-x-1 group-hover:bg-white group-hover:text-brand-900"
-          >
-            <ArrowRight size={18} />
-          </span>
-        </div>
-      </div>
+        <span className="mt-2 inline-flex items-center gap-1.5 text-sm text-ink-soft transition-colors group-hover:text-accent-600">
+          {category.productCount > 0
+            ? `${category.productCount} products · ${category.children.length} product groups`
+            : "Explore the range"}
+          <ArrowRight size={15} aria-hidden="true" className="transition-transform group-hover:translate-x-1.5" />
+        </span>
+      </span>
     </Link>
   );
 }

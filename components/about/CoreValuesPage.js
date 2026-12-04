@@ -43,12 +43,10 @@ const markFor = (name) => MARKS.find((m) => m.match.test(name)) || DEFAULT_MARK;
 // (Admin > Website Content > Core Values): the banner from the page settings,
 // then its blocks -
 //
-//   intro   an editorial split: the block's title as a small label on the
-//           left, its text set large and light on the right.
-//   values  one "Name: tagline" per line, as cards on a pale band - three
-//           then two, centred - each with an illustrated mark, the name, a
-//           magenta rule and the tagline. The same visual language as the
-//           homepage trust strip.
+//   intro   the block's title and text, centred on a soft ground.
+//   values  one "Name: tagline" per line, in a single stepped row over a
+//           curved warm band - each an illustrated mark in a disc, the name,
+//           a magenta rule and the tagline.
 //   cta     last, as on every menu page.
 //
 // Any other block an admin adds renders between the values and the CTA,
@@ -75,62 +73,57 @@ export default async function CoreValuesPage() {
       />
 
       {intro?.body && (
-        <section className="py-12 sm:py-16">
-          <div className="container-page grid gap-6 lg:grid-cols-12 lg:gap-10">
-            {/* Motion: the label's rule draws in, then the statement comes into
-                focus in place - a quiet read, not a slide. */}
-            <Reveal className="lg:col-span-4" distance={8}>
-              <DrawLine origin="left" className="block h-1 w-12 rounded-full bg-accent-500" />
-              <h2 className="mt-4 text-balance font-display text-2xl font-extrabold leading-tight tracking-tight text-ink sm:text-3xl">
+        <section className="relative overflow-hidden bg-gradient-to-br from-[#e2f0fc] via-white to-[#fdeef5] py-12 sm:py-14">
+          {/* Motion: the label's rule draws in, then the statement comes into
+              focus in place - a quiet read, not a slide. */}
+          <div className="container-page max-w-4xl text-center">
+            <Reveal distance={8}>
+              <h2 className="text-balance font-display text-2xl font-extrabold leading-tight tracking-tight text-brand-800 sm:text-3xl">
                 {intro.title || "Our values"}
               </h2>
+              <DrawLine className="mx-auto mt-3 block h-1 w-16 rounded-full bg-accent-500" />
             </Reveal>
-            <Enter preset="blur" delay={0.15} className="lg:col-span-8">
-              <p className="whitespace-pre-line text-pretty font-display text-lg font-normal leading-relaxed tracking-tight text-brand-800 sm:text-xl sm:leading-relaxed">
-                {intro.body}
-              </p>
+            <Enter preset="blur" delay={0.15}>
+              <p className="mt-5 whitespace-pre-line text-pretty text-base leading-relaxed text-ink-soft sm:text-lg">{intro.body}</p>
             </Enter>
           </div>
         </section>
       )}
 
       {values.length > 0 && (
-        <section className="relative overflow-hidden bg-brand-600 py-12 sm:py-16 [&_h2]:text-white">
-          <div className="container-page">
+        <section className="relative isolate overflow-hidden bg-white pb-16 pt-10 sm:pb-20 sm:pt-12">
+          {/* A warm band that curves under the values. */}
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[95%] rounded-b-[50%_6rem] bg-gradient-to-b from-[#fbf1df] to-[#f1dfbd]" />
+          <div className="mx-auto w-full max-w-[90rem] px-4 sm:px-6 lg:px-8">
             {valuesBlock.title && (
-              <Reveal distance={12}>
-                <h2 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">{valuesBlock.title}</h2>
-                <span aria-hidden="true" className="mt-4 block h-1 w-12 rounded-full bg-accent-400" />
+              <Reveal distance={12} className="text-center">
+                <h2 className="font-display text-2xl font-extrabold tracking-tight text-brand-800 sm:text-3xl">{valuesBlock.title}</h2>
+                <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-14 rounded-full bg-accent-500" />
               </Reveal>
             )}
 
-            {/* Three then two on large screens, the second row centred: six
-                columns, every card spanning two, the fourth card starting
-                one column in. Two per row on tablets, one on phones. */}
-            {/* Motion: the value cards tip upright one after another, like
-                cards being stood on a table - the values' own entrance, unlike
-                the fades and wipes elsewhere on the site. */}
-            <EnterGroup className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-6" stagger={0.1}>
+            {/* One row on large screens, every other value set lower; no
+                boxes - each is its mark in a white disc over its words.
+                Motion: they tip upright one after another. */}
+            <EnterGroup className="mt-10 flex flex-wrap justify-center gap-x-8 gap-y-10 lg:flex-nowrap" stagger={0.1}>
               {values.map((value, i) => {
                 const mark = markFor(value.heading);
                 return (
                   <EnterItem
                     key={value.heading}
                     preset="flip"
-                    className={clsx(
-                      "h-full lg:col-span-2",
-                      values.length === 5 && i === 3 && "lg:col-start-2",
-                      // An odd last card on the two-column layout spans the row.
-                      i === values.length - 1 && values.length % 2 === 1 && "sm:col-span-2 lg:col-span-2"
-                    )}
+                    className={clsx("w-full max-w-[16rem] sm:w-56 lg:w-auto lg:flex-1", i % 2 === 1 && "lg:mt-10")}
                   >
-                    <article className="group flex h-full flex-col rounded-3xl bg-white p-8 ring-1 ring-brand-100 transition duration-500 ease-out hover:-translate-y-1 hover:shadow-hover hover:ring-brand-200">
-                      <LineMark icon={mark.icon} companion={mark.companion} backdrop="#fff" />
-                      <h3 className="mt-6 font-display text-2xl font-normal tracking-tight text-brand-800 sm:text-[1.7rem]">
+                    <article className="group flex flex-col items-center text-center">
+                      <span className="relative flex h-36 w-36 items-center justify-center rounded-full bg-white shadow-card transition duration-500 group-hover:-translate-y-2 group-hover:shadow-lift">
+                        <span aria-hidden="true" className="absolute -inset-2.5 rounded-full border-2 border-dashed border-accent-300 transition-transform duration-[1400ms] group-hover:rotate-90" />
+                        <LineMark icon={mark.icon} companion={mark.companion} backdrop="#fff" />
+                      </span>
+                      <h3 className="mt-6 font-display text-lg font-bold tracking-tight text-brand-800 transition-colors group-hover:text-accent-600">
                         {value.heading}
                       </h3>
-                      <span aria-hidden="true" className="mt-4 block h-0.5 w-10 rounded-full bg-accent-400" />
-                      {value.text && <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">{value.text}</p>}
+                      <span aria-hidden="true" className="mt-2 block h-0.5 w-8 rounded-full bg-accent-500 transition-all duration-500 group-hover:w-16" />
+                      {value.text && <p className="mt-3 text-sm leading-relaxed text-ink-soft">{value.text}</p>}
                     </article>
                   </EnterItem>
                 );

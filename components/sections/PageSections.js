@@ -18,6 +18,8 @@ import JobPosters from "@/components/sections/JobPosters";
 import { isYouTubeUrl } from "@/lib/youtube";
 import Pic from "@/components/ui/Pic";
 import { categoryTheme, rangeThemeVars } from "@/lib/categoryTheme";
+import RangeLogo from "@/components/ui/RangeLogo";
+import FallbackPic from "@/components/ui/FallbackPic";
 
 // Renders a page's admin-configured sections. One component per type in
 // lib/sectionTypes.js; anything unknown is skipped rather than crashing the
@@ -219,11 +221,82 @@ function JourneyCards({ section, items }) {
           const Icon = JOURNEY_ICONS[i % JOURNEY_ICONS.length];
           return (
             <EnterItem key={i} preset="spring" className="relative text-center">
-              <span className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-accent-500 to-accent-400 text-white shadow-[0_10px_22px_-8px_rgba(229,9,127,0.6)] ring-8 ring-brand-50">
+              <span className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-accent-500 to-accent-400 text-white shadow-[0_10px_22px_-8px_rgba(229,9,127,0.6)] ring-8 ring-white">
                 <Icon size={24} aria-hidden="true" />
               </span>
               <h3 className="mt-5 font-display text-xl font-bold tracking-tight text-brand-600">{heading}</h3>
               {text && <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink-soft sm:text-base">{text}</p>}
+            </EnterItem>
+          );
+        })}
+      </EnterGroup>
+    </div>
+  );
+}
+
+// The points as open columns (layout "pillars"): a hexagon mark over each,
+// no boxes, set well apart.
+function Pillars({ section, items }) {
+  return (
+    <div className="text-center">
+      <Enter preset="drop">
+        <h2 className="font-display text-2xl font-extrabold tracking-tight text-brand-800 sm:text-3xl">{section.title}</h2>
+        <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-14 rounded-full bg-accent-500" />
+      </Enter>
+      <EnterGroup className="mx-auto mt-10 grid max-w-6xl gap-x-16 gap-y-10 md:grid-cols-3" stagger={0.14}>
+        {items.map((item, i) => (
+          <EnterItem key={i} preset="spring" className="group">
+            <span className="mx-auto flex h-28 w-24 items-center justify-center bg-brand-600 text-white transition-transform duration-500 [clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)] group-hover:-translate-y-2 group-hover:scale-105 motion-reduce:transition-none">
+              <PointIcon text={item} size={34} />
+            </span>
+            <span aria-hidden="true" className="mx-auto mt-5 block h-0.5 w-8 rounded-full bg-accent-500 transition-all duration-500 group-hover:w-20" />
+            <p className="mx-auto mt-4 max-w-xs font-display text-base font-semibold leading-relaxed text-brand-800 sm:text-lg">{item}</p>
+          </EnterItem>
+        ))}
+      </EnterGroup>
+    </div>
+  );
+}
+
+// Photographs fixed for this page, ahead of the category's own.
+const RANGE_PHOTOS = { blunova: "/content/ranges/blunova-prawns.webp" };
+
+// Each range's own stand-in, for when its uploaded photo is missing.
+const RANGE_FALLBACKS = {
+  blunova: "/content/ranges/blunova-shrimp.jpg",
+  bovinova: "/content/ranges/bovinova-cattle.jpg",
+};
+
+// The product ranges (layout "ranges") as large round photographs with their
+// wordmarks beneath, each opening its range in the catalogue.
+function RangeCircles({ section }) {
+  return (
+    <div className="text-center">
+      <Enter preset="drop">
+        <h2 className="font-display text-2xl font-extrabold tracking-tight text-brand-800 sm:text-3xl">{section.title}</h2>
+        <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-14 rounded-full bg-accent-500" />
+        {section.body && <p className="mx-auto mt-3 max-w-2xl text-ink-soft">{section.body}</p>}
+      </Enter>
+      <EnterGroup className="mt-11 flex flex-wrap justify-center gap-x-20 gap-y-12" stagger={0.14}>
+        {section.categories.map((category) => {
+          const theme = categoryTheme(category);
+          return (
+            <EnterItem key={category.id} preset="pop">
+              <Link href={`/products?category=${category.slug}`} className="group block w-64 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-500">
+                <span className="relative mx-auto block h-56 w-56">
+                  <span aria-hidden="true" className="absolute -inset-3 rounded-full border-2 border-dashed transition-transform duration-[1400ms] group-hover:rotate-90" style={{ borderColor: theme.bannerAccent }} />
+                  <span className="absolute inset-0 overflow-hidden rounded-full bg-white shadow-lift">
+                    <FallbackPic src={RANGE_PHOTOS[category.slug] || category.image} fallback={RANGE_FALLBACKS[category.slug] || "/content/hero/05-farm-animals.jpg"} alt="" sizes="224px" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                  </span>
+                </span>
+                <span className="mt-8 flex justify-center">
+                  {theme.logo ? <RangeLogo logo={theme.logo} alt={category.name} sizes="180px" className="h-8" /> : <span className="font-display text-lg font-bold text-brand-800">{category.name}</span>}
+                </span>
+                <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft group-hover:text-accent-600">
+                  {category.productCount > 0 ? `${category.productCount} products` : "Explore the range"}
+                  <ArrowRight size={15} aria-hidden="true" className="transition-transform group-hover:translate-x-1.5" />
+                </span>
+              </Link>
             </EnterItem>
           );
         })}
@@ -445,6 +518,7 @@ function ImageText({ section }) {
 function BulletList({ section }) {
   const items = splitItems(section.body);
   if (!items.length) return null;
+  if (section.config?.layout === "pillars") return <Pillars section={section} items={items} />;
   if (section.config?.layout === "strip") return <FeatureStrip section={section} items={items} />;
   return (
     <div className="mx-auto max-w-6xl">
@@ -607,6 +681,7 @@ function Cards({ section }) {
   const items = splitItems(section.body);
   if (!items.length) return null;
   if (section.config?.layout === "list") return <ReportList section={section} items={items} />;
+  if (section.config?.layout === "pillars") return <Pillars section={section} items={items} />;
   if (section.config?.layout === "journey") return <JourneyCards section={section} items={items} />;
   if (section.config?.layout === "newsroom") return <NewsList section={section} items={items} />;
   if (section.config?.layout === "streams") return <StreamCards section={section} items={items} />;
@@ -1011,6 +1086,7 @@ function ProductGrid({ section }) {
 
 function CategoryGrid({ section }) {
   if (!section.categories?.length) return null;
+  if (section.config?.layout === "ranges") return <RangeCircles section={section} />;
   return (
     <div>
       <Enter preset="drop">
@@ -1200,13 +1276,16 @@ function navySurfaces(sections, offset) {
 // has its own band background and padding, so none of them takes the default
 // alternating bands.
 const OPEN_BANDS = {
-  "richText:statement": { bg: "bg-white", pad: "py-9 sm:py-10" },
-  "cards:journey": { bg: "bg-brand-50", pad: "py-10 sm:py-14" },
+  "list:pillars": { bg: "bg-[#f4f3fb]", pad: "py-12 sm:py-16" },
+  "cards:pillars": { bg: "bg-[#f4f3fb]", pad: "py-12 sm:py-16" },
+  "categoryGrid:ranges": { bg: "bg-white", pad: "py-12 sm:py-16" },
+  "richText:statement": { bg: "relative isolate bg-[#ffffff] before:absolute before:inset-0 before:-z-10 before:rounded-b-[50%_3.5rem] before:bg-[#f5f4fa] after:pointer-events-none after:absolute after:right-0 after:top-0 after:-z-10 after:h-56 after:w-80 after:bg-[radial-gradient(rgba(57,49,133,0.28)_1.5px,transparent_1.5px)] after:[background-size:18px_18px] after:[mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]", pad: "pb-16 pt-9 sm:pb-20 sm:pt-10" },
+  "cards:journey": { bg: "relative isolate bg-[#f5f4fa] before:absolute before:inset-0 before:-z-10 before:rounded-b-[50%_3.5rem] before:bg-[#ffffff]", pad: "pb-20 pt-10 sm:pb-24 sm:pt-14" },
   "cards:newsroom": { bg: "bg-white", pad: "py-12 sm:py-16" },
   "cards:streams": { bg: "bg-white", pad: "pb-4 pt-10 sm:pb-6 sm:pt-12" },
   "cards:articles": { bg: "bg-white", pad: "py-8 sm:py-10" },
-  "list:strip": { bg: "bg-white", pad: "py-12 sm:py-16" },
-  "imageCards:people": { bg: "bg-brand-100", pad: "py-10 sm:py-14" },
+  "list:strip": { bg: "relative isolate bg-[#ffffff] before:absolute before:inset-0 before:-z-10 before:rounded-b-[50%_3.5rem] before:bg-brand-700 [&_h2_span]:text-white", pad: "pb-20 pt-12 sm:pb-24 sm:pt-16" },
+  "imageCards:people": { bg: "relative isolate bg-white after:pointer-events-none after:absolute after:right-0 after:top-0 after:-z-10 after:h-56 after:w-80 after:bg-[radial-gradient(rgba(57,49,133,0.28)_1.5px,transparent_1.5px)] after:[background-size:18px_18px] after:[mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]", pad: "py-10 sm:py-14" },
   "imageCards:zigzag": { bg: "bg-white", pad: "py-12 sm:py-16" },
   "cta:bar": { bg: "bg-gradient-to-r from-brand-800 via-brand-700 to-brand-600", pad: "py-8 sm:py-10" },
 };
