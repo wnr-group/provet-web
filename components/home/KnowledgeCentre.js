@@ -27,15 +27,22 @@ export default function KnowledgeCentre({ section }) {
           <RevealItem key={i} as="li" distance={20} duration={0.6}>
             <Link href={item.href || "#"} className="group block h-full rounded-2xl border-2 border-brand-100 p-3 pb-5 text-center transition duration-300 hover:-translate-y-2 hover:border-accent-500 hover:shadow-card motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-accent-500">
               {item.image && (
+                // The unclipped wrapper watches for the scroll: a fully clipped
+                // element never counts as in view, so it could not reveal itself.
                 <motion.span
-                  className="relative mb-4 block h-52 overflow-hidden rounded-xl sm:h-60"
-                  initial={still ? false : { clipPath: "inset(0 0 100% 0)" }}
-                  whileInView={{ clipPath: "inset(0 0 0% 0)" }}
+                  className="mb-4 block"
+                  initial={still ? false : "hidden"}
+                  whileInView="shown"
                   viewport={{ once: true, amount: 0.4 }}
-                  transition={{ duration: 0.9, delay: 0.2 + i * 0.18, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <SiteImage src={item.image} alt="" sizes="(min-width: 640px) 36vw, 100vw" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                  <span aria-hidden="true" className="absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/50 to-transparent transition-transform duration-1000 group-hover:translate-x-[500%] motion-reduce:hidden" />
+                  <motion.span
+                    className="relative block h-52 overflow-hidden rounded-xl sm:h-60"
+                    variants={{ hidden: { clipPath: "inset(0 0 100% 0)" }, shown: { clipPath: "inset(0 0 0% 0)" } }}
+                    transition={{ duration: 0.9, delay: 0.2 + i * 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <SiteImage src={item.image} alt="" sizes="(min-width: 640px) 36vw, 100vw" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                    <span aria-hidden="true" className="absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/50 to-transparent transition-transform duration-1000 group-hover:translate-x-[500%] motion-reduce:hidden" />
+                  </motion.span>
                 </motion.span>
               )}
               <span className="mx-auto block max-w-sm px-3">
