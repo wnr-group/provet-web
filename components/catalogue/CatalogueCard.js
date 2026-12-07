@@ -2,6 +2,11 @@ import Link from "next/link";
 import { ArrowRight, Package } from "lucide-react";
 import SiteImage from "@/components/ui/SiteImage";
 import { groupLabel } from "@/lib/groupLabel";
+import { CATEGORY_THEMES, rangeThemeVars } from "@/lib/categoryTheme";
+
+// Every product card wears the aquaculture blue, whatever range the product or
+// the page around it belongs to.
+const CARD_COLOURS = rangeThemeVars(CATEGORY_THEMES.blunova);
 
 const FALLBACK_IMG =
   "https://images.unsplash.com/photo-1664216294580-079bc527ae49?auto=format&fit=crop&w=600&h=450&q=80";
@@ -13,9 +18,8 @@ const FALLBACK_IMG =
 // description, a white pack-size chip and a full-width dark "View product"
 // button with a round arrow chip at its end. A second tray edge peeks out under
 // the card, as if another card sat behind it. The tint, the dot, the chip's icon
-// and the button all come from the range's colours (--range-*, set by the page:
-// amber for poultry, blue for aquaculture, orange for cattle, the site's indigo
-// by default).
+// and the button use the --range-* variables, which the card sets itself
+// (CARD_COLOURS).
 //
 // The label artwork already carries the product's name as a wordmark, so the
 // card shows no name of its own (the heading is screen-reader only).
@@ -32,6 +36,7 @@ export default function CatalogueCard({ product }) {
   return (
     <Link
       href={`/products/${product.slug}`}
+      style={CARD_COLOURS}
       className="group relative block h-full pb-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--range-accent)"
     >
       {/* The tray edge behind the card. */}
