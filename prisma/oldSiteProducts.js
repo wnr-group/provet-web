@@ -1420,6 +1420,23 @@ const oldSiteCategories = [
         ],
         "isFeatured": false,
         "source": "https://provet.in/products/blunova/disinfectants-and-sanitizers/profect-plus/"
+      },
+      {
+        "name": "BENZATEC 80",
+        "slug": "benzatec-80",
+        "shortDescription": "BENZATEC 80 is a cationic surfactant with detergent and antibacterial activities that removes ectoparasites from fish, prawns and shrimps. It helps control and prevent bacterial, fungal, protozoal and algal infections in aqua ponds, and also deodorizes and purifies water.",
+        "composition": "Alkyl Dimethyl Benzyl Ammonium Chloride - 80% with suitable stabilizers & activators",
+        "uses": "• Removes ectoparasites from fish, prawns and shrimps.\n• Controls and prevents bacterial, fungal, protozoal and algal infections in aqua ponds.\n• Helps control antenna rot, tail rot, gill rot, red gill, fin rot and muscle necrosis in prawns and shrimps.\n• Prevents water pollution, deodorizes and purifies water.\n• Not affected by rains or suspended organic matter in aqua ponds.",
+        "dosage": "Prawn/Shrimp/Fish Ponds : 375 ml to 650 ml per acre per meter water depth\nFor prevention of diseases : Apply once every 7 - 10 days according to water quality\nFor treatment of diseases : Apply once every 2 - 3 days\nFor Red Disease in Shrimp Hatcheries : A day's bath in 1 - 2 ppm\nOr as advised by an Aquaculture Consultant\n\nMethod of application\nDilute and mix the required quantity in water outside the pond and spray uniformly throughout the pond. Apply in daytime and turn on all the paddle wheel aerators for uniform distribution.\n\nCaution\nAvoid direct contact of concentrated solution with skin, eyes and clothing. Flush immediately with clean water if contacted.\n\nNote\nBENZATEC 80 may solidify with changes in seasonal and storage temperature. This does not affect its efficacy when diluted.",
+        "packSize": "1000 ml and 5000 ml",
+        "specifications": {
+          "brand": "Blunova",
+          "profile": "Powerful and Proven Biocide and Deodorant"
+        },
+        "images": [
+          "/content/products/benzatec-80.jpg"
+        ],
+        "isFeatured": false
       }
     ],
     "image": "/content/products/benzatec-br20.jpg"
@@ -1714,6 +1731,23 @@ const oldSiteCategories = [
         ],
         "isFeatured": false,
         "source": "https://provet.in/products/blunova/mineral-mixtures/solumin-s/"
+      },
+      {
+        "name": "ZEOMIN-G",
+        "slug": "zeomin-g",
+        "shortDescription": "ZEOMIN-G is a unique blend of mineral zeolite with optimal quantities of silica, alum and oxides of calcium in granular form. It improves the water quality and hygienic characteristics which determine the survivability, growth and ultimate yield of fish and shrimp culture systems.",
+        "composition": "SiO2 : 70.00% to 75.00%\nCaO : 3.00% to 5.00%\nAl2O3 : 10.00% to 13.00%\nMgO : 0.50% to 1.00%\nFe2O3 : 1.00% to 2.00%\n\nAppearance : Greyish beads\nCEC (Cation Exchange Capacity) : Min. 300",
+        "uses": "• Optimum adsorption: the bead form provides a vast surface area to adsorb toxic gases and keep pond water clean and healthy.\n• Optimum catalysis: purifies water and improves its dissolved oxygen content.\n• Optimum cation exchange: exchanges ammonia and other poisonous gases, improves soil and water quality and helps prevent diseases.",
+        "dosage": "10 kg per acre of pond or as advised by an Aquaculture Consultant",
+        "packSize": "10 kg and 25 kg",
+        "specifications": {
+          "brand": "Blunova",
+          "profile": "High Performance Natural Zeolite Granules for Pond Hygiene"
+        },
+        "images": [
+          "/content/products/zeomin-g.jpg"
+        ],
+        "isFeatured": false
       }
     ],
     "image": "/content/products/maxigro-xl.jpg"
@@ -1766,6 +1800,23 @@ const oldSiteCategories = [
         ],
         "isFeatured": false,
         "source": "https://provet.in/products/blunova/oxygen-supplements/dissox-fla/"
+      },
+      {
+        "name": "DISSOX",
+        "slug": "dissox",
+        "shortDescription": "DISSOX granules are an eco-friendly solution for dissolved oxygen. They ensure a steady supply of oxygen, absorb noxious gases at the pond bottom and help reduce organic load, leaving no residues and needing no withdrawal period.",
+        "composition": "Sodium Carbonate Peroxyhydrate",
+        "uses": "• Immediate release of optimum quantity of oxygen when applied.\n• Prevention of floating head in fish & shrimp.\n• Improving the water quality.\n• Absorption and degradation of organic matter in water.\n• Reducing nitrite and hydrogen sulphide levels in pond.\n• Reduces stress due to fluctuating oxygen levels.\n• Non-toxic for all living beings.",
+        "dosage": "For regular application : 1-2 kg per acre of pond\nIn case of oxygen depletion : 2-3 kg per acre of pond\nSprinkle DISSOX granules directly into the pond\nDuring transportation : 3 g per cubic meter water\nOr as advised by an Aquaculture Consultant\n\nPrecautions\nDo not dilute DISSOX in water before spreading.\nDo not allow contact of DISSOX with water before spreading the granules into the pond.",
+        "packSize": "1 kg and 10 kg",
+        "specifications": {
+          "brand": "Blunova",
+          "profile": "Eco-friendly Solution for Dissolved Oxygen"
+        },
+        "images": [
+          "/content/products/dissox.jpg"
+        ],
+        "isFeatured": false
       }
     ],
     "image": "/content/products/dissox-fla.jpg"
@@ -1810,6 +1861,24 @@ const oldSiteCategories = [
         ],
         "isFeatured": false,
         "source": "https://provet.in/products/blunova/parasiticides/ectocyp/"
+      },
+      {
+        "name": "MECTIMAX-SP10",
+        "slug": "mectimax-sp10",
+        "shortDescription": "MECTIMAX-SP10 is a broad-spectrum antiparasitic agent for the control of ectoparasites and endoparasites in fish. It binds selectively to glutamate-gated chloride channels in the nervous and muscular systems of invertebrate parasites, with potent and prolonged action against parasitic copepods (such as lice), nematodes and other helminths.",
+        "composition": "Each gram contains:\nIvermectin I.P : 10 mg\nExcipients : q.s.",
+        "uses": "• For the control and treatment of external and internal parasites in poultry, cattle, sheep, goat, horse, dog and fish.",
+        "dosage": "Poultry, Sheep, Goats, Calves and Cattle : 1 g per 50 kg body weight or as advised by a Registered Veterinary Practitioner\nFish : 200 g - 250 g per MT of feed or 10 g per MT of live fish or as recommended by an Aquaculture Expert\n\nFeed mixing directions\nMix the required quantity thoroughly with 50 kg of bran to prepare a premix, then mix this premix with 1 MT of feed before feeding.",
+        "packSize": "100 g, 250 g, 500 g and 1 kg",
+        "specifications": {
+          "brand": "Blunova",
+          "profile": "Broad Spectrum Endecto-parasiticide",
+          "withdrawalPeriod": "Meat & Egg: 14 days; Milk: 7 days; Fish: 30 days after last administration"
+        },
+        "images": [
+          "/content/products/mectimax-sp10.jpg"
+        ],
+        "isFeatured": false
       }
     ],
     "image": "/content/products/argucide.jpg"
@@ -1908,6 +1977,40 @@ const oldSiteCategories = [
         ],
         "isFeatured": false,
         "source": "https://provet.in/products/blunova/probiotics/rhodobac/"
+      },
+      {
+        "name": "HATCHPRO GOLD",
+        "slug": "hatchpro-gold",
+        "shortDescription": "HATCHPRO GOLD is a highly stable, multi-strain probiotic blend for efficient water conditioning in shrimp hatcheries. It contains NLT 1 billion CFU of viable spores per gram, enriched with nitrifying and denitrifying bacteria and Saccharomyces cerevisiae in a compatible and nutritive base.",
+        "composition": "NLT 1 billion CFU of viable spores per gram: B. subtilis, B. licheniformis, B. megaterium, B. polymyxa, B. pumilus, B. coagulans and B. clausii, with nitrifying and denitrifying bacteria and Saccharomyces cerevisiae.",
+        "uses": "• Inhibits the growth of pathogenic bacteria and supports disease resistance.\n• Maintains water hygiene and makes water clear by digesting the sediments.\n• Helps reduce harmful substances and malodorous gases in hatchery tanks.\n• Highly effective in both freshwater and seawater environments.\n• Leaves no residues and hence environment friendly.\n• Supports overall microbial balance and water quality management.",
+        "dosage": "Zoea stage : 3 g per MT of culture water\nMysis stage : 5 g per MT of culture water\nPost-larval stage : 5 g to 10 g per MT of culture water\nBroodstock : 10 g per MT of culture water\nOr as advised by an Aquaculture Consultant\n\nStorage\nStore in a cool and dry place, protected from heat and light. Keep the container tightly closed and out of reach of children.",
+        "packSize": "500 g",
+        "specifications": {
+          "brand": "Blunova",
+          "profile": "Soluble Probiotic Water Conditioner for Shrimp Hatcheries"
+        },
+        "images": [
+          "/content/products/hatchpro-gold.jpg"
+        ],
+        "isFeatured": false
+      },
+      {
+        "name": "HATCHPRO-LG",
+        "slug": "hatchpro-lg",
+        "shortDescription": "HATCHPRO-LG is a stable, multi-strain liquid probiotic blend containing NLT 20 billion CFU of viable spores per ml, formulated for shrimp hatcheries. It promotes gut health, immunity and water quality, prevents pathogenic imbalances and improves digestive efficiency for healthy growth.",
+        "composition": "NLT 20 billion CFU of viable spores per ml: Bacillus subtilis, Bacillus licheniformis, Bacillus amyloliquifaciens, Bacillus megaterium, Bacillus polymyxa, Bacillus pumilus and Lactobacillus sporogenes.",
+        "uses": "• Inhibits growth of pathogenic bacteria and enhances disease resistance.\n• Maintains water hygiene and makes water clear by digesting the sediments.\n• Promotes optimal gut function and maintains ideal water parameters.\n• Improves larvae yield and quality by reducing disease loss.\n• Keeps the tank free from toxic materials and malodorous gases.\n• Highly effective in both freshwater and seawater environments.\n• Leaves no residues and hence environment friendly.",
+        "dosage": "Under normal conditions\nDay before stocking : 0.5 to 1 ppm\nZoea, Mysis and Post Larvae tanks : 1 to 2 ppm\nDuring conditions like Zoea 2 syndrome : 2 to 3 ppm\nBroodstock : 2 to 3 ppm\nOr as advised by an Aquaculture Expert\n\nStorage\nStore in a cool and dry place, protected from direct light. Keep the container tightly closed and out of reach of children.",
+        "packSize": "500 ml",
+        "specifications": {
+          "brand": "Blunova",
+          "profile": "Multi-strain Liquid Probiotic for Shrimp Hatcheries"
+        },
+        "images": [
+          "/content/products/hatchpro-lg.jpg"
+        ],
+        "isFeatured": false
       }
     ],
     "image": "/content/products/aquabac.jpg"
