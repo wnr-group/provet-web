@@ -238,13 +238,14 @@ export default function ProductsFilters({ tree = [], activeCategoryId, activeSub
                 </span>
               </div>
               <ul className="mt-2 space-y-0.5">
-                {range && (
-                  <li>
-                    <OptionButton active={!activeSubcategoryId} onClick={() => updateParams({ category: r.slug })}>
-                      All {r.name}
-                    </OptionButton>
-                  </li>
-                )}
+                <li>
+                  <OptionButton
+                    active={r.id === activeCategoryId && !activeSubcategoryId}
+                    onClick={() => updateParams({ category: r.slug })}
+                  >
+                    All {r.name}
+                  </OptionButton>
+                </li>
                 {/* Every group, a new empty one too. */}
                 {r.children.map((sub) => (
                   <li key={sub.id}>
@@ -256,13 +257,6 @@ export default function ProductsFilters({ tree = [], activeCategoryId, activeSub
                     </OptionButton>
                   </li>
                 ))}
-                {!range && r.children.length === 0 && (
-                  <li>
-                    <OptionButton active={false} onClick={() => updateParams({ category: r.slug })}>
-                      All {r.name}
-                    </OptionButton>
-                  </li>
-                )}
               </ul>
             </div>
             );
