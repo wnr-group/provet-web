@@ -16,13 +16,13 @@ const unsplash = (id, w = 1200, h = 900) =>
 // composition that pairs two photos takes its second from here.
 const BANNERS = {
   "about/who-we-are": { variant: "split", secondaryImage: unsplash("1582719471384-894fbb16e074", 800, 600) },
-  "about/core-values": { variant: "editorial" },
-  "about/why-provet": { variant: "oversized" },
+  "about/core-values": { variant: "layered" },
+  "about/why-provet": { variant: "layered" },
   careers: { variant: "immersive" },
 };
 const BANNERS_BY_SECTION = {
-  resources: { variant: "oversized" },
-  media: { variant: "editorial" },
+  resources: { variant: "split" },
+  media: { variant: "split" },
 };
 // Banner photos are stored wide (1920x600) for the wide compositions. The
 // asymmetric one shows its photo in a tall frame, where a wide strip was
@@ -57,6 +57,9 @@ const PAGE_LAYOUTS = {
     "management-team": { layout: "people" },
     cta: { layout: "bar" },
   },
+  "about/why-provet": {
+    "why-choose": { layout: "reasons" },
+  },
   "media/news": {
     items: { layout: "newsroom" },
   },
@@ -85,12 +88,14 @@ const TYPE_LAYOUTS = {
 
 function withPageLayouts(pageKey, sections) {
   const byType = TYPE_LAYOUTS[pageKey];
-  if (byType) {
-    return sections.map((s) => (byType[s.type] ? { ...s, config: { ...(s.config || {}), layout: byType[s.type] } } : s));
-  }
   const patches = PAGE_LAYOUTS[pageKey];
-  if (!patches) return sections;
-  return sections.map((s) => (patches[s.key] ? { ...s, config: { ...(s.config || {}), ...patches[s.key] } } : s));
+  if (!byType && !patches) return sections;
+  return sections.map((s) => {
+    let layout = byType?.[s.type];
+    const patch = patches?.[s.key];
+    if (!layout && !patch) return s;
+    return { ...s, config: { ...(s.config || {}), ...(layout ? { layout } : {}), ...(patch || {}) } };
+  });
 }
 
 export function bannerFor(pageKey) {

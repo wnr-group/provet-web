@@ -93,8 +93,8 @@ export default function OurStory({ story }) {
 
               {/* Founded tag, frontmost. */}
               <div className="absolute left-1 top-6 rounded-2xl bg-white px-4 py-3 shadow-card ring-1 ring-brand-100 [transform:translateZ(70px)] motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:-translate-y-1 sm:-left-6 sm:top-8">
-                <p className="font-display text-2xl font-extrabold leading-none text-brand-700">2009</p>
-                <p className="mt-1 text-xs font-medium text-ink-soft">Year founded</p>
+                <p className="text-xs font-medium text-ink-soft">Since</p>
+                <p className="mt-1 font-display text-2xl font-extrabold leading-none text-brand-700">2009</p>
               </div>
             </figure>
           </Tilt>
@@ -117,13 +117,13 @@ export default function OurStory({ story }) {
           <dl className="mt-8 grid max-w-md grid-cols-2 gap-4 border-t border-brand-100 pt-6">
             <div>
               <dt className="sr-only">Years in animal health</dt>
-              <dd className="font-display text-3xl font-extrabold tabular-nums text-brand-700"><Counter value="15+" /></dd>
+              <dd className="font-display text-3xl font-extrabold tabular-nums text-brand-700"><Counter value="17+" /></dd>
               <dd className="mt-1 text-xs font-medium text-ink-soft">Years in animal health</dd>
             </div>
             <div>
               <dt className="sr-only">Specialist ranges</dt>
-              <dd className="font-display text-3xl font-extrabold tabular-nums text-brand-700"><Counter value="2" duration={0.9} /></dd>
-              <dd className="mt-1 text-xs font-medium text-ink-soft">Ranges: Avinova poultry &amp; Blunova aqua</dd>
+              <dd className="font-display text-3xl font-extrabold tabular-nums text-brand-700"><Counter value="3" duration={0.9} /></dd>
+              <dd className="mt-1 text-xs font-medium text-ink-soft">Ranges: Avinova poultry, Blunova aqua &amp; Bovinova cattle</dd>
             </div>
           </dl>
         </Reveal>

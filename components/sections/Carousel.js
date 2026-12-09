@@ -262,7 +262,7 @@ export default function Carousel({ items = [], aspect = "square", autoplay = tru
                 aria-current={i === index % total}
                 className={clsx(
                   "h-2 rounded-full transition-all",
-                  i === index % total ? "w-6 bg-accent-500" : "w-2 bg-brand-200 hover:bg-brand-300"
+                  i === index % total ? "w-6 bg-brand-600" : "w-2 bg-brand-200 hover:bg-brand-300"
                 )}
               />
             ))}

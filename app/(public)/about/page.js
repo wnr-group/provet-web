@@ -61,7 +61,7 @@ export default async function About() {
         image={banner?.image || "https://images.unsplash.com/photo-1549488235-42996ae3b650?auto=format&fit=crop&w=1000&h=800&q=80"}
         imageAlt="Cattle grazing on a farm pasture"
         secondaryImage="https://images.unsplash.com/photo-1593750187970-84858a2aaf5e?auto=format&fit=crop&w=900&h=700&q=80"
-        chip={{ value: "15+", label: "Years in animal health" }}
+        chip={{ value: "17+", label: "Years in animal health" }}
       />
 
       <div className="scroll-scene">

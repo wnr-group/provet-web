@@ -110,7 +110,7 @@ export function Enter({ children, as: Component = motion.div, preset = "blur", d
       style={PERSPECTIVE}
       initial="hidden"
       whileInView="show"
-      viewport={{ once: true, margin: "-60px" }}
+      viewport={{ once: false, margin: "-60px" }}
       variants={variants}
       transition={{ delay }}
       {...props}
@@ -130,7 +130,7 @@ export function EnterGroup({ children, className, stagger = 0.09, delay = 0, ...
       style={PERSPECTIVE}
       initial="hidden"
       whileInView="show"
-      viewport={{ once: true, margin: "-60px" }}
+      viewport={{ once: false, margin: "-60px" }}
       variants={{ hidden: {}, show: { transition: { staggerChildren: stagger, delayChildren: delay } } }}
       {...props}
     >

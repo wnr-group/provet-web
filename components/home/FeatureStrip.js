@@ -30,9 +30,46 @@ export default function FeatureStrip({ items = DEFAULT_ITEMS, title = "" }) {
   if (!features.length) return null;
   const compact = features.length > 4;
 
+  if (!compact) {
+    return (
+      <section className="bg-white">
+        <div className="container-page py-10 sm:py-14">
+          {title && (
+            <Reveal className="mx-auto mb-8 max-w-2xl text-center sm:mb-10">
+              <span className="text-xs font-semibold uppercase tracking-[0.25em] text-accent-600">Our strengths</span>
+              <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-brand-900 sm:text-3xl">{title}</h2>
+            </Reveal>
+          )}
+          <RevealGroup
+            className="grid gap-6 md:grid-cols-[repeat(var(--cols),minmax(0,1fr))] md:gap-10"
+            style={{ "--cols": features.length }}
+            stagger={0.1}
+          >
+            {features.map(({ icon: Icon, title: heading, desc }) => (
+              <RevealItem
+                key={heading}
+                className="group flex items-start gap-4 rounded-2xl border-l-4 border-accent-500 bg-accent-50 p-6 ring-1 ring-accent-100 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-accent-500/20"
+                distance={14}
+                duration={0.5}
+              >
+                <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-500 text-white shadow-sm shadow-accent-500/30">
+                  <Icon size={22} strokeWidth={1.6} absoluteStrokeWidth />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="font-display text-sm font-semibold leading-relaxed tracking-tight text-brand-900 sm:text-[0.95rem]">{heading}</h3>
+                  {desc && <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{desc}</p>}
+                </div>
+              </RevealItem>
+            ))}
+          </RevealGroup>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="bg-brand-100">
-      <div className="container-page py-10 sm:py-12">
+      <div className="container-page py-12 sm:py-16">
         {title && (
           <Reveal className="mx-auto mb-8 max-w-2xl text-center sm:mb-10">
             <h2 className="font-display text-2xl font-extrabold tracking-tight text-brand-800 sm:text-3xl">{title}</h2>
@@ -49,7 +86,7 @@ export default function FeatureStrip({ items = DEFAULT_ITEMS, title = "" }) {
             "grid",
             compact
               ? "gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5"
-              : "grid-cols-2 gap-x-5 gap-y-8 sm:-mx-6 sm:gap-x-0 sm:gap-y-10 lg:-mx-8 lg:grid-cols-[repeat(var(--cols),minmax(0,1fr))] lg:gap-0 lg:divide-x lg:divide-brand-100"
+              : "gap-5 md:grid-cols-[repeat(var(--cols),minmax(0,1fr))] lg:gap-6"
           )}
           style={{ "--cols": features.length }}
           stagger={0.08}
@@ -76,22 +113,25 @@ export default function FeatureStrip({ items = DEFAULT_ITEMS, title = "" }) {
                 </div>
               </RevealItem>
             ) : (
-              <RevealItem key={heading} className="group sm:px-6 lg:px-8" distance={14} duration={0.5}>
-                {/* The mark: a soft magenta-to-lavender disc set up and to the
-                    left, the icon over it. The disc grows a touch on hover. */}
-                <span aria-hidden="true" className="relative block h-12 w-14">
-                  <span
-                    className="absolute left-0 top-1.5 h-10 w-10 rounded-full transition-transform duration-500 ease-out group-hover:scale-110 motion-safe:animate-float"
-                    style={{
-                      background: "var(--color-brand-100)",
-                      animationDelay: `${i * 0.7}s`,
-                    }}
-                  />
-                  <Icon size={34} strokeWidth={1.5} absoluteStrokeWidth className="absolute left-3 top-0 text-brand-700" />
+              <RevealItem
+                key={heading}
+                className="group relative overflow-hidden rounded-3xl bg-white p-7 pt-8 shadow-sm ring-1 ring-brand-200/70 transition-[transform,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-brand-800/15 sm:p-8"
+                distance={14}
+                duration={0.5}
+              >
+                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 origin-left scale-x-30 bg-gradient-to-r from-accent-500 to-brand-600 transition-transform duration-500 group-hover:scale-x-100" />
+                <span aria-hidden="true" className="pointer-events-none absolute -right-2 -top-4 font-display text-8xl font-extrabold leading-none text-brand-100/80 select-none">
+                  {String(i + 1).padStart(2, "0")}
                 </span>
-                <h3 className="mt-3 font-display text-base font-semibold leading-snug tracking-tight text-brand-800 sm:mt-4 sm:text-lg">{heading}</h3>
-                <span aria-hidden="true" className="mt-2.5 block h-0.5 w-8 rounded-full bg-accent-400 transition-all duration-300 group-hover:w-12" />
-                <p className="mt-2.5 text-sm leading-relaxed text-ink-soft">{desc}</p>
+                <span
+                  aria-hidden="true"
+                  className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-accent-500 to-brand-600 text-white shadow-lg shadow-accent-500/25 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110"
+                >
+                  <Icon size={26} strokeWidth={1.6} absoluteStrokeWidth />
+                </span>
+                <h3 className="relative mt-6 font-display text-lg font-semibold leading-snug tracking-tight text-brand-800">{heading}</h3>
+                {desc && <p className="relative mt-2.5 text-sm leading-relaxed text-ink-soft">{desc}</p>}
+
               </RevealItem>
             )
           )}

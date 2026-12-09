@@ -385,7 +385,7 @@ function Oversized({ crumb, title, description, image, chip, children }) {
 
 function Immersive({ crumb, title, description, image, imageAlt, chip, children }) {
   return (
-    <section className="relative isolate flex min-h-[26rem] items-end overflow-hidden bg-brand-900 text-white sm:min-h-[34rem]">
+    <section className="relative isolate flex min-h-[26rem] items-center overflow-hidden bg-brand-900 text-white sm:min-h-[34rem]">
       {image && (
         <Parallax distance={40} className="absolute inset-x-0 -top-[10%] -z-20 h-[120%]">
           <Photo src={image} alt={imageAlt} />
@@ -393,11 +393,11 @@ function Immersive({ crumb, title, description, image, imageAlt, chip, children 
       )}
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(57,49,133,0.85)_0%,rgba(57,49,133,0.35)_45%,rgba(57,49,133,0.1)_100%)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(57,49,133,0.85)_0%,rgba(57,49,133,0.35)_45%,rgba(57,49,133,0.1)_100%),linear-gradient(to_right,rgba(34,28,92,0.78)_0%,rgba(34,28,92,0.5)_35%,rgba(34,28,92,0)_65%)]"
       />
       {/* Motion: the headline rises word by word; on scroll the copy lifts
           and fades faster than the photo drifts, so the two separate. */}
-      <ScrollDrift y={-90} fade={0} className="container-page w-full pb-12 pt-32 sm:pb-16">
+      <ScrollDrift y={-90} fade={0} className="container-page w-full py-12 sm:py-16">
         <Reveal mode="mount" distance={10}>{crumb("dark")}</Reveal>
         <SplitText
           as="h1"

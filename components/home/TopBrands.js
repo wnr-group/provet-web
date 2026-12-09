@@ -79,6 +79,10 @@ function BrandTile({ product, tagline, placeholder = false }) {
             className="h-full w-full scale-[1.05] object-cover transition-transform duration-500 ease-out group-hover:scale-[1.09]"
           />
         )}
+        {/* White strips over the left and right edges hide the frame line baked into
+            the artwork, whatever the file. The wordmarks start about 7% in. */}
+        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3.5%] bg-white" />
+        <span aria-hidden="true" className="absolute inset-y-0 right-0 w-[3.5%] bg-white" />
       </div>
 
       {/* The range's colour, drawn across the tile; it thickens on hover. */}

@@ -497,7 +497,7 @@ const menuPages = [
         key: "openings",
         type: "imageCards",
         title: "Current openings",
-        body: "Click a poster to read it in full, then apply using the details on it.",
+        body: "",
         config: {
           imageStyle: "poster",
           columns: 4,
