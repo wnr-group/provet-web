@@ -3,17 +3,18 @@ const { after } = require("next/server");
 const prisma = require("../../../lib/prisma");
 const { sendJobApplicationNotification, sendJobApplicantConfirmation } = require("../../../lib/email");
 const { getApplicationRecipient } = require("../../../lib/applicationRecipient");
+const { applicationSubject } = require("../../../lib/jobApplications");
 
 // Applications from the Careers page's "Apply now" form (components/sections/
 // JobApplyButton). Each one is emailed to HR - the address the admin set on the
 // Careers page (lib/applicationRecipient.js), else HR_EMAIL, else VENDOR_EMAIL -
 // and also kept as an enquiry with the subject "Job application: <position>", so
-// it shows up in Admin > Enquiries even if the mail fails.
+// it shows up in Admin > Job Applications even if the mail fails.
 //
 // The form arrives as multipart so it can carry a resume. The resume is
-// attached to HR's email and is not stored anywhere on the site: a CV is
-// personal data, and the public storage bucket is not the place for it. The
-// enquiry records only that one was attached and its file name.
+// attached to HR's email and saved in the JobResume table for the admin to
+// download. Not in the storage bucket: a CV is personal data, and that bucket
+// is public.
 const applicationSchema = z.object({
   job: z.string().trim().min(1, "The position is missing").max(160),
   name: z.string().trim().min(1, "Name is required").max(120),
@@ -79,13 +80,13 @@ export async function POST(request) {
       name: application.name,
       email: application.email,
       phone: application.phone,
-      subject: `Job application: ${application.job}`,
+      subject: applicationSubject(application.job),
       message: [
         `Position: ${application.job}`,
         application.location && `Current location: ${application.location}`,
         application.experience && `Experience: ${application.experience}`,
         application.qualification && `Qualification: ${application.qualification}`,
-        resume && `Resume: ${resume.filename} (attached to the email sent to HR)`,
+        resume && `Resume: ${resume.filename}`,
         application.message && `\n${application.message}`,
       ]
         .filter(Boolean)
@@ -93,6 +94,16 @@ export async function POST(request) {
       status: "new",
     },
   });
+
+  // A failure here must not lose the application: HR still gets the file by
+  // email.
+  if (resume) {
+    await prisma.jobResume
+      .create({
+        data: { enquiryId: enquiry.id, filename: resume.filename, contentType: resume.contentType, data: resume.content },
+      })
+      .catch((error) => console.error("Could not save the resume:", error?.message || error));
+  }
 
   // Best-effort and after the response, like /api/enquiries: the application is
   // already saved, and SMTP round trips are slow.

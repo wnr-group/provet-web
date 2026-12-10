@@ -99,6 +99,21 @@ model Enquiry {
   product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
   status    String   @default("new") // "new" | "read" | "resolved"
   createdAt DateTime @default(now())
+  resume    JobResume?
+}
+
+// The resume sent with a job application (an Enquiry whose subject starts with
+// "Job application:" - see lib/jobApplications.js). Kept in the database rather
+// than the storage bucket, which is public: only the admin download route reads
+// it.
+model JobResume {
+  id          String   @id @default(cuid())
+  enquiryId   String   @unique
+  enquiry     Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  filename    String
+  contentType String
+  data        Bytes
+  createdAt   DateTime @default(now())
 }
 
 model Banner {

@@ -122,6 +122,10 @@ export const adminGetEnquiries = (params = {}) => apiFetch(withQuery("/admin/enq
 export const adminUpdateEnquiryStatus = (id, status) =>
   apiFetch(`/admin/enquiries/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });
 
+// ---- Admin: Job applications ----
+export const adminGetApplications = (params = {}) => apiFetch(withQuery("/admin/applications", params));
+export const adminDeleteApplication = (id) => apiFetch(`/admin/applications/${id}`, { method: "DELETE" });
+
 // ---- Admin: Upload ----
 // Vercel refuses request bodies over ~4.5 MB, so anything near that goes
 // straight from the browser to storage (see app/api/admin/upload/sign); smaller

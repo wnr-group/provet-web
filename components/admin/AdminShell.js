@@ -14,6 +14,7 @@ import {
   Mail,
   FileDown,
   BookOpen,
+  Briefcase,
   LogOut,
   ExternalLink,
 } from "lucide-react";
@@ -31,6 +32,7 @@ const links = [
   { href: "/admin/brochure", label: "Brochure", icon: FileDown },
   { href: "/admin/feedback", label: "Feedback", icon: MessageSquare },
   { href: "/admin/enquiries", label: "Enquiries", icon: Mail },
+  { href: "/admin/applications", label: "Job Applications", icon: Briefcase },
 ];
 
 function isActivePath(pathname, href, end) {
