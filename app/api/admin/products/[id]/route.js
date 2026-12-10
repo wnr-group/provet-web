@@ -11,7 +11,7 @@ export async function GET(request, { params }) {
   if (!session) return Response.json({ error: "Not authenticated" }, { status: 401 });
 
   const { id } = await params;
-  const product = await prisma.product.findUnique({ where: { id }, include: { category: { include: { parent: true } } } });
+  const product = await prisma.product.findUnique({ where: { id }, include: { category: { include: { parent: { include: { parent: true } } } } } });
   if (!product) return Response.json({ error: "Product not found" }, { status: 404 });
 
   return Response.json(serializeProductDetail(product));
@@ -43,7 +43,7 @@ export async function PUT(request, { params }) {
 
   const data = toDbData(input);
   try {
-    const product = await prisma.product.update({ where: { id }, data, include: { category: { include: { parent: true } } } });
+    const product = await prisma.product.update({ where: { id }, data, include: { category: { include: { parent: { include: { parent: true } } } } } });
     return Response.json(serializeProductDetail(product));
   } catch (err) {
     // A duplicate SKU or name reads as a message the admin can act on

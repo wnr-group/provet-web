@@ -81,12 +81,12 @@ export default async function Contact({ searchParams }) {
   return (
     <div className="bg-white">
       <PageBanner
-        variant="panel"
+        variant="immersive"
         eyebrow="Contact"
         title={hero?.title || "Contact Us"}
         description={hero?.body}
-        image="https://images.unsplash.com/photo-1657856198189-fbfaa6f798bb?auto=format&fit=crop&w=900&h=700&q=80"
-        imageAlt="Inspecting farmed shrimp at an aquaculture pond"
+        image="/content/resources/contact-team-banner.jpg"
+        imageAlt="Customer support team wearing headsets at their desks"
         chip={
           branches?.config.items?.length
             ? { value: branches.config.items.length, label: "branches & partners" }

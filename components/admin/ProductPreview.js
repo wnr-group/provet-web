@@ -77,7 +77,8 @@ function CardView({ product }) {
         <CatalogueCard product={product} />
       </div>
       <p className="mt-4 text-center text-xs text-ink-soft">
-        As it appears in the catalogue{product.subcategory ? ` under ${product.subcategory.name}` : ""}.
+        As it appears in the catalogue
+        {product.subcategory ? ` under ${(product.childCategory || product.subcategory).name}` : ""}.
       </p>
     </div>
   );
@@ -92,7 +93,7 @@ function PageView({ product }) {
       <div className="relative isolate overflow-hidden bg-banner px-5 pb-6 pt-5 text-white">
         <ol className="flex flex-wrap items-center gap-1 text-[11px] font-medium text-brand-200">
           <li>Products</li>
-          {[product.category, product.subcategory].filter(Boolean).map((level) => (
+          {[product.category, product.subcategory, product.childCategory].filter(Boolean).map((level) => (
             <li key={level.id || level.name} className="flex items-center gap-1">
               <ChevronRight size={10} aria-hidden="true" /> {level.name}
             </li>
@@ -107,6 +108,11 @@ function PageView({ product }) {
           {product.subcategory && (
             <span className="rounded-full bg-white/5 px-2.5 py-0.5 text-[11px] font-semibold text-white ring-1 ring-white/15">
               {product.subcategory.name}
+            </span>
+          )}
+          {product.childCategory && (
+            <span className="rounded-full bg-white/5 px-2.5 py-0.5 text-[11px] font-semibold text-white ring-1 ring-white/15">
+              {product.childCategory.name}
             </span>
           )}
           {product.isFeatured && (

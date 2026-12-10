@@ -258,6 +258,117 @@ function Pillars({ section, items }) {
   );
 }
 
+// "Heading: text" lines as a hub and spokes (layout "reasons"): a round photo
+// ringed in dashed lines at the centre, with the points open around it - the
+// first five down the left (text right-aligned, icon nearest the hub), the
+// rest down the right - and the middle points drawn in towards the hub so the
+// two columns bow round it. On phones the hub sits on top and the points
+// follow in one column.
+// How far point `index` of `count` is pushed back from the hub: none for the
+// middle one, most for the ends, so each column bows evenly round the circle.
+function hubInset(index, count) {
+  const mid = (count - 1) / 2;
+  return mid === 0 ? 0 : Math.round((Math.abs(index - mid) / mid) * 56);
+}
+
+function HubPoint({ item, index, count, side }) {
+  const [heading, ...rest] = item.split(/\s*:\s*/);
+  const text = rest.join(": ");
+  const left = side === "left";
+  const center = side === "center";
+  return (
+    <EnterItem preset={center ? "spring" : left ? "slideLeft" : "slideRight"}>
+      <div
+        className={clsx(
+          "group relative flex gap-4",
+          !center && "items-start",
+          center
+            ? "mx-auto max-w-xs flex-col items-center text-center"
+            : left
+              ? "lg:mr-[var(--hub-inset)] lg:flex-row-reverse lg:text-right"
+              : "lg:ml-[var(--hub-inset)]"
+        )}
+        style={{ "--hub-inset": `${hubInset(index, count)}px` }}
+      >
+        {center && (
+          <span aria-hidden="true" className="pointer-events-none absolute -top-9 left-1/2 hidden h-9 -translate-x-1/2 border-l border-dashed border-brand-300 transition-colors duration-300 group-hover:border-accent-400 lg:block" />
+        )}
+        {!center && (
+          <span
+            aria-hidden="true"
+            className={clsx(
+              "pointer-events-none absolute top-6 hidden h-px items-center border-t border-dashed border-brand-300 transition-colors duration-300 group-hover:border-accent-400 lg:flex lg:w-[calc(var(--hub-inset)+7rem)]",
+              left ? "right-[calc(-1*(var(--hub-inset)+7rem))] lg:justify-end" : "left-[calc(-1*(var(--hub-inset)+7rem))]"
+            )}
+          >
+          </span>
+        )}
+        <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-500 to-accent-400 text-white shadow-[0_10px_20px_-8px_rgba(229,9,127,0.7)] transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none">
+          <PointIcon text={heading} size={22} />
+        </span>
+        <div className="min-w-0">
+          <h3 className="font-display text-lg font-bold leading-snug tracking-tight text-brand-800 transition-colors duration-300 group-hover:text-accent-600">{heading}</h3>
+          {text && <p className="mt-1 text-sm leading-relaxed text-ink-soft">{text}</p>}
+        </div>
+      </div>
+    </EnterItem>
+  );
+}
+
+function ReasonCards({ section, items }) {
+  const half = Math.floor(items.length / 2);
+  const rightEnd = half * 2;
+  const extra = items.slice(rightEnd);
+  return (
+    <div className="mx-auto max-w-6xl">
+      <Enter preset="drop" className="text-center">
+        <span className="badge bg-accent-100 text-accent-700">Why Provet</span>
+        <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-brand-800 sm:text-4xl">{section.title}</h2>
+        <span aria-hidden="true" className="mx-auto mt-4 block h-1 w-14 rounded-full bg-accent-500" />
+      </Enter>
+      <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-stretch lg:gap-14">
+        <Enter preset="zoom" className="relative z-10 mx-auto lg:order-2 lg:self-center">
+          {/* A pink glow behind, a slowly turning dashed ring, a thin outer
+              ring, and the photo in a gradient rim (pink, Provet blue, sky)
+              with the Provet logo on a white tab at its foot. */}
+          <span aria-hidden="true" className="absolute -inset-16 -z-10 rounded-full bg-[radial-gradient(circle,rgba(229,9,127,0.16),transparent_62%)]" />
+          <span aria-hidden="true" className="absolute -inset-5 animate-[spin_50s_linear_infinite] rounded-full border-2 border-dashed border-brand-200 motion-reduce:animate-none" />
+          <span aria-hidden="true" className="absolute -inset-11 rounded-full border border-brand-100" />
+          <div className="relative rounded-full bg-[conic-gradient(from_200deg,#e5097f,#483ea8,#38bdf8,#e5097f)] p-1.5 shadow-[0_30px_60px_-26px_rgba(57,49,133,0.7)]">
+            <div className="h-56 w-56 overflow-hidden rounded-full bg-white p-1 sm:h-72 sm:w-72">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/content/resources/why-choose-livestock.jpg" alt="" className="h-full w-full rounded-full object-cover" />
+            </div>
+          </div>
+          <div className="absolute inset-x-0 -bottom-5 flex justify-center">
+            <span className="rounded-full bg-white px-5 py-2 shadow-card ring-1 ring-brand-100">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo-full.png" alt="Provet" className="h-8 w-auto" />
+            </span>
+          </div>
+        </Enter>
+        <EnterGroup className="flex flex-col gap-7 lg:order-1 lg:justify-between lg:gap-6" stagger={0.08}>
+          {items.slice(0, half).map((item, i) => (
+            <HubPoint key={i} item={item} index={i} count={half} side="left" />
+          ))}
+        </EnterGroup>
+        <EnterGroup className="flex flex-col gap-7 lg:order-3 lg:justify-between lg:gap-6" stagger={0.08}>
+          {items.slice(half, rightEnd).map((item, i) => (
+            <HubPoint key={i} item={item} index={i} count={half} side="right" />
+          ))}
+        </EnterGroup>
+      </div>
+      {extra.length > 0 && (
+        <EnterGroup className="mt-14 flex flex-wrap justify-center gap-10 lg:mt-12" stagger={0.08}>
+          {extra.map((item, i) => (
+            <HubPoint key={i} item={item} index={0} count={1} side="center" />
+          ))}
+        </EnterGroup>
+      )}
+    </div>
+  );
+}
+
 // Photographs fixed for this page, ahead of the category's own.
 const RANGE_PHOTOS = { blunova: "/content/ranges/blunova-prawns.webp" };
 
@@ -520,6 +631,7 @@ function BulletList({ section }) {
   if (!items.length) return null;
   if (section.config?.layout === "pillars") return <Pillars section={section} items={items} />;
   if (section.config?.layout === "strip") return <FeatureStrip section={section} items={items} />;
+  if (section.config?.layout === "reasons") return <ReasonCards section={section} items={items} />;
   return (
     <div className="mx-auto max-w-6xl">
       <Enter preset="drop">
@@ -563,7 +675,7 @@ function StreamCards({ section, items }) {
       </Enter>
       <EnterGroup className="mx-auto mt-9 grid max-w-6xl gap-6 md:grid-cols-2" stagger={0.12}>
         {items.map((item, i) => {
-          const [heading, ...rest] = item.split(/s*:s*/);
+          const [heading, ...rest] = item.split(/\s*:\s*/);
           const text = rest.join(": ");
           return (
             <EnterItem key={i} preset="spring" className="h-full">
@@ -584,34 +696,37 @@ function StreamCards({ section, items }) {
   );
 }
 
-// A range's articles (layout "articles"): the range title with its count in
-// the range's colour, then each article as a white card - a numeral chip, the
-// title, and a document icon - in a grid that lifts on hover.
+// A range's articles (layout "articles") as a shelf of journal covers: each is
+// a tall cover in the range's colour with a bound spine down its left edge, and
+// the article's title set large on it. Each line is an article's title, so
+// nothing is numbered or bulleted.
 function ArticleGrid({ section, items }) {
   const theme = rangeThemeFor(section.title);
   return (
-    <div style={rangeThemeVars(theme)}>
-      <Enter preset="drop" className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-3">
+    <div style={rangeThemeVars(theme)} className="mx-auto max-w-6xl">
+      <Enter preset="drop" className="flex flex-wrap items-center gap-4">
         <h2 className="font-display text-2xl font-extrabold tracking-tight text-brand-600 sm:text-3xl">{section.title}</h2>
+        <span aria-hidden="true" className="h-px min-w-8 flex-1 bg-brand-100" />
         <p className="rounded-full bg-(--range-soft) px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-(--range-text)">
           {items.length} {items.length === 1 ? "article" : "articles"}
         </p>
       </Enter>
-      <EnterGroup className="mx-auto mt-6 grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-3" stagger={0.07}>
+      <EnterGroup className="mt-7 grid grid-cols-1 gap-x-5 gap-y-7 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-5" stagger={0.07}>
         {items.map((item, i) => {
-          const [heading, ...rest] = item.split(/s*:s*/);
+          const [heading, ...rest] = item.split(/\s*:\s*/);
           const text = rest.join(": ");
           return (
             <EnterItem key={i} preset="spring" className="h-full">
-              <article className="group flex h-full flex-col rounded-2xl border border-brand-100 bg-white p-5 shadow-[0_10px_24px_-18px_rgba(57,49,133,0.4)] transition duration-300 hover:-translate-y-1 hover:border-(--range-ring) hover:shadow-[0_20px_36px_-20px_rgba(57,49,133,0.5)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-                <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-(--range-soft) font-display text-sm font-bold text-(--range-text)">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <FileText size={20} aria-hidden="true" className="text-(--range-accent) transition-transform duration-300 group-hover:scale-110" />
-                </div>
-                <h3 className="mt-4 font-display text-lg font-semibold leading-snug text-ink">{heading}</h3>
-                {text && <p className="mt-2 text-sm leading-relaxed text-ink-soft">{text}</p>}
+              <article className="relative isolate flex h-full min-h-72 flex-col overflow-hidden rounded-l-md rounded-r-2xl bg-(--range-text) py-5 pl-7 pr-4 text-white shadow-[8px_14px_24px_-14px_rgba(20,16,60,0.55)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[10px_24px_32px_-16px_rgba(20,16,60,0.6)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                {/* The spine, and two soft rings as the cover art. */}
+                <span aria-hidden="true" className="absolute inset-y-0 left-0 -z-10 w-3 border-r border-white/25 bg-black/25" />
+                <span aria-hidden="true" className="absolute -bottom-14 -right-14 -z-10 h-40 w-40 rounded-full border-[18px] border-white/10" />
+                <span aria-hidden="true" className="absolute -bottom-6 -right-6 -z-10 h-20 w-20 rounded-full bg-white/10" />
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/80">Technical article</p>
+                <span aria-hidden="true" className="mt-3 block h-0.5 w-8 rounded-full bg-white/70" />
+                <h3 className="mt-4 break-words font-display text-lg font-bold leading-snug">{heading}</h3>
+                {text && <p className="mt-2 text-sm leading-relaxed text-white/85">{text}</p>}
+                <p className="mt-auto pt-6 font-display text-sm font-bold tracking-wide text-white/90">Provet</p>
               </article>
             </EnterItem>
           );
@@ -1278,6 +1393,7 @@ function navySurfaces(sections, offset) {
 const OPEN_BANDS = {
   "list:pillars": { bg: "bg-[#f4f3fb]", pad: "py-12 sm:py-16" },
   "cards:pillars": { bg: "bg-[#f4f3fb]", pad: "py-12 sm:py-16" },
+  "list:reasons": { bg: "bg-[#eeecf9]", pad: "py-14 sm:py-20" },
   "categoryGrid:ranges": { bg: "bg-white", pad: "py-12 sm:py-16" },
   "richText:statement": { bg: "relative isolate bg-[#ffffff] before:absolute before:inset-0 before:-z-10 before:rounded-b-[50%_3.5rem] before:bg-[#f5f4fa] after:pointer-events-none after:absolute after:right-0 after:top-0 after:-z-10 after:h-56 after:w-80 after:bg-[radial-gradient(rgba(57,49,133,0.28)_1.5px,transparent_1.5px)] after:[background-size:18px_18px] after:[mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]", pad: "pb-16 pt-9 sm:pb-20 sm:pt-10" },
   "cards:journey": { bg: "relative isolate bg-[#f5f4fa] before:absolute before:inset-0 before:-z-10 before:rounded-b-[50%_3.5rem] before:bg-[#ffffff]", pad: "pb-20 pt-10 sm:pb-24 sm:pt-14" },

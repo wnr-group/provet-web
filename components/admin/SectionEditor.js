@@ -542,15 +542,21 @@ function ConfigFields({ section, categories, onConfig }) {
             onChange={(e) => onConfig({ categorySlug: e.target.value || null })}
           >
             <option value="">All categories</option>
-            {/* A category shows its subcategories' products too. */}
+            {/* A category shows the products of everything under it too. */}
             {buildCategoryTree(categories).map((c) => (
               <optgroup key={c.id} label={c.name}>
                 <option value={c.slug}>All {c.name}</option>
-                {c.children.map((sub) => (
+                {c.children.flatMap((sub) => [
                   <option key={sub.id} value={sub.slug}>
                     {sub.name}
-                  </option>
-                ))}
+                  </option>,
+                  ...sub.children.map((child) => (
+                    <option key={child.id} value={child.slug}>
+                      {"\u00a0\u00a0\u00a0— "}
+                      {child.name}
+                    </option>
+                  )),
+                ])}
               </optgroup>
             ))}
           </select>

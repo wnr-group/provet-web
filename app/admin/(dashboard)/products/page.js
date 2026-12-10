@@ -86,8 +86,7 @@ function ProductsAdmin() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </form>
-        {/* Grouped by category; picking a category lists everything in its
-            subcategories, picking a subcategory narrows to it. */}
+        {/* Grouped by category; picking any level lists everything under it. */}
         <select
           className="input w-full sm:w-64"
           value={category}
@@ -98,11 +97,17 @@ function ProductsAdmin() {
           {tree.map((c) => (
             <optgroup key={c.id} label={c.name}>
               <option value={c.id}>All {c.name}</option>
-              {c.children.map((sub) => (
+              {c.children.flatMap((sub) => [
                 <option key={sub.id} value={sub.id}>
                   {sub.name}
-                </option>
-              ))}
+                </option>,
+                ...sub.children.map((child) => (
+                  <option key={child.id} value={child.id}>
+                    {"\u00a0\u00a0\u00a0— "}
+                    {child.name}
+                  </option>
+                )),
+              ])}
             </optgroup>
           ))}
         </select>
@@ -130,7 +135,7 @@ function ProductsAdmin() {
                       {p.name}
                     </Link>
                     <p className="mt-0.5 text-xs text-ink-soft">
-                      {p.category ? [p.category.name, p.subcategory?.name].filter(Boolean).join(" › ") : "No category"}
+                      {p.category ? [p.category.name, p.subcategory?.name, p.childCategory?.name].filter(Boolean).join(" › ") : "No category"}
                       {p.sku && <> · SKU {p.sku}</>}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
@@ -189,6 +194,12 @@ function ProductsAdmin() {
                               <>
                                 <ChevronRight size={12} aria-hidden="true" className="text-ink-soft/60" />
                                 <span className="font-medium text-ink">{p.subcategory.name}</span>
+                              </>
+                            )}
+                            {p.childCategory && (
+                              <>
+                                <ChevronRight size={12} aria-hidden="true" className="text-ink-soft/60" />
+                                <span className="font-medium text-ink">{p.childCategory.name}</span>
                               </>
                             )}
                           </span>

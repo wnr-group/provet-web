@@ -33,7 +33,7 @@ export default function KnowledgeCentre({ section }) {
                   className="mb-4 block"
                   initial={still ? false : "hidden"}
                   whileInView="shown"
-                  viewport={{ once: true, amount: 0.4 }}
+                  viewport={{ once: false, amount: 0.4 }}
                 >
                   <motion.span
                     className="relative block h-52 overflow-hidden rounded-xl sm:h-60"

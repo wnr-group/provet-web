@@ -3,9 +3,9 @@ const { requireAdmin } = require("../../../../lib/requireAdmin");
 const { toSlug } = require("../../../../lib/slug");
 const { serializeCategory } = require("../../../../lib/serializers");
 const { categorySchema, normalizeParentId } = require("../../../../lib/categorySchema");
-const { parentChangeError } = require("../../../../lib/categoryTree");
+const { categorySlug, parentChangeError } = require("../../../../lib/categoryTree");
 
-// GET /api/admin/categories - every category at both levels, flat, in
+// GET /api/admin/categories - every category at every level, flat, in
 // catalogue order. Each carries its parentId, the count of products filed
 // directly under it (active and inactive) and how many subcategories it has;
 // the admin screens build the tree from that.
@@ -24,7 +24,8 @@ export async function GET() {
 }
 
 // POST /api/admin/categories - { name, description?, image?, parentId? }
-// A parentId makes it a subcategory; it goes to the end of its siblings.
+// A parentId makes it a subcategory (under a top-level category) or a child
+// category (under a subcategory); it goes to the end of its siblings.
 export async function POST(request) {
   const session = await requireAdmin();
   if (!session) return Response.json({ error: "Not authenticated" }, { status: 401 });
@@ -36,16 +37,16 @@ export async function POST(request) {
   }
 
   const { name, description, image, parentId } = normalizeParentId(parsed.data);
-  const slug = parsed.data.slug ? toSlug(parsed.data.slug) : toSlug(name);
 
   let parent = null;
   if (parentId) {
-    parent = await prisma.category.findUnique({ where: { id: parentId } });
+    parent = await prisma.category.findUnique({ where: { id: parentId }, include: { parent: true } });
     if (!parent) return Response.json({ error: "The chosen parent category no longer exists" }, { status: 400 });
     const placementError = parentChangeError({ parent });
     if (placementError) return Response.json({ error: placementError }, { status: 400 });
   }
 
+  const slug = parsed.data.slug ? toSlug(parsed.data.slug) : categorySlug(name, parent);
   if (await prisma.category.findUnique({ where: { slug } })) {
     return Response.json({ error: `A category with the URL name "${slug}" already exists` }, { status: 409 });
   }

@@ -103,9 +103,17 @@ export default function ScrollEffects() {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach(({ isIntersecting, target }) => {
-          if (!isIntersecting) return;
-          observer.unobserve(target);
-          waiting.get(target)?.play();
+          const animation = waiting.get(target);
+          if (!animation) return;
+          // Out of view: back to its starting state, so it plays again the
+          // next time it scrolls in, from either direction.
+          if (!isIntersecting) {
+            animation.pause();
+            animation.currentTime = 0;
+            return;
+          }
+          animation.currentTime = 0;
+          animation.play();
         });
       },
       { rootMargin: "0px 0px -12% 0px" }

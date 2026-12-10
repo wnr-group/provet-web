@@ -51,9 +51,9 @@ export default async function ProductDetail({ params }) {
     ...field,
     value: product[field.key],
   }));
-  // Siblings from the same subcategory - the closest match. A product filed
-  // directly on a category (none should be) falls back to that category.
-  const filedUnder = product.subcategory || product.category;
+  // Siblings from the same (child) subcategory - the closest match. A product
+  // filed directly on a category (none should be) falls back to that category.
+  const filedUnder = product.childCategory || product.subcategory || product.category;
   const related = await getRelatedProducts({
     categoryId: filedUnder?.id,
     excludeId: product.id,
@@ -87,7 +87,7 @@ export default async function ProductDetail({ params }) {
                 <li>
                   <Link href="/products" className="transition-colors hover:text-brand-700">Products</Link>
                 </li>
-                {[product.category, product.subcategory].filter(Boolean).map((level) => (
+                {[product.category, product.subcategory, product.childCategory].filter(Boolean).map((level) => (
                   <Fragment key={level.id}>
                     <ChevronRight size={12} aria-hidden="true" className="shrink-0 opacity-60" />
                     <li>
@@ -149,6 +149,14 @@ export default async function ProductDetail({ params }) {
                     className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink-soft ring-1 ring-brand-100 transition hover:text-ink hover:ring-brand-300"
                   >
                     {product.subcategory.name}
+                  </Link>
+                )}
+                {product.childCategory?.name && (
+                  <Link
+                    href={`/products?category=${product.childCategory.slug}`}
+                    className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink-soft ring-1 ring-brand-100 transition hover:text-ink hover:ring-brand-300"
+                  >
+                    {product.childCategory.name}
                   </Link>
                 )}
                 {product.isFeatured && (

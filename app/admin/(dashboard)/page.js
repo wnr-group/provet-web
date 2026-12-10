@@ -8,7 +8,7 @@ async function getDashboardData() {
   const [products, categories, subcategories, banners, newEnquiries, recentEnquiries] = await Promise.all([
     prisma.product.count(),
     prisma.category.count({ where: { parentId: null } }),
-    prisma.category.count({ where: { NOT: { parentId: null } } }),
+    prisma.category.count({ where: { parent: { parentId: null } } }),
     prisma.banner.count(),
     prisma.enquiry.count({ where: { status: "new" } }),
     prisma.enquiry.findMany({ orderBy: { createdAt: "desc" }, take: 5 }),

@@ -98,7 +98,7 @@ export default function Reveal({
       initial={{ opacity: 0, ...offset, ...(scale ? { scale } : {}) }}
       transition={{ duration, delay, ease: [0.22, 1, 0.36, 1] }}
       whileInView={settled}
-      viewport={{ once: true, margin: "-60px" }}
+      viewport={{ once: false, margin: "-60px" }}
       {...props}
     >
       {children}
@@ -124,7 +124,7 @@ export function RevealGroup({
 }) {
   const Tag = typeof Component === "string" ? motion[Component] || motion.div : Component;
   const trigger =
-    mode === "mount" ? { animate: "show" } : { whileInView: "show", viewport: { once: true, margin: "-60px" } };
+    mode === "mount" ? { animate: "show" } : { whileInView: "show", viewport: { once: false, margin: "-60px" } };
 
   return (
     <Tag

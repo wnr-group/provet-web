@@ -42,6 +42,9 @@ const STATS = [
 // no longer than VIDEO_MAX_HOLD, so a long upload can't take the banner over.
 const PHOTO_HOLD = 6000;
 const VIDEO_MAX_HOLD = 30000;
+// The slide (counting from 0, so the 9th) whose video plays once and then
+// shows its poster image.
+const POSTER_AFTER_PLAY_SLIDE = 8;
 // A video that hasn't started (or has stalled) for this long - a slow
 // connection, a blocked autoplay - gives up and its slide carries on as a
 // photo slide on its poster, so the slider never hangs on a black frame.
@@ -133,14 +136,19 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
   // waiting on the network mid-play.
   const [playingSrc, setPlayingSrc] = useState(null);
   const [stalled, setStalled] = useState(false);
-  const videoPlaying = mountsVideo && playingSrc === slide.video;
-
+  // The 9th slide's video plays once and then gives way to its poster, which
+  // holds for the usual photo time before the slider moves on. It plays again
+  // each time the slider comes back to it.
+  const playsOnce = Boolean(slide.video) && active === POSTER_AFTER_PLAY_SLIDE;
+  const [endedSrc, setEndedSrc] = useState(null);
+  const ended = playsOnce && endedSrc === slide.video;
+  const videoPlaying = mountsVideo && playingSrc === slide.video && !ended;
   // Slides that share one video (every slide set to the same Provet video)
   // play it as one continuous background: it keeps running, looping, while
   // the headline, text and button change over it on the photo timer.
   const continues = wantsVideo && slides.length > 1 && next.video === slide.video;
   // Who moves the slider on: the video's own end, or the photo clock.
-  const videoTimed = wantsVideo && !continues;
+  const videoTimed = wantsVideo && !continues && !ended;
   const rotates = slides.length > 1 && !reduced && !paused && onScreen;
 
   // Every slide change goes through here, so the clock, the progress bar and
@@ -161,6 +169,7 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
       if (slides[i].video && slides[i].video !== slides[activeRef.current].video) {
         setPlayingSrc(null);
         setStalled(false);
+        setEndedSrc(null);
         setFailed((f) => (f.has(slides[i].video) ? new Set([...f].filter((s) => s !== slides[i].video)) : f));
       }
       activeRef.current = i;
@@ -192,11 +201,11 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
   // The watchdog: a video that hasn't shown a frame, or has stalled, within
   // VIDEO_START_TIMEOUT of the slide being on screen gives way to its poster.
   useEffect(() => {
-    if (!wantsVideo || paused || !onScreen || (videoPlaying && !stalled)) return;
+    if (!wantsVideo || ended || paused || !onScreen || (videoPlaying && !stalled)) return;
     const src = slide.video;
     const t = setTimeout(() => fail(src), VIDEO_START_TIMEOUT);
     return () => clearTimeout(t);
-  }, [wantsVideo, paused, onScreen, videoPlaying, stalled, slide.video, fail]);
+  }, [wantsVideo, ended, paused, onScreen, videoPlaying, stalled, slide.video, fail]);
 
   // The current slide's video element. A callback ref with a cleanup, not a
   // plain ref: a slide fading out still holds its own <video> for a moment,
@@ -218,7 +227,7 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
   // alone, not restarted from its first frame.
   useEffect(() => {
     const el = videoRef.current;
-    if (!el || !mountsVideo) return;
+    if (!el || !mountsVideo || ended) return;
     el.muted = true;
     if (paused || !onScreen) {
       el.pause();
@@ -226,7 +235,7 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
     }
     const src = slide.video;
     el.play().catch((err) => err?.name !== "AbortError" && fail(src));
-  }, [mountsVideo, slide.video, paused, onScreen, fail]);
+  }, [mountsVideo, ended, slide.video, paused, onScreen, fail]);
 
   // Handlers for the current slide's video only: a fading-out slide's video
   // (whose handlers still carry its old index) must not move the slider on.
@@ -253,7 +262,7 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
   // back by seconds on a phone. Later slides use framer as before.
   const [introKey] = useState(layerKey);
   const isIntro = layerKey === introKey;
-  const loopsVideo = slides.length <= 1 || continues;
+  const loopsVideo = !playsOnce && (slides.length <= 1 || continues);
   const showsToggle = !reduced && (slides.length > 1 || mountsVideo);
 
   return (
@@ -289,7 +298,24 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
                 video slide this is the poster, under the video. */}
             {/* A video slide may have no poster: the section's own dark
                 background shows until the video plays. */}
-            {(slide.image || !slide.video) && <HeroPhoto src={slide.image || HERO_FALLBACK} eager />}
+            {/* On the play-once slide the poster waits for the end of the video
+                (or stands in if the video can't play): no poster beforehand. */}
+            {(slide.image || !slide.video) &&
+              (!playsOnce || ended || !wantsVideo) &&
+              (playsOnce && ended && !flat ? (
+                // Fades in with the same slow zoom-out as the photo slides.
+                <motion.div
+                  key="ended-poster"
+                  className="absolute inset-0"
+                  initial={{ opacity: 0, scale: 1.12 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ opacity: { duration: 1.1, ease: EASE }, scale: { duration: 7.5, ease: "linear" } }}
+                >
+                  <HeroPhoto src={slide.image || HERO_FALLBACK} eager />
+                </motion.div>
+              ) : (
+                <HeroPhoto src={slide.image || HERO_FALLBACK} eager />
+              ))}
             {mountsVideo && (
               <video
                 ref={attachVideo}
@@ -300,7 +326,11 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
                 loop={loopsVideo}
                 preload="auto"
                 tabIndex={-1}
-                onLoadStart={() => isCurrent() && setPlayingSrc(null)}
+                onLoadStart={() => {
+                  if (!isCurrent()) return;
+                  setPlayingSrc(null);
+                  setEndedSrc(null);
+                }}
                 onPlaying={(e) => {
                   if (!isCurrent()) return;
                   setPlayingSrc(e.currentTarget.getAttribute("src"));
@@ -308,13 +338,17 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
                 }}
                 onWaiting={() => isCurrent() && setStalled(true)}
                 onTimeUpdate={onVideoTime}
-                onEnded={() => isCurrent() && slides.length > 1 && goNext()}
+                onEnded={(e) => {
+                  if (!isCurrent()) return;
+                  if (playsOnce) setEndedSrc(e.currentTarget.getAttribute("src"));
+                  else if (slides.length > 1) goNext();
+                }}
                 onError={(e) => fail(e.currentTarget.getAttribute("src"))}
                 // Hidden until its first frame plays, so the poster never
                 // flashes black while the video buffers.
                 className={clsx(
                   "absolute inset-0 h-full w-full object-cover transition-opacity duration-700",
-                  videoPlaying ? "opacity-100" : "opacity-0"
+                  videoPlaying || (playsOnce && !ended) ? "opacity-100" : "opacity-0"
                 )}
               />
             )}

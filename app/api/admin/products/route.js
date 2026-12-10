@@ -6,8 +6,8 @@ const { productSchema, toDbData, uniqueConflictMessage } = require("../../../../
 const { productCategoryIdWhere, productPlacementError } = require("../../../../lib/categoryTree");
 
 // GET /api/admin/products?page=&limit=&search=&category= - all products, active
-// + inactive. `category` is an id at either level: a top-level category
-// lists everything in its subcategories.
+// + inactive. `category` is an id at any level, and lists everything under it
+// as well.
 export async function GET(request) {
   const session = await requireAdmin();
   if (!session) return Response.json({ error: "Not authenticated" }, { status: 401 });
@@ -39,7 +39,7 @@ export async function GET(request) {
   const [items, total] = await Promise.all([
     prisma.product.findMany({
       where,
-      include: { category: { include: { parent: true } } },
+      include: { category: { include: { parent: { include: { parent: true } } } } },
       orderBy: { createdAt: "desc" },
       skip: (page - 1) * limit,
       take: limit,
@@ -69,7 +69,7 @@ export async function POST(request) {
   const data = toDbData({ ...parsed.data, slug });
 
   try {
-    const product = await prisma.product.create({ data, include: { category: { include: { parent: true } } } });
+    const product = await prisma.product.create({ data, include: { category: { include: { parent: { include: { parent: true } } } } } });
     return Response.json(serializeProductDetail(product), { status: 201 });
   } catch (err) {
     // A duplicate SKU or name reads as a message the admin can act on

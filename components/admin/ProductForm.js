@@ -55,9 +55,9 @@ export default function ProductForm({ id }) {
   const router = useRouter();
 
   const [categories, setCategories] = useState([]);
-  // The top-level category picked in the first dropdown. Only the
-  // subcategory (form.categoryId) is saved - the product's category is its
-  // subcategory's parent - so this just narrows the second dropdown.
+  // The top-level category picked in the first dropdown. Only the deepest
+  // choice (form.categoryId: a subcategory, or a child category under it) is
+  // saved - the levels above follow from it - so this just narrows the lists.
   const [parentId, setParentId] = useState("");
   const [form, setForm] = useState(emptyForm);
   const [specs, setSpecs] = useState([]);
@@ -90,7 +90,7 @@ export default function ProductForm({ id }) {
         setForm({
           name: p.name,
           sku: p.sku || "",
-          categoryId: p.subcategory?.id || "",
+          categoryId: p.childCategory?.id || p.subcategory?.id || "",
           shortDescription: p.shortDescription || "",
           composition: p.composition || "",
           uses: p.uses || "",
@@ -110,7 +110,11 @@ export default function ProductForm({ id }) {
   const tree = useMemo(() => buildCategoryTree(categories), [categories]);
   const parent = tree.find((c) => c.id === parentId) || null;
   const subcategories = parent?.children || [];
-  const subcategory = subcategories.find((c) => c.id === form.categoryId) || null;
+  const subcategory =
+    subcategories.find((s) => s.id === form.categoryId || s.children.some((c) => c.id === form.categoryId)) || null;
+  const childCategories = subcategory?.children || [];
+  const childCategory = childCategories.find((c) => c.id === form.categoryId) || null;
+  const ref = (c) => (c ? { id: c.id, name: c.name, slug: c.slug } : null);
 
   const specifications = useMemo(
     () => Object.fromEntries(specs.filter((s) => s.key.trim()).map((s) => [s.key.trim(), s.value])),
@@ -133,8 +137,9 @@ export default function ProductForm({ id }) {
     specifications,
     isFeatured: form.isFeatured,
     isActive: form.isActive,
-    category: parent ? { id: parent.id, name: parent.name, slug: parent.slug } : null,
-    subcategory: subcategory ? { id: subcategory.id, name: subcategory.name, slug: subcategory.slug } : null,
+    category: ref(parent),
+    subcategory: ref(subcategory),
+    childCategory: ref(childCategory),
   };
 
   const clearFieldError = (field) =>
@@ -311,7 +316,7 @@ export default function ProductForm({ id }) {
                   id="product-subcategory"
                   ref={subcategoryRef}
                   className={clsx(inputClass(fieldErrors.categoryId), "disabled:cursor-not-allowed disabled:bg-mist-50 disabled:opacity-70")}
-                  value={form.categoryId}
+                  value={subcategory?.id || ""}
                   onChange={set("categoryId")}
                   disabled={!parentId || subcategories.length === 0}
                   aria-invalid={Boolean(fieldErrors.categoryId)}
@@ -324,6 +329,26 @@ export default function ProductForm({ id }) {
                   ))}
                 </select>
               </Field>
+              {/* Only for a subcategory that has categories under it. */}
+              {childCategories.length > 0 && (
+                <Field label="Category under subcategory" htmlFor="product-child-category" hint="Optional.">
+                  <select
+                    id="product-child-category"
+                    className="input"
+                    value={childCategory?.id || ""}
+                    onChange={(e) => {
+                      setForm((f) => ({ ...f, categoryId: e.target.value || subcategory.id }));
+                    }}
+                  >
+                    <option value="">None</option>
+                    {childCategories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">

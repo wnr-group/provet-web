@@ -11,7 +11,7 @@ import { useMotionEnv } from "@/components/motion/MotionProvider";
 export default function Counter({ value, duration = 1.4, className }) {
   const ref = useRef(null);
   const { reduced } = useMotionEnv();
-  const isInView = useInView(ref, { once: true, margin: "-40px" });
+  const isInView = useInView(ref, { once: false, margin: "-40px" });
 
   const match = String(value).match(/^(\D*)([\d,]+)(\D*)$/);
   const prefix = match?.[1] ?? "";

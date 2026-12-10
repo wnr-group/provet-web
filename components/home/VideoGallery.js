@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import clsx from "clsx";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import YouTubePlayer from "@/components/sections/YouTubePlayer";
 import Reveal, { RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { isYouTubeUrl } from "@/lib/youtube";
 
-// The homepage's videos in a single row, stepped up and down, across a warm
+// The homepage's videos in a single, even row across a warm
 // cream band that curves under them. Each keeps the same size however
 // many there are: past four (three on small laptops, two on tablets, one on phones) the row slides.
 // `section` is the admin's: { title, body, config: { items: [{ url, title, text }] } }.
@@ -46,14 +45,14 @@ export default function VideoGallery({ section }) {
 
         {/* The padding leaves room for the shadows inside the scrolling area. */}
         <div ref={track} onScroll={measure} className="-mx-3 mt-5 snap-x snap-mandatory scroll-px-3 overflow-x-auto px-3 pb-6 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <RevealGroup as="ul" className="flex items-start justify-center-safe gap-5 lg:pb-6" stagger={0.13}>
+        <RevealGroup as="ul" className="flex items-start justify-center-safe gap-5" stagger={0.13}>
           {items.map((item, i) => (
             <RevealItem
               key={`${item.url}-${i}`}
               as="li"
               distance={32}
               duration={0.65}
-              className={clsx("w-[85%] shrink-0 snap-start sm:w-[calc(50%-0.625rem)] lg:w-[calc((100%-2.5rem)/3)] xl:w-[calc(25%-0.9375rem)]", i % 2 === 1 && "lg:mt-6")}
+              className="w-[85%] shrink-0 snap-start sm:w-[calc(50%-0.625rem)] lg:w-[calc((100%-2.5rem)/3)] xl:w-[calc(25%-0.9375rem)]"
             >
               <div className="transition duration-500 hover:-translate-y-2 motion-reduce:hover:translate-y-0 [&>div]:rounded-xl [&>div]:shadow-[0_24px_40px_-24px_rgba(20,16,60,0.5)] [&>div]:ring-4 [&>div]:ring-white [&_button>span.rounded-full]:scale-[0.75]">
                 <YouTubePlayer url={item.url} title={item.title} />

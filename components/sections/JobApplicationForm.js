@@ -21,7 +21,7 @@ const emptyForm = {
 
 // The job application form: the basic details HR needs and an optional resume.
 // Submitting posts to /api/applications, which emails HR and keeps a copy in
-// Admin > Enquiries.
+// Admin > Job Applications.
 //
 // Two uses, one form:
 //   - Apply for a poster (JobApplyButton): `job` is that poster's title.
