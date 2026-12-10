@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, FileText, Globe, Handshake, Lightbulb, Sparkles } from "lucide-react";
 import clsx from "clsx";
 import PointIcon from "@/components/sections/PointIcon";
+import NewsFeed from "@/components/sections/NewsFeed";
+import EventList from "@/components/sections/EventList";
 import { splitItems } from "@/lib/contentFormat";
 import CategoryCard from "@/components/ui/CategoryCard";
 import { Enter, EnterGroup, EnterItem } from "@/components/sections/entrances";
@@ -443,11 +445,9 @@ function FeatureStrip({ section, items }) {
   );
 }
 
-// Events as a zigzag (layout "zigzag", chosen in ContentPage). Each item's title
-// ends in its date ("Launch of Nitrisol HP - 12 December 2016"): the date becomes
-// a pink pill and a huge faint day number behind the text; the rest of the title
-// is the heading. Big photos alternate left and right, with the story opposite -
-// no cards or boxes. An item whose title has no date simply has no pill.
+// Events (layout "zigzag", chosen in ContentPage; see EventList) as a photo
+// album. Each item's title ends in its date ("Launch of Nitrisol HP - 12
+// December 2016"); an item whose title has no date simply has none.
 const EVENT_TITLE = /^(.*?)\s*[-–]\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})\s*$/;
 
 function EventZigzag({ section, items }) {
@@ -461,60 +461,29 @@ function EventZigzag({ section, items }) {
         <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
           <TwoToneTitle title={section.title} />
         </h2>
-        <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-14 rounded-full bg-accent-500" />
+        <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-14 rounded-full bg-brand-500" />
       </Enter>
-      <EnterGroup className="mx-auto mt-12 max-w-6xl space-y-14 sm:space-y-20" stagger={0.1}>
-        {events.map((ev, i) => (
-          <EnterItem key={i} preset={i % 2 ? "slideRight" : "slideLeft"}>
-            <article className="grid items-center gap-6 lg:grid-cols-2 lg:gap-14">
-              {ev.image && (
-                <div className={clsx("relative", i % 2 && "lg:order-2")}>
-                  <span aria-hidden="true" className={clsx("absolute -bottom-4 h-full w-full rounded-[2rem] bg-accent-100", i % 2 ? "-left-4" : "-right-4")} />
-                  <div className="relative aspect-[3/2] overflow-hidden rounded-[2rem]">
-                    <Pic src={ev.image} alt={ev.name || ""} sizes="(min-width: 1024px) 560px, 92vw" className="h-full w-full object-cover object-[50%_30%]" />
-                  </div>
-                </div>
-              )}
-              <div className={clsx("relative min-w-0", !ev.image && "lg:col-span-2")}>
-                {ev.day && (
-                  <span aria-hidden="true" className="pointer-events-none absolute -top-6 right-0 select-none font-display text-[5.5rem] font-black leading-none text-brand-100 sm:text-[7rem]">
-                    {ev.day}
-                  </span>
-                )}
-                <div className="relative">
-                  {ev.day && (
-                    <p className="inline-flex rounded-full bg-accent-50 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-accent-600">
-                      {ev.day} {ev.month} {ev.year}
-                    </p>
-                  )}
-                  {ev.name && <h3 className="mt-3 font-display text-2xl font-bold leading-snug tracking-tight text-brand-600 sm:text-3xl">{ev.name}</h3>}
-                  {ev.text && <p className="mt-3 whitespace-pre-line text-base leading-7 text-ink-soft">{ev.text}</p>}
-                </div>
-              </div>
-            </article>
-          </EnterItem>
-        ))}
-      </EnterGroup>
+      <EventList events={events} />
     </div>
   );
 }
 
-// News as a newsroom list (layout "newsroom", chosen in ContentPage): the lines
-// of a "Heading - 27 October 2017: text" list become stories, newest first. The
-// date is a column on the left, the headline and text on the right, hairline
-// rules between stories - no photos, boxes or numbers. The first story is the
-// lead: a pink "Latest" label and a larger headline. A line with no date in its
-// heading simply has no date column entry.
+// News as a blog-style feed (layout "newsroom", chosen in ContentPage; see
+// NewsFeed): the lines of a "Heading - 27 October 2017: text" list become
+// stories, newest first. A story's photo is the one the Events page has for the
+// same name or date (config.photos); a story with no match is shown without one.
 function NewsList({ section, items }) {
   const stories = items.map((item) => {
     const [heading, ...rest] = item.split(/ *: */);
     const m = heading.match(EVENT_TITLE);
+    const name = m ? m[1].trim() : heading;
     return {
-      name: m ? m[1].trim() : heading,
+      name,
       day: m ? m[2] : "",
       month: m ? m[3] : "",
       year: m ? m[4] : "",
       text: rest.join(": "),
+      image: section.config?.photos?.[name.toLowerCase()] || (m && section.config?.photos?.[`${m[2]} ${m[3]} ${m[4]}`.toLowerCase()]) || "",
     };
   });
   return (
@@ -523,44 +492,9 @@ function NewsList({ section, items }) {
         <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
           <TwoToneTitle title={section.title} />
         </h2>
-        <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-14 rounded-full bg-accent-500" />
+        <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-14 rounded-full bg-brand-500" />
       </Enter>
-      <EnterGroup className="mx-auto mt-10 max-w-5xl divide-y divide-brand-100 border-y border-brand-100" stagger={0.08}>
-        {stories.map((st, i) => (
-          <EnterItem key={i} preset="slideLeft">
-            <article className="grid gap-3 py-7 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-8 sm:py-9">
-              <div className="flex items-baseline gap-3 sm:block">
-                {st.day && (
-                  <>
-                    <p className="font-display text-4xl font-extrabold leading-none text-brand-600 sm:text-5xl">{st.day}</p>
-                    <p className="text-sm font-semibold uppercase tracking-[0.16em] text-accent-600 sm:mt-2">
-                      {st.month} {st.year}
-                    </p>
-                  </>
-                )}
-              </div>
-              <div className="min-w-0">
-                {i === 0 && (
-                  <p className="mb-2 inline-flex rounded-full bg-accent-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-accent-600">
-                    Latest
-                  </p>
-                )}
-                <h3
-                  className={clsx(
-                    "font-display font-bold leading-snug tracking-tight text-brand-600",
-                    i === 0 ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"
-                  )}
-                >
-                  {st.name}
-                </h3>
-                {st.text && (
-                  <p className={clsx("mt-3 whitespace-pre-line leading-7 text-ink-soft", i === 0 ? "text-lg" : "text-base")}>{st.text}</p>
-                )}
-              </div>
-            </article>
-          </EnterItem>
-        ))}
-      </EnterGroup>
+      <NewsFeed stories={stories} />
     </div>
   );
 }
