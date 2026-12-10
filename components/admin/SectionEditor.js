@@ -427,13 +427,13 @@ function ConfigFields({ section, categories, onConfig }) {
             <p className="mb-2 rounded-lg bg-brand-50 px-3 py-2 text-xs text-ink-soft">
               Upload each opening as a poster image (portrait works best). It appears on the Careers page whole, and opens full size
               when clicked. The job title (also the position on the application) and a line of details are optional. &ldquo;Apply
-              now&rdquo; opens an application form, and what the applicant fills in is emailed to HR. Delete a row to take a job down;
+              now&rdquo; opens an application form, and what the applicant fills in is emailed to info@provet.in and HR. Delete a row to take a job down;
               with no posters the section is hidden.
             </p>
           )}
           {config.imageStyle === "poster" && (
             <div className="mb-3 sm:w-2/3">
-              <label className="label">Send applications to (HR email)</label>
+              <label className="label">HR email for applications</label>
               <input
                 type="email"
                 className="input"
@@ -442,8 +442,8 @@ function ConfigFields({ section, categories, onConfig }) {
                 placeholder="hr@provet.in"
               />
               <p className="mt-1 text-xs text-ink-soft">
-                Every application from the &ldquo;Apply now&rdquo; form, with the resume attached, is emailed here. Leave it blank to use the
-                site&rsquo;s default address.
+                Every application from the &ldquo;Apply now&rdquo; form, with the resume attached, is emailed to info@provet.in and to
+                this address. Leave it blank to send to info@provet.in only.
               </p>
             </div>
           )}

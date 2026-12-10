@@ -6,13 +6,13 @@ const { getApplicationRecipient } = require("../../../lib/applicationRecipient")
 const { applicationSubject } = require("../../../lib/jobApplications");
 
 // Applications from the Careers page's "Apply now" form (components/sections/
-// JobApplyButton). Each one is emailed to HR - the address the admin set on the
-// Careers page (lib/applicationRecipient.js), else HR_EMAIL, else VENDOR_EMAIL -
-// and also kept as an enquiry with the subject "Job application: <position>", so
+// JobApplyButton). Each one is emailed to info@provet.in and to HR - the address
+// the admin set on the Careers page, else HR_EMAIL (lib/applicationRecipient.js)
+// - and also kept as an enquiry with the subject "Job application: <position>", so
 // it shows up in Admin > Job Applications even if the mail fails.
 //
 // The form arrives as multipart so it can carry a resume. The resume is
-// attached to HR's email and saved in the JobResume table for the admin to
+// attached to those emails and saved in the JobResume table for the admin to
 // download. Not in the storage bucket: a CV is personal data, and that bucket
 // is public.
 const applicationSchema = z.object({
