@@ -66,7 +66,14 @@ export async function GET(request) {
             slug: true,
             images: true,
             isActive: true,
-            category: { select: { id: true, name: true, slug: true, parent: { select: { id: true, name: true, slug: true } } } },
+            category: {
+              select: {
+                id: true,
+                name: true,
+                slug: true,
+                parent: { select: { id: true, name: true, slug: true, parent: { select: { id: true, name: true, slug: true } } } },
+              },
+            },
           },
         },
       },

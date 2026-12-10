@@ -44,6 +44,20 @@ const matches = (category, q) =>
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
+// The nodes a search keeps: one that matches shows everything under it unless
+// something under it matches too, and one that doesn't is kept only for the
+// matches inside it. `shownChildren` is what its list renders.
+const filterNodes = (nodes, q) =>
+  nodes
+    .map((node) => {
+      const selfHit = !q || matches(node, q);
+      const hits = filterNodes(node.children, q);
+      if (!selfHit && !hits.length) return null;
+      const all = !q || (selfHit && !hits.length);
+      return { ...node, shownChildren: all ? filterNodes(node.children, "") : hits };
+    })
+    .filter(Boolean);
+
 // The list's columns. Every row - the "All Categories" summary, each range and
 // each subcategory - lays out on this one template, so names, focus, counts,
 // status and actions line up down the whole page. Below `md` a row stacks.
@@ -56,8 +70,9 @@ const ROW = clsx("flex flex-col gap-3 md:grid md:items-center md:gap-6", COLUMNS
 const RANGE_ICONS = { avinova: Feather, blunova: Waves };
 
 // The catalogue structure: top-level categories (ranges) as separate rows,
-// each opening onto its subcategories. Products are filed under
-// subcategories, so the list is the whole shape of the catalogue at a glance.
+// each opening onto its subcategories, which may in turn hold child
+// categories (optional). Products are filed under either of those, so the list
+// is the whole shape of the catalogue at a glance.
 export default function CategoriesAdmin() {
   const [rows, setRows] = useState(null);
   const [query, setQuery] = useState("");
@@ -81,20 +96,10 @@ export default function CategoriesAdmin() {
   const tree = useMemo(() => (rows ? buildCategoryTree(rows) : []), [rows]);
   const topLevel = tree;
 
-  // While searching, a category stays visible if it or any of its
-  // subcategories matches, and opens to show the matching ones.
+  // While searching, a category stays visible if it or anything under it
+  // matches, and opens to show the matches.
   const q = query.trim().toLowerCase();
-  const visible = useMemo(() => {
-    if (!q) return tree.map((c) => ({ ...c, shownChildren: c.children }));
-    return tree
-      .map((c) => {
-        const selfHit = matches(c, q);
-        const hits = c.children.filter((s) => matches(s, q));
-        if (!selfHit && !hits.length) return null;
-        return { ...c, shownChildren: selfHit && !hits.length ? c.children : hits };
-      })
-      .filter(Boolean);
-  }, [tree, q]);
+  const visible = useMemo(() => filterNodes(tree, q), [tree, q]);
 
   const totals = useMemo(() => {
     const subcategories = tree.reduce((n, c) => n + c.children.length, 0);
@@ -141,8 +146,12 @@ export default function CategoriesAdmin() {
       const payload = { ...form, parentId: form.parentId || null };
       if (editing) await adminUpdateCategory(editing.id, payload);
       else await adminCreateCategory(payload);
-      // A new subcategory should be visible straight away.
-      if (payload.parentId) setExpanded((prev) => new Set([...prev, payload.parentId]));
+      // A new subcategory or child category should be visible straight away:
+      // open the range it landed in.
+      if (payload.parentId) {
+        const parent = rows.find((r) => r.id === payload.parentId);
+        setExpanded((prev) => new Set([...prev, parent?.parentId || payload.parentId]));
+      }
       setModal(null);
       await load();
     } catch (err) {
@@ -153,7 +162,8 @@ export default function CategoriesAdmin() {
   };
 
   const onDelete = async (category) => {
-    const kind = category.parentId ? "subcategory" : "category";
+    const isChild = rows.find((r) => r.id === category.parentId)?.parentId;
+    const kind = isChild ? "child category" : category.parentId ? "subcategory" : "category";
     if (!confirm(`Delete the ${kind} "${category.name}"? This cannot be undone.`)) return;
     setError("");
     try {
@@ -164,7 +174,7 @@ export default function CategoriesAdmin() {
     }
   };
 
-  // Reorders one level: the top-level list or one category's subcategories.
+  // Reorders one set of siblings: the top-level list, or one parent's children.
   // Optimistic, so the arrows feel instant; a failure reloads the truth.
   const move = async (siblings, index, delta, parentId) => {
     const next = index + delta;
@@ -186,9 +196,74 @@ export default function CategoriesAdmin() {
 
   const editing = modal?.editing;
   const isSub = Boolean(modal?.form.parentId);
-  // A category that has subcategories cannot become one itself (two levels only).
+  // A range that has subcategories stays a range.
   const canBeSub = !editing || editing.parentId || !(editing.childCount > 0);
   const parentOptions = topLevel.filter((c) => c.id !== editing?.id);
+  // The form holds one parentId; the two dropdowns are read from it. A parent
+  // that is a range means "subcategory", one that is a subcategory means
+  // "child category".
+  const parentRow = rows?.find((r) => r.id === modal?.form.parentId);
+  const rangeId = parentRow?.parentId || modal?.form.parentId || "";
+  const groupId = parentRow?.parentId ? parentRow.id : "";
+  const groupOptions = (tree.find((c) => c.id === rangeId)?.children || []).filter((c) => c.id !== editing?.id);
+  // One with child categories of its own cannot be nested under another.
+  const canNest = !(editing?.childCount > 0);
+  const kindLabel = groupId ? "Child Category" : isSub ? "Subcategory" : "Category";
+
+  // A subcategory row and, indented beneath it, its child categories.
+  const renderNode = (node, parent, range) => {
+    const index = parent.children.findIndex((c) => c.id === node.id);
+    const isChild = parent.id !== range.id;
+    return (
+      <motion.li key={node.id} layout="position" transition={{ duration: DURATION.fast, ease: EASE_OUT }}>
+        <div className={clsx(ROW, "px-5 py-3 transition-colors duration-150 hover:bg-white")}>
+          {/* Indented under its parent's name, so the nesting reads without a
+              tree of lines. */}
+          <div className={clsx("flex min-w-0 items-center gap-3.5", isChild ? "pl-8 md:pl-[6.75rem]" : "md:pl-[3.375rem]")}>
+            {q ? (
+              <span className="hidden w-5 md:block" aria-hidden="true" />
+            ) : (
+              <ReorderArrows
+                label={node.name}
+                onUp={() => move(parent.children, index, -1, parent.id)}
+                onDown={() => move(parent.children, index, 1, parent.id)}
+                first={index === 0}
+                last={index === parent.children.length - 1}
+              />
+            )}
+            <Thumb image={node.image} />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-ink">{node.name}</p>
+              <p className="truncate text-xs text-ink-soft">/{node.slug}</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 md:contents">
+            <Focus primary={isChild ? "Child category" : "Subcategory"} secondary={`of ${parent.name}`} quiet />
+            <CountChip count={node.productCount} href={`/admin/products?category=${node.id}`} />
+            <Status count={node.productCount} />
+          </div>
+          <div className="flex justify-end gap-0.5">
+            {!isChild && (
+              <ActionButton label={`Add a category under ${node.name}`} tip="Add category" onClick={() => openCreate(node.id)}>
+                <Plus size={16} />
+              </ActionButton>
+            )}
+            <ActionButton label={`Edit ${node.name}`} tip="Edit" onClick={() => openEdit(node)}>
+              <Pencil size={15} />
+            </ActionButton>
+            <ActionButton label={`Delete ${node.name}`} tip="Delete" onClick={() => onDelete(node)} danger>
+              <Trash2 size={15} />
+            </ActionButton>
+          </div>
+        </div>
+        {node.shownChildren.length > 0 && (
+          <ul className="divide-y divide-brand-100/70 border-t border-brand-100/70">
+            {node.shownChildren.map((child) => renderNode(child, node, range))}
+          </ul>
+        )}
+      </motion.li>
+    );
+  };
 
   return (
     <div>
@@ -417,51 +492,7 @@ export default function CategoriesAdmin() {
                                   </div>
                                 ) : (
                                   <ul className="divide-y divide-brand-100/70">
-                                    {category.shownChildren.map((sub) => {
-                                      const subIndex = category.children.findIndex((c) => c.id === sub.id);
-                                      return (
-                                        <motion.li
-                                          key={sub.id}
-                                          layout="position"
-                                          transition={{ duration: DURATION.fast, ease: EASE_OUT }}
-                                          className={clsx(ROW, "px-5 py-3 transition-colors duration-150 hover:bg-white")}
-                                        >
-                                          {/* Indented under the range's name, so the
-                                              nesting reads without a tree of lines. */}
-                                          <div className="flex min-w-0 items-center gap-3.5 md:pl-[3.375rem]">
-                                            {q ? (
-                                              <span className="hidden w-5 md:block" aria-hidden="true" />
-                                            ) : (
-                                              <ReorderArrows
-                                                label={sub.name}
-                                                onUp={() => move(category.children, subIndex, -1, category.id)}
-                                                onDown={() => move(category.children, subIndex, 1, category.id)}
-                                                first={subIndex === 0}
-                                                last={subIndex === category.children.length - 1}
-                                              />
-                                            )}
-                                            <Thumb image={sub.image} />
-                                            <div className="min-w-0">
-                                              <p className="truncate text-sm font-medium text-ink">{sub.name}</p>
-                                              <p className="truncate text-xs text-ink-soft">/{sub.slug}</p>
-                                            </div>
-                                          </div>
-                                          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 md:contents">
-                                            <Focus primary="Subcategory" secondary={`of ${category.name}`} quiet />
-                                            <CountChip count={sub.productCount} href={`/admin/products?category=${sub.id}`} />
-                                            <Status count={sub.productCount} />
-                                          </div>
-                                          <div className="flex justify-end gap-0.5">
-                                            <ActionButton label={`Edit ${sub.name}`} tip="Edit" onClick={() => openEdit(sub)}>
-                                              <Pencil size={15} />
-                                            </ActionButton>
-                                            <ActionButton label={`Delete ${sub.name}`} tip="Delete" onClick={() => onDelete(sub)} danger>
-                                              <Trash2 size={15} />
-                                            </ActionButton>
-                                          </div>
-                                        </motion.li>
-                                      );
-                                    })}
+                                    {category.shownChildren.map((node) => renderNode(node, category, category))}
                                   </ul>
                                 )}
                               </div>
@@ -481,20 +512,20 @@ export default function CategoriesAdmin() {
       <Modal
         open={Boolean(modal)}
         onClose={() => setModal(null)}
-        title={
-          editing
-            ? `Edit ${editing.parentId ? "Subcategory" : "Category"}`
-            : isSub
-              ? "Add Subcategory"
-              : "Add Category"
-        }
+        title={`${editing ? "Edit" : "Add"} ${kindLabel}`}
       >
         {modal && (
           <form onSubmit={onSubmit} className="space-y-6">
             <Field
               label="Category name"
               htmlFor="category-name"
-              hint={isSub ? "The group products are filed under, e.g. Anticoccidials." : "The range as visitors see it, e.g. Avinova."}
+              hint={
+                groupId
+                  ? "A smaller group inside the subcategory."
+                  : isSub
+                    ? "The group products are filed under, e.g. Anticoccidials."
+                    : "The range as visitors see it, e.g. Avinova."
+              }
             >
               <input
                 id="category-name"
@@ -538,10 +569,34 @@ export default function CategoriesAdmin() {
                     id="category-parent"
                     required
                     className="input"
-                    value={modal.form.parentId}
+                    value={rangeId}
                     onChange={(e) => setForm({ parentId: e.target.value })}
                   >
                     {parentOptions.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {isSub && canNest && groupOptions.length > 0 && (
+                <div className="mt-4">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <label className="label" htmlFor="category-group">
+                      Under subcategory
+                    </label>
+                    <span className="text-xs text-ink-soft">Optional</span>
+                  </div>
+                  <select
+                    id="category-group"
+                    className="input"
+                    value={groupId}
+                    onChange={(e) => setForm({ parentId: e.target.value || rangeId })}
+                  >
+                    <option value="">None (directly under the range)</option>
+                    {groupOptions.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name}
                       </option>
@@ -576,13 +631,7 @@ export default function CategoriesAdmin() {
                 Cancel
               </button>
               <button type="submit" disabled={saving} className="btn-primary">
-                {saving
-                  ? "Saving..."
-                  : editing
-                    ? "Save Changes"
-                    : isSub
-                      ? "Create Subcategory"
-                      : "Create Category"}
+                {saving ? "Saving..." : editing ? "Save Changes" : `Create ${kindLabel}`}
               </button>
             </div>
           </form>

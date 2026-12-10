@@ -3,7 +3,7 @@ const { requireAdmin } = require("../../../../../lib/requireAdmin");
 const { toSlug } = require("../../../../../lib/slug");
 const { serializeCategory } = require("../../../../../lib/serializers");
 const { categorySchema, normalizeParentId } = require("../../../../../lib/categorySchema");
-const { parentChangeError, deleteCategoryError } = require("../../../../../lib/categoryTree");
+const { categorySlug, parentChangeError, deleteCategoryError } = require("../../../../../lib/categoryTree");
 
 const COUNTS = { _count: { select: { products: true, children: true } } };
 
@@ -24,7 +24,11 @@ export async function PUT(request, { params }) {
 
   const data = normalizeParentId({ ...parsed.data });
   if (data.slug) data.slug = toSlug(data.slug);
-  else if (data.name) data.slug = toSlug(data.name);
+  else if (data.name) {
+    const parentId = "parentId" in data ? data.parentId : existing.parentId;
+    const parent = parentId ? await prisma.category.findUnique({ where: { id: parentId } }) : null;
+    data.slug = categorySlug(data.name, parent);
+  }
 
   if (data.slug && data.slug !== existing.slug) {
     const clash = await prisma.category.findUnique({ where: { slug: data.slug } });
@@ -36,14 +40,22 @@ export async function PUT(request, { params }) {
   // Moving between levels or parents.
   const moving = "parentId" in data && data.parentId !== existing.parentId;
   if (moving) {
-    const parent = data.parentId ? await prisma.category.findUnique({ where: { id: data.parentId } }) : null;
+    const parent = data.parentId
+      ? await prisma.category.findUnique({ where: { id: data.parentId }, include: { parent: true } })
+      : null;
     if (data.parentId && !parent) {
       return Response.json({ error: "The chosen parent category no longer exists" }, { status: 400 });
+    }
+    // How many levels move along with it.
+    let childHeight = 0;
+    if (existing._count.children > 0) {
+      const grandchildren = await prisma.category.count({ where: { parent: { parentId: id } } });
+      childHeight = grandchildren > 0 ? 2 : 1;
     }
     const placementError = parentChangeError({
       id,
       parent,
-      childCount: existing._count.children,
+      childHeight,
       productCount: existing._count.products,
       becomingTopLevel: !data.parentId,
     });

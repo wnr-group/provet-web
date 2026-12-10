@@ -25,8 +25,9 @@ const TYPEAHEAD_DELAY_MS = 350;
 // it.
 //
 // `tree` is navCategoryTree's output: ranges, each with its groups as
-// `children` (names and slugs).
-export default function ProductsFilters({ tree = [], activeCategoryId, activeSubcategoryId, category, search }) {
+// `children` (names and slugs), and any categories under a group as its
+// `children`, listed indented beneath it.
+export default function ProductsFilters({ tree = [], activeCategoryId, activeSubcategoryId, activeChildId, category, search }) {
   const { navigate, isPending } = useCatalogueNavigation();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -102,7 +103,8 @@ export default function ProductsFilters({ tree = [], activeCategoryId, activeSub
   const typed = searchInput.trim();
   const activeCount = (category ? 1 : 0) + (search ? 1 : 0);
   const range = tree.find((c) => c.id === activeCategoryId);
-  const activeGroup = range?.children.find((s) => s.id === activeSubcategoryId);
+  const activeSub = range?.children.find((s) => s.id === activeSubcategoryId);
+  const activeGroup = activeSub?.children?.find((c) => c.id === activeChildId) || activeSub;
   // While all ranges are shown, every range lists its groups - including one
   // just added in the admin, before it has groups or products.
   const sections = range ? [range] : tree;
@@ -250,11 +252,25 @@ export default function ProductsFilters({ tree = [], activeCategoryId, activeSub
                 {r.children.map((sub) => (
                   <li key={sub.id}>
                     <OptionButton
-                      active={sub.id === activeSubcategoryId}
+                      active={sub.id === activeSubcategoryId && !activeChildId}
                       onClick={() => updateParams({ category: sub.slug })}
                     >
                       {sub.name}
                     </OptionButton>
+                    {sub.children?.length > 0 && (
+                      <ul className="ml-3 mt-0.5 space-y-0.5 border-l border-brand-100 pl-2">
+                        {sub.children.map((child) => (
+                          <li key={child.id}>
+                            <OptionButton
+                              active={child.id === activeChildId}
+                              onClick={() => updateParams({ category: child.slug })}
+                            >
+                              {child.name}
+                            </OptionButton>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </li>
                 ))}
               </ul>

@@ -76,12 +76,13 @@ export default async function Products({ searchParams }) {
   });
 
   const totalPages = Math.max(1, Math.ceil(result.total / LIMIT));
-  // `?category=` names either level: a category (everything in its
-  // subcategories) or one subcategory.
+  // `?category=` names any level: a category, a subcategory or a child
+  // category, each showing everything under it.
   const active = resolveCategorySlug(tree, category);
   const activeCategory = active?.category || null;
   const activeSubcategory = active?.subcategory || null;
-  const activeNode = activeSubcategory || activeCategory;
+  const activeChild = active?.childCategory || null;
+  const activeNode = activeChild || activeSubcategory || activeCategory;
   const theme = categoryTheme(activeCategory);
   // A booklet-only group with nothing listed gets the request panel in place
   // of the product count, toolbar and empty list.
@@ -94,6 +95,7 @@ export default async function Products({ searchParams }) {
     ...(activeSubcategory
       ? [{ key: "group", label: activeSubcategory.name, clear: { category: activeCategory?.slug || "" } }]
       : []),
+    ...(activeChild ? [{ key: "child", label: activeChild.name, clear: { category: activeSubcategory.slug } }] : []),
     ...(search ? [{ key: "search", label: `Search: “${search}”`, clear: { search: "" } }] : []),
   ];
 
@@ -105,6 +107,7 @@ export default async function Products({ searchParams }) {
         title={activeNode ? activeNode.name : "Our Products"}
         description={
           activeNode?.description ||
+          activeSubcategory?.description ||
           activeCategory?.description ||
           `Explore Provet's complete catalogue${rangesSentence(tree)}. From anticoccidials, growth promoters and probiotics to mineral mixtures, feed additives and water-quality solutions, every formulation is research-based and backed by our technical services and support.`
         }
@@ -121,7 +124,10 @@ export default async function Products({ searchParams }) {
           ...(activeCategory
             ? [{ label: activeCategory.name, href: activeSubcategory ? `/products?category=${activeCategory.slug}` : undefined }]
             : []),
-          ...(activeSubcategory ? [{ label: activeSubcategory.name }] : []),
+          ...(activeSubcategory
+            ? [{ label: activeSubcategory.name, href: activeChild ? `/products?category=${activeSubcategory.slug}` : undefined }]
+            : []),
+          ...(activeChild ? [{ label: activeChild.name }] : []),
         ]}
       >
         {/* Admin > Brochure: hidden when switched off or no PDF is set. The
@@ -143,6 +149,7 @@ export default async function Products({ searchParams }) {
             tree={navCategoryTree(tree)}
             activeCategoryId={activeCategory?.id}
             activeSubcategoryId={activeSubcategory?.id}
+            activeChildId={activeChild?.id}
             category={category}
             search={search}
           />

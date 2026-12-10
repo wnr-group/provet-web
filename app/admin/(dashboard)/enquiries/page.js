@@ -442,7 +442,9 @@ function ProductCell({ product }) {
       </span>
       <span className="min-w-0">
         <span className="block truncate text-xs font-medium text-ink">{product.name}</span>
-        {product.subcategory && <span className="block truncate text-[11px] text-ink-soft">{product.subcategory.name}</span>}
+        {product.subcategory && (
+          <span className="block truncate text-[11px] text-ink-soft">{(product.childCategory || product.subcategory).name}</span>
+        )}
       </span>
     </div>
   );
@@ -644,7 +646,7 @@ function DrawerContent({ enquiry, closeRef, onClose, onStatus, onPrev, onNext, p
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold text-ink">{enquiry.product.name}</p>
                 <p className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-ink-soft">
-                  {[enquiry.product.category, enquiry.product.subcategory].filter(Boolean).map((c, i) => (
+                  {[enquiry.product.category, enquiry.product.subcategory, enquiry.product.childCategory].filter(Boolean).map((c, i) => (
                     <span key={c.id} className="inline-flex items-center gap-1">
                       {i > 0 && <ChevronRight size={11} aria-hidden="true" />}
                       {c.name}
