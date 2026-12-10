@@ -46,8 +46,8 @@ function framedImage(url, variant) {
 // opening statement), "journey" (cards as steps along a dashed line), "strip"
 // (a list as one row of ticked phrases), "people" (avatar cards as open
 // profiles) and "bar" (a call to action as one row, text left, button right).
-// News ("newsroom") is laid out like a news site, with a top story and picture
-// rows; Events ("zigzag") is a listing of photo cards with calendar dates.
+// The Events page shows its events as a "zigzag": big photos alternating sides,
+// the date and story opposite.
 const PAGE_LAYOUTS = {
   "resources/magazine": { intro: { layout: "editorial" } },
   "about/who-we-are": {
@@ -98,22 +98,6 @@ function withPageLayouts(pageKey, sections) {
   });
 }
 
-// The news list is text only, so each story borrows the photo of the event with
-// the same name: event name (its title without the date) -> photo.
-async function withEventPhotos(pageKey, sections) {
-  if (pageKey !== "media/news") return sections;
-  const events = await getManagedPage("media/events");
-  const photos = {};
-  for (const section of events?.sections || []) {
-    for (const item of section.config?.items || []) {
-      if (!item?.title || !item.image) continue;
-      const name = item.title.replace(/\s*[-–]\s*\d{1,2}\s+[A-Za-z]+\s+\d{4}\s*$/, "").trim();
-      photos[name.toLowerCase()] = item.image;
-    }
-  }
-  return sections.map((s) => (s.config?.layout === "newsroom" ? { ...s, config: { ...s.config, photos } } : s));
-}
-
 export function bannerFor(pageKey) {
   return BANNERS[pageKey] || BANNERS_BY_SECTION[pageKey.split("/")[0]] || { variant: "asymmetric" };
 }
@@ -150,8 +134,7 @@ export default async function ContentPage({ pageKey }) {
   // where an empty shell would look like a broken page.
   if (!data) notFound();
 
-  const { page } = data;
-  const sections = await withEventPhotos(pageKey, withPageLayouts(pageKey, data.sections));
+  const { page, sections } = data;
 
   return (
     <div className="bg-white">
@@ -166,7 +149,7 @@ export default async function ContentPage({ pageKey }) {
         image={framedImage(page.heroImage || DEFAULT_HERO, bannerFor(pageKey).variant)}
       />
 
-      <PageSections sections={sections} navy />
+      <PageSections sections={withPageLayouts(pageKey, sections)} navy />
     </div>
   );
 }
