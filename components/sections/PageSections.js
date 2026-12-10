@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, FileText, Globe, Handshake, Lightbulb, Sparkles } from "lucide-react";
 import clsx from "clsx";
 import PointIcon from "@/components/sections/PointIcon";
+import NewsFeed from "@/components/sections/NewsFeed";
 import { splitItems } from "@/lib/contentFormat";
 import CategoryCard from "@/components/ui/CategoryCard";
 import { Enter, EnterGroup, EnterItem } from "@/components/sections/entrances";
@@ -499,22 +500,22 @@ function EventZigzag({ section, items }) {
   );
 }
 
-// News as a newsroom list (layout "newsroom", chosen in ContentPage): the lines
-// of a "Heading - 27 October 2017: text" list become stories, newest first. The
-// date is a column on the left, the headline and text on the right, hairline
-// rules between stories - no photos, boxes or numbers. The first story is the
-// lead: a pink "Latest" label and a larger headline. A line with no date in its
-// heading simply has no date column entry.
+// News as a blog-style feed (layout "newsroom", chosen in ContentPage; see
+// NewsFeed): the lines of a "Heading - 27 October 2017: text" list become
+// stories, newest first. A story's photo is the one the Events page has for the
+// same name or date (config.photos); a story with no match is shown without one.
 function NewsList({ section, items }) {
   const stories = items.map((item) => {
     const [heading, ...rest] = item.split(/ *: */);
     const m = heading.match(EVENT_TITLE);
+    const name = m ? m[1].trim() : heading;
     return {
-      name: m ? m[1].trim() : heading,
+      name,
       day: m ? m[2] : "",
       month: m ? m[3] : "",
       year: m ? m[4] : "",
       text: rest.join(": "),
+      image: section.config?.photos?.[name.toLowerCase()] || (m && section.config?.photos?.[`${m[2]} ${m[3]} ${m[4]}`.toLowerCase()]) || "",
     };
   });
   return (
@@ -523,44 +524,9 @@ function NewsList({ section, items }) {
         <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
           <TwoToneTitle title={section.title} />
         </h2>
-        <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-14 rounded-full bg-accent-500" />
+        <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-14 rounded-full bg-brand-500" />
       </Enter>
-      <EnterGroup className="mx-auto mt-10 max-w-5xl divide-y divide-brand-100 border-y border-brand-100" stagger={0.08}>
-        {stories.map((st, i) => (
-          <EnterItem key={i} preset="slideLeft">
-            <article className="grid gap-3 py-7 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-8 sm:py-9">
-              <div className="flex items-baseline gap-3 sm:block">
-                {st.day && (
-                  <>
-                    <p className="font-display text-4xl font-extrabold leading-none text-brand-600 sm:text-5xl">{st.day}</p>
-                    <p className="text-sm font-semibold uppercase tracking-[0.16em] text-accent-600 sm:mt-2">
-                      {st.month} {st.year}
-                    </p>
-                  </>
-                )}
-              </div>
-              <div className="min-w-0">
-                {i === 0 && (
-                  <p className="mb-2 inline-flex rounded-full bg-accent-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-accent-600">
-                    Latest
-                  </p>
-                )}
-                <h3
-                  className={clsx(
-                    "font-display font-bold leading-snug tracking-tight text-brand-600",
-                    i === 0 ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"
-                  )}
-                >
-                  {st.name}
-                </h3>
-                {st.text && (
-                  <p className={clsx("mt-3 whitespace-pre-line leading-7 text-ink-soft", i === 0 ? "text-lg" : "text-base")}>{st.text}</p>
-                )}
-              </div>
-            </article>
-          </EnterItem>
-        ))}
-      </EnterGroup>
+      <NewsFeed stories={stories} />
     </div>
   );
 }

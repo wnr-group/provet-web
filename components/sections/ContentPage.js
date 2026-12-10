@@ -125,6 +125,22 @@ export async function buildPageMetadata(key) {
   };
 }
 
+// The news list is text only, so each story borrows an event's photo. An event's
+// title is "Name - 12 December 2016"; its photo is filed under both the name and
+// the date, as the two lists don't always word a name the same way.
+async function withNewsPhotos(sections) {
+  const events = await getManagedPage("media/events");
+  const photos = {};
+  for (const item of events?.sections.flatMap((s) => s.config?.items || []) || []) {
+    if (!item?.image) continue;
+    const title = String(item.title || "").trim();
+    const m = title.match(/^(.*?)\s*[-–]\s*(\d{1,2}\s+[A-Za-z]+\s+\d{4})$/);
+    photos[(m ? m[1] : title).toLowerCase()] = item.image;
+    if (m) photos[m[2].toLowerCase()] = item.image;
+  }
+  return sections.map((s) => (s.key === "items" ? { ...s, config: { ...(s.config || {}), photos } } : s));
+}
+
 // The one renderer behind every menu page. The route supplies the key; the
 // hero, the copy and every section below it come from the database, so a new
 // page needs a row rather than a component.
@@ -135,6 +151,7 @@ export default async function ContentPage({ pageKey }) {
   if (!data) notFound();
 
   const { page, sections } = data;
+  const content = pageKey === "media/news" ? await withNewsPhotos(sections) : sections;
 
   return (
     <div className="bg-white">
@@ -149,7 +166,7 @@ export default async function ContentPage({ pageKey }) {
         image={framedImage(page.heroImage || DEFAULT_HERO, bannerFor(pageKey).variant)}
       />
 
-      <PageSections sections={withPageLayouts(pageKey, sections)} navy />
+      <PageSections sections={withPageLayouts(pageKey, content)} navy />
     </div>
   );
 }
