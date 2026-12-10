@@ -443,124 +443,124 @@ function FeatureStrip({ section, items }) {
   );
 }
 
-// Events as a zigzag (layout "zigzag", chosen in ContentPage). Each item's title
-// ends in its date ("Launch of Nitrisol HP - 12 December 2016"): the date becomes
-// a pink pill and a huge faint day number behind the text; the rest of the title
-// is the heading. Big photos alternate left and right, with the story opposite -
-// no cards or boxes. An item whose title has no date simply has no pill.
+// News and event titles end in their date ("Launch of Nitrisol HP -
+// 12 December 2016"). One without a date simply shows none.
 const EVENT_TITLE = /^(.*?)\s*[-–]\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})\s*$/;
 
-function EventZigzag({ section, items }) {
-  const events = items.map((item) => {
-    const m = String(item.title || "").match(EVENT_TITLE);
-    return m ? { ...item, name: m[1].trim(), day: m[2], month: m[3], year: m[4] } : { ...item, name: item.title };
-  });
+function toStory(title, text, image) {
+  const m = String(title || "").match(EVENT_TITLE);
+  if (!m) return { name: title, text, image };
+  return { name: m[1].trim(), day: m[2], month: m[3], year: m[4], text, image };
+}
+
+function CentredTitle({ title }) {
+  return (
+    <Enter preset="drop" className="text-center">
+      <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+        <TwoToneTitle title={title} />
+      </h2>
+      <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-14 rounded-full bg-accent-500" />
+    </Enter>
+  );
+}
+
+// Events as an events listing (layout "zigzag", chosen in ContentPage): photo
+// cards, each with its date as a calendar leaf on the photo. The first runs the
+// full width; the rest sit two to a row.
+function EventListing({ section, items }) {
+  const events = items.map((item) => toStory(item.title, item.text, item.image));
   return (
     <div>
-      <Enter preset="drop" className="text-center">
-        <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-          <TwoToneTitle title={section.title} />
-        </h2>
-        <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-14 rounded-full bg-accent-500" />
-      </Enter>
-      <EnterGroup className="mx-auto mt-12 max-w-6xl space-y-14 sm:space-y-20" stagger={0.1}>
-        {events.map((ev, i) => (
-          <EnterItem key={i} preset={i % 2 ? "slideRight" : "slideLeft"}>
-            <article className="grid items-center gap-6 lg:grid-cols-2 lg:gap-14">
-              {ev.image && (
-                <div className={clsx("relative", i % 2 && "lg:order-2")}>
-                  <span aria-hidden="true" className={clsx("absolute -bottom-4 h-full w-full rounded-[2rem] bg-accent-100", i % 2 ? "-left-4" : "-right-4")} />
-                  <div className="relative aspect-[3/2] overflow-hidden rounded-[2rem]">
-                    <Pic src={ev.image} alt={ev.name || ""} sizes="(min-width: 1024px) 560px, 92vw" className="h-full w-full object-cover object-[50%_30%]" />
-                  </div>
-                </div>
-              )}
-              <div className={clsx("relative min-w-0", !ev.image && "lg:col-span-2")}>
-                {ev.day && (
-                  <span aria-hidden="true" className="pointer-events-none absolute -top-6 right-0 select-none font-display text-[5.5rem] font-black leading-none text-brand-100 sm:text-[7rem]">
-                    {ev.day}
-                  </span>
-                )}
-                <div className="relative">
+      <CentredTitle title={section.title} />
+      <EnterGroup className="mx-auto mt-10 grid max-w-6xl gap-8 md:grid-cols-2" stagger={0.1}>
+        {events.map((ev, i) => {
+          const featured = i === 0;
+          return (
+            <EnterItem key={i} preset="spring" className={clsx("h-full", featured && "md:col-span-2")}>
+              <article className={clsx("group flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-brand-100 transition duration-300 hover:-translate-y-1 hover:shadow-lift motion-reduce:transition-none motion-reduce:hover:translate-y-0", featured && "lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]")}>
+                <div className={clsx("relative overflow-hidden bg-brand-800", featured ? "aspect-[3/2] lg:aspect-auto lg:min-h-[26rem]" : "aspect-[16/10]")}>
+                  {ev.image && (
+                    <Pic src={ev.image} alt="" sizes={featured ? "(min-width: 1024px) 690px, 92vw" : "(min-width: 768px) 560px, 92vw"} className="absolute inset-0 h-full w-full object-cover object-[50%_30%] transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none" />
+                  )}
                   {ev.day && (
-                    <p className="inline-flex rounded-full bg-accent-50 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-accent-600">
-                      {ev.day} {ev.month} {ev.year}
+                    <p className="absolute left-4 top-4 w-[4.5rem] overflow-hidden rounded-2xl bg-white text-center shadow-lift">
+                      <span className="block bg-accent-500 py-1 text-xs font-bold uppercase tracking-[0.18em] text-white">{ev.month.slice(0, 3)}</span>
+                      <span className="block pt-1 font-display text-3xl font-extrabold leading-none text-brand-800">{ev.day}</span>
+                      <span className="block pb-1.5 text-[11px] font-semibold text-ink-soft">{ev.year}</span>
                     </p>
                   )}
-                  {ev.name && <h3 className="mt-3 font-display text-2xl font-bold leading-snug tracking-tight text-brand-600 sm:text-3xl">{ev.name}</h3>}
-                  {ev.text && <p className="mt-3 whitespace-pre-line text-base leading-7 text-ink-soft">{ev.text}</p>}
                 </div>
-              </div>
-            </article>
-          </EnterItem>
-        ))}
+                <div className={clsx("flex flex-col p-6 sm:p-8", featured && "justify-center")}>
+                  <h3 className={clsx("text-balance font-display font-extrabold leading-snug tracking-tight text-brand-800", featured ? "text-2xl sm:text-3xl" : "text-xl")}>{ev.name}</h3>
+                  <span aria-hidden="true" className="mt-3 block h-1 w-12 rounded-full bg-accent-500 transition-all duration-500 group-hover:w-24 motion-reduce:transition-none" />
+                  {ev.text && <p className="mt-4 whitespace-pre-line text-sm leading-7 text-ink-soft">{ev.text}</p>}
+                </div>
+              </article>
+            </EnterItem>
+          );
+        })}
       </EnterGroup>
     </div>
   );
 }
 
-// News as a newsroom list (layout "newsroom", chosen in ContentPage): the lines
-// of a "Heading - 27 October 2017: text" list become stories, newest first. The
-// date is a column on the left, the headline and text on the right, hairline
-// rules between stories - no photos, boxes or numbers. The first story is the
-// lead: a pink "Latest" label and a larger headline. A line with no date in its
-// heading simply has no date column entry.
-function NewsList({ section, items }) {
-  const stories = items.map((item) => {
+// News as a news site (layout "newsroom"): the lines of a "Heading - 27 October
+// 2017: text" list, in the order the admin wrote them. The first is the top
+// story, its headline over a large photo; the rest follow as rows, a picture
+// beside the headline and text. The list itself has no pictures, so each story
+// borrows the one from the event of the same name (`photos`, from ContentPage).
+function NewsMagazine({ section, items }) {
+  const [lead, ...others] = items.map((item) => {
     const [heading, ...rest] = item.split(/ *: */);
-    const m = heading.match(EVENT_TITLE);
-    return {
-      name: m ? m[1].trim() : heading,
-      day: m ? m[2] : "",
-      month: m ? m[3] : "",
-      year: m ? m[4] : "",
-      text: rest.join(": "),
-    };
+    const story = toStory(heading, rest.join(": "));
+    return { ...story, image: section.config.photos?.[story.name.toLowerCase()] };
   });
+  const date = (st) => (st.day ? `${st.day} ${st.month} ${st.year}` : "");
   return (
     <div>
-      <Enter preset="drop" className="text-center">
-        <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-          <TwoToneTitle title={section.title} />
-        </h2>
-        <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-14 rounded-full bg-accent-500" />
-      </Enter>
-      <EnterGroup className="mx-auto mt-10 max-w-5xl divide-y divide-brand-100 border-y border-brand-100" stagger={0.08}>
-        {stories.map((st, i) => (
-          <EnterItem key={i} preset="slideLeft">
-            <article className="grid gap-3 py-7 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-8 sm:py-9">
-              <div className="flex items-baseline gap-3 sm:block">
-                {st.day && (
-                  <>
-                    <p className="font-display text-4xl font-extrabold leading-none text-brand-600 sm:text-5xl">{st.day}</p>
-                    <p className="text-sm font-semibold uppercase tracking-[0.16em] text-accent-600 sm:mt-2">
-                      {st.month} {st.year}
-                    </p>
-                  </>
-                )}
-              </div>
-              <div className="min-w-0">
-                {i === 0 && (
-                  <p className="mb-2 inline-flex rounded-full bg-accent-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-accent-600">
-                    Latest
-                  </p>
-                )}
-                <h3
-                  className={clsx(
-                    "font-display font-bold leading-snug tracking-tight text-brand-600",
-                    i === 0 ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"
-                  )}
-                >
-                  {st.name}
-                </h3>
-                {st.text && (
-                  <p className={clsx("mt-3 whitespace-pre-line leading-7 text-ink-soft", i === 0 ? "text-lg" : "text-base")}>{st.text}</p>
-                )}
-              </div>
-            </article>
-          </EnterItem>
-        ))}
-      </EnterGroup>
+      <CentredTitle title={section.title} />
+      <div className="mx-auto mt-10 max-w-5xl">
+        <Enter preset="spring">
+          <article>
+            <div className="relative isolate flex min-h-80 flex-col justify-end overflow-hidden rounded-3xl bg-brand-800 p-6 shadow-card sm:min-h-[28rem] sm:p-10">
+              {lead.image && (
+                <Pic src={lead.image} alt="" sizes="(min-width: 1024px) 1024px, 92vw" className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_30%]" />
+              )}
+              <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-900/95 via-brand-900/50 to-transparent" />
+              <p className="self-start bg-accent-500 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-white">Top story</p>
+              <h3 className="mt-3 max-w-3xl text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-[2.75rem]">{lead.name}</h3>
+              {date(lead) && <p className="mt-3 text-sm font-semibold uppercase tracking-[0.16em] text-white/80">{date(lead)}</p>}
+            </div>
+            {lead.text && <p className="mt-5 whitespace-pre-line border-l-4 border-accent-500 pl-5 text-lg leading-8 text-ink-soft">{lead.text}</p>}
+          </article>
+        </Enter>
+        {others.length > 0 && (
+          <>
+            <div className="mt-14 flex items-center gap-4">
+              <h3 className="font-display text-sm font-extrabold uppercase tracking-[0.2em] text-brand-800">More news</h3>
+              <span aria-hidden="true" className="h-0.5 flex-1 bg-brand-100" />
+            </div>
+            <EnterGroup className="divide-y divide-brand-100" stagger={0.08}>
+              {others.map((st, i) => (
+                <EnterItem key={i} preset="slideLeft">
+                  <article className={clsx("group grid gap-5 py-8 sm:gap-8", st.image && "sm:grid-cols-[17rem_minmax(0,1fr)]")}>
+                    {st.image && (
+                      <div className="relative aspect-[3/2] self-start overflow-hidden rounded-2xl bg-mist-100">
+                        <Pic src={st.image} alt="" sizes="(min-width: 640px) 272px, 92vw" className="absolute inset-0 h-full w-full object-cover object-[50%_30%] transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none" />
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      {date(st) && <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-600">{date(st)}</p>}
+                      <h4 className="mt-2 font-display text-xl font-extrabold leading-snug tracking-tight text-brand-800 sm:text-2xl">{st.name}</h4>
+                      {st.text && <p className="mt-3 whitespace-pre-line leading-7 text-ink-soft">{st.text}</p>}
+                    </div>
+                  </article>
+                </EnterItem>
+              ))}
+            </EnterGroup>
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -675,7 +675,7 @@ function StreamCards({ section, items }) {
       </Enter>
       <EnterGroup className="mx-auto mt-9 grid max-w-6xl gap-6 md:grid-cols-2" stagger={0.12}>
         {items.map((item, i) => {
-          const [heading, ...rest] = item.split(/s*:s*/);
+          const [heading, ...rest] = item.split(/\s*:\s*/);
           const text = rest.join(": ");
           return (
             <EnterItem key={i} preset="spring" className="h-full">
@@ -696,34 +696,37 @@ function StreamCards({ section, items }) {
   );
 }
 
-// A range's articles (layout "articles"): the range title with its count in
-// the range's colour, then each article as a white card - a numeral chip, the
-// title, and a document icon - in a grid that lifts on hover.
+// A range's articles (layout "articles") as a shelf of journal covers: each is
+// a tall cover in the range's colour with a bound spine down its left edge, and
+// the article's title set large on it. Each line is an article's title, so
+// nothing is numbered or bulleted.
 function ArticleGrid({ section, items }) {
   const theme = rangeThemeFor(section.title);
   return (
-    <div style={rangeThemeVars(theme)}>
-      <Enter preset="drop" className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-3">
+    <div style={rangeThemeVars(theme)} className="mx-auto max-w-6xl">
+      <Enter preset="drop" className="flex flex-wrap items-center gap-4">
         <h2 className="font-display text-2xl font-extrabold tracking-tight text-brand-600 sm:text-3xl">{section.title}</h2>
+        <span aria-hidden="true" className="h-px min-w-8 flex-1 bg-brand-100" />
         <p className="rounded-full bg-(--range-soft) px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-(--range-text)">
           {items.length} {items.length === 1 ? "article" : "articles"}
         </p>
       </Enter>
-      <EnterGroup className="mx-auto mt-6 grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-3" stagger={0.07}>
+      <EnterGroup className="mt-7 grid grid-cols-1 gap-x-5 gap-y-7 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-5" stagger={0.07}>
         {items.map((item, i) => {
-          const [heading, ...rest] = item.split(/s*:s*/);
+          const [heading, ...rest] = item.split(/\s*:\s*/);
           const text = rest.join(": ");
           return (
             <EnterItem key={i} preset="spring" className="h-full">
-              <article className="group flex h-full flex-col rounded-2xl border border-brand-100 bg-white p-5 shadow-[0_10px_24px_-18px_rgba(57,49,133,0.4)] transition duration-300 hover:-translate-y-1 hover:border-(--range-ring) hover:shadow-[0_20px_36px_-20px_rgba(57,49,133,0.5)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-                <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-(--range-soft) font-display text-sm font-bold text-(--range-text)">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <FileText size={20} aria-hidden="true" className="text-(--range-accent) transition-transform duration-300 group-hover:scale-110" />
-                </div>
-                <h3 className="mt-4 font-display text-lg font-semibold leading-snug text-ink">{heading}</h3>
-                {text && <p className="mt-2 text-sm leading-relaxed text-ink-soft">{text}</p>}
+              <article className="relative isolate flex h-full min-h-72 flex-col overflow-hidden rounded-l-md rounded-r-2xl bg-(--range-text) py-5 pl-7 pr-4 text-white shadow-[8px_14px_24px_-14px_rgba(20,16,60,0.55)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[10px_24px_32px_-16px_rgba(20,16,60,0.6)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                {/* The spine, and two soft rings as the cover art. */}
+                <span aria-hidden="true" className="absolute inset-y-0 left-0 -z-10 w-3 border-r border-white/25 bg-black/25" />
+                <span aria-hidden="true" className="absolute -bottom-14 -right-14 -z-10 h-40 w-40 rounded-full border-[18px] border-white/10" />
+                <span aria-hidden="true" className="absolute -bottom-6 -right-6 -z-10 h-20 w-20 rounded-full bg-white/10" />
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/80">Technical article</p>
+                <span aria-hidden="true" className="mt-3 block h-0.5 w-8 rounded-full bg-white/70" />
+                <h3 className="mt-4 break-words font-display text-lg font-bold leading-snug">{heading}</h3>
+                {text && <p className="mt-2 text-sm leading-relaxed text-white/85">{text}</p>}
+                <p className="mt-auto pt-6 font-display text-sm font-bold tracking-wide text-white/90">Provet</p>
               </article>
             </EnterItem>
           );
@@ -795,7 +798,7 @@ function Cards({ section }) {
   if (section.config?.layout === "list") return <ReportList section={section} items={items} />;
   if (section.config?.layout === "pillars") return <Pillars section={section} items={items} />;
   if (section.config?.layout === "journey") return <JourneyCards section={section} items={items} />;
-  if (section.config?.layout === "newsroom") return <NewsList section={section} items={items} />;
+  if (section.config?.layout === "newsroom") return <NewsMagazine section={section} items={items} />;
   if (section.config?.layout === "streams") return <StreamCards section={section} items={items} />;
   if (section.config?.layout === "articles") return <ArticleGrid section={section} items={items} />;
   const columns = section.config.columns || 3;
@@ -909,7 +912,7 @@ function ImageCards({ section }) {
   if (!items.length && section.config.imageStyle === "poster") return <JobPosters section={section} items={items} />;
   if (!items.length) return null;
   if (section.config.layout === "people") return <PeopleRow section={section} items={items} />;
-  if (section.config.layout === "zigzag") return <EventZigzag section={section} items={items} />;
+  if (section.config.layout === "zigzag") return <EventListing section={section} items={items} />;
   const aspect = ASPECT[section.config.aspect] || ASPECT.square;
   const isAvatar = section.config.imageStyle === "avatar";
   // Photo cards in a grid when the admin picks that style - and always for
