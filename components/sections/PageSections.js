@@ -267,9 +267,11 @@ function Pillars({ section, items }) {
 // follow in one column.
 // How far point `index` of `count` is pushed back from the hub: none for the
 // middle one, most for the ends, so each column bows evenly round the circle.
+// The columns run straight (no bow) so the points line up in rows.
+const HUB_BOW = 0;
 function hubInset(index, count) {
   const mid = (count - 1) / 2;
-  return mid === 0 ? 0 : Math.round((Math.abs(index - mid) / mid) * 56);
+  return mid === 0 ? 0 : Math.round((Math.abs(index - mid) / mid) * HUB_BOW);
 }
 
 function HubPoint({ item, index, count, side }) {
@@ -321,13 +323,13 @@ function ReasonCards({ section, items }) {
   const rightEnd = half * 2;
   const extra = items.slice(rightEnd);
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-7xl">
       <Enter preset="drop" className="text-center">
         <span className="badge bg-accent-100 text-accent-700">Why Provet</span>
         <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-brand-800 sm:text-4xl">{section.title}</h2>
         <span aria-hidden="true" className="mx-auto mt-4 block h-1 w-14 rounded-full bg-accent-500" />
       </Enter>
-      <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-stretch lg:gap-14">
+      <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-stretch lg:gap-10">
         <Enter preset="zoom" className="relative z-10 mx-auto lg:order-2 lg:self-center">
           {/* A pink glow behind, a slowly turning dashed ring, a thin outer
               ring, and the photo in a gradient rim (pink, Provet blue, sky)
@@ -348,12 +350,12 @@ function ReasonCards({ section, items }) {
             </span>
           </div>
         </Enter>
-        <EnterGroup className="flex flex-col gap-7 lg:order-1 lg:justify-between lg:gap-6" stagger={0.08}>
+        <EnterGroup className="flex flex-col gap-7 lg:order-1 lg:grid lg:auto-rows-fr lg:gap-5" stagger={0.08}>
           {items.slice(0, half).map((item, i) => (
             <HubPoint key={i} item={item} index={i} count={half} side="left" />
           ))}
         </EnterGroup>
-        <EnterGroup className="flex flex-col gap-7 lg:order-3 lg:justify-between lg:gap-6" stagger={0.08}>
+        <EnterGroup className="flex flex-col gap-7 lg:order-3 lg:grid lg:auto-rows-fr lg:gap-5" stagger={0.08}>
           {items.slice(half, rightEnd).map((item, i) => (
             <HubPoint key={i} item={item} index={i} count={half} side="right" />
           ))}
