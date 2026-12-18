@@ -10,6 +10,53 @@ import Pic from "@/components/ui/Pic";
 // row of equal thumbnails beneath when there are several. The page already
 // puts the gallery on a white card that leans toward the pointer, so nothing
 // here is a second card or a second tilt.
+const isPackshot = (src) => typeof src === "string" && /^\/content\/products\/(avinova|blunova)\//.test(src);
+
+// A light wall meeting a slightly darker table, the join softened.
+const STUDIO_BACKDROP =
+  "linear-gradient(180deg, #f8f9fc 0%, #edf0f6 82%, #dde2ec 89%, #e9edf4 100%)";
+
+// The pack standing on the table: its base on the table edge, a soft contact
+// shadow under it, a shadow cast behind and a faint reflection in the surface,
+// fading out. The pack stands in the top three quarters of the stage; the table
+// is the rest.
+function Studio({ src, alt, onError }) {
+  const box = "absolute inset-x-[6%] top-[4%] h-[84%]";
+  const fade = "linear-gradient(to top, transparent 55%, #000 100%)";
+  return (
+    <>
+      {/* Reflection: the same picture flipped under the pack, fading. */}
+      <div
+        aria-hidden="true"
+        className={`${box} top-[88%] -scale-y-100 opacity-30`}
+        style={{ maskImage: fade, WebkitMaskImage: fade }}
+      >
+        <Pic src={src} alt="" sizes="(min-width: 1024px) 560px, 92vw" className="h-full w-full object-contain object-bottom blur-[1.5px]" />
+      </div>
+      {/* Shadows on the table: a wide soft one, and a tight dark one where the
+          pack touches it. */}
+      <span
+        aria-hidden="true"
+        className="absolute left-1/2 top-[85.5%] h-[7%] w-[78%] -translate-x-1/2 rounded-[50%] bg-ink/25 blur-xl"
+      />
+      <span
+        aria-hidden="true"
+        className="absolute left-1/2 top-[86.8%] h-[2.6%] w-[52%] -translate-x-1/2 rounded-[50%] bg-ink/55 blur-[6px]"
+      />
+      <div className={box}>
+        <Pic
+          src={src}
+          priority
+          sizes="(min-width: 1024px) 560px, 92vw"
+          alt={alt}
+          onError={onError}
+          className="h-full w-full object-contain object-bottom [filter:drop-shadow(10px_14px_14px_rgba(32,27,75,0.28))_drop-shadow(0_2px_3px_rgba(32,27,75,0.25))]"
+        />
+      </div>
+    </>
+  );
+}
+
 export default function ProductGallery({ images, name }) {
   const [activeImg, setActiveImg] = useState(0);
   // Tracked per-index so one broken URL does not blank out the whole gallery -
@@ -18,6 +65,9 @@ export default function ProductGallery({ images, name }) {
 
   const markFailed = (i) => setFailed((f) => (f[i] ? f : { ...f, [i]: true }));
   const hasMultiple = images.length > 1;
+  // Packshots are cut-outs of the real pack, so they are staged like a product
+  // on a studio table (see Studio below); other pictures sit on the plain stage.
+  const studio = isPackshot(images[activeImg]);
 
   // Arrow keys move between thumbnails, which is what makes the row behave
   // like the tablist it is announced as.
@@ -34,12 +84,22 @@ export default function ProductGallery({ images, name }) {
     <div>
       {/* The image is centred and contained at the same padding whatever its
           proportions. */}
-      <div className="relative aspect-square overflow-hidden rounded-2xl bg-mist-50">
+      <div
+        className="relative aspect-square overflow-hidden rounded-2xl bg-mist-50"
+        style={studio ? { background: STUDIO_BACKDROP } : undefined}
+      >
         {failed[activeImg] ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-ink-soft">
             <ImageOff size={28} />
             <span className="text-sm">Image unavailable</span>
           </div>
+        ) : studio ? (
+          <Studio
+            key={images[activeImg]}
+            src={images[activeImg]}
+            alt={`${name}${hasMultiple ? ` - view ${activeImg + 1} of ${images.length}` : ""}`}
+            onError={() => markFailed(activeImg)}
+          />
         ) : (
           <Pic
             key={images[activeImg]}

@@ -13,6 +13,7 @@ import ProductRail from "@/components/catalogue/ProductRail";
 import { Tilt } from "@/components/motion/effects";
 import { categoryTheme } from "@/lib/categoryTheme";
 import RangeLogo from "@/components/ui/RangeLogo";
+import { packshotsFor } from "@/lib/packshots";
 
 const FALLBACK_IMG =
   "https://images.unsplash.com/photo-1664216294580-079bc527ae49?auto=format&fit=crop&w=800&h=600&q=80";
@@ -46,7 +47,10 @@ export default async function ProductDetail({ params }) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const images = product.images?.length ? product.images : [FALLBACK_IMG];
+  // Packshots lead the gallery when the product has them; the cards in the
+  // catalogue keep using the product's own image.
+  const packshots = packshotsFor(product.slug);
+  const images = packshots.length ? packshots : product.images?.length ? product.images : [FALLBACK_IMG];
   const details = DETAIL_FIELDS.filter((field) => product[field.key]).map((field) => ({
     ...field,
     value: product[field.key],
