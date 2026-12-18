@@ -101,7 +101,6 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
   // page, and a phone is where that costs most.
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
   const parallaxY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
-  const parallaxScale = useTransform(scrollYProgress, [0, 1], [1, 1.12]);
   const copyFade = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
   const flat = isMobile || reduced;
 
@@ -276,7 +275,7 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
           sitting in a card, so it spans the viewport edge to edge. */}
       <motion.div
         className="absolute inset-0 -z-10"
-        style={flat ? undefined : { y: parallaxY, scale: parallaxScale }}
+        style={flat ? undefined : { y: parallaxY }}
       >
         <AnimatePresence mode="sync">
           <motion.div
@@ -286,10 +285,10 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
             // for the whole time the slide holds (a slow "Ken Burns" push),
             // so the hero is never a still image. A video slide brings its
             // own movement, so it only fades.
-            initial={isIntro ? false : { opacity: 0, scale: wantsVideo ? 1 : 1.12 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={isIntro ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ opacity: { duration: 1.1, ease: EASE }, scale: { duration: 7.5, ease: "linear" } }}
+            transition={{ opacity: { duration: 1.1, ease: EASE } }}
             className={clsx("absolute inset-0", isIntro && (slide.video ? "hero-intro-fade" : "hero-intro"))}
           >
             {/* Site-hosted photos (/content/hero/...) go through Next's image
@@ -307,9 +306,9 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
                 <motion.div
                   key="ended-poster"
                   className="absolute inset-0"
-                  initial={{ opacity: 0, scale: 1.12 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ opacity: { duration: 1.1, ease: EASE }, scale: { duration: 7.5, ease: "linear" } }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ opacity: { duration: 1.1, ease: EASE } }}
                 >
                   <HeroPhoto src={slide.image || HERO_FALLBACK} eager />
                 </motion.div>
@@ -372,7 +371,7 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
           it) grew or shrank as the slides rotated. The content is centred
           inside it and each text block below reserves its maximum number of
           lines, so nothing shifts between slides either. */}
-      <div className="container-page relative flex h-[600px] flex-col justify-center pb-20 sm:h-[620px] sm:pb-24 lg:h-[680px]">
+      <div className="container-page relative flex h-[600px] flex-col justify-center pb-20 sm:h-[620px] sm:pb-24 lg:h-[clamp(480px,65svh,680px)]">
         {/* The copy holds still against the drifting image, then fades as the
             section leaves - the parallax reads as depth rather than the text
             sliding off on its own. */}
