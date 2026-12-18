@@ -14,6 +14,7 @@ import { Tilt } from "@/components/motion/effects";
 import { categoryTheme } from "@/lib/categoryTheme";
 import RangeLogo from "@/components/ui/RangeLogo";
 import { packshotsFor } from "@/lib/packshots";
+import { chem } from "@/components/ui/ChemText";
 
 const FALLBACK_IMG =
   "https://images.unsplash.com/photo-1664216294580-079bc527ae49?auto=format&fit=crop&w=800&h=600&q=80";
@@ -174,7 +175,7 @@ export default async function ProductDetail({ params }) {
                 <ProductName name={product.name} slug={product.slug} className="h-9 sm:h-11 lg:h-14" sizes="560px" eager />
               </h1>
               {product.shortDescription && (
-                <p className="mt-4 text-pretty text-lg leading-relaxed text-ink-soft">{product.shortDescription}</p>
+                <p className="mt-4 text-pretty text-lg leading-relaxed text-ink-soft">{chem(product.shortDescription)}</p>
               )}
 
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
