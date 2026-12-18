@@ -176,7 +176,7 @@ function TwoToneTitle({ title }) {
 }
 
 // The Who We Are page's opening (layout "statement", chosen in ContentPage): the
-// title a small label, the first line as a large statement beside a gradient bar,
+// first line as a large statement beside a gradient bar,
 // the rest as a quieter line under it. Left-aligned and open.
 function StatementIntro({ section }) {
   const [lead, ...rest] = String(section.body || "")
@@ -185,8 +185,7 @@ function StatementIntro({ section }) {
     .filter(Boolean);
   return (
     <Enter preset="blur" className="mx-auto max-w-5xl">
-      {section.title && <h2 className="text-xs font-semibold uppercase tracking-[0.3em] text-accent-600">{section.title}</h2>}
-      <div className="mt-4 flex gap-5 sm:gap-7">
+      <div className="flex gap-5 sm:gap-7">
         <span aria-hidden="true" className="w-1.5 shrink-0 rounded-full bg-gradient-to-b from-accent-500 to-brand-500" />
         <div>
           {lead && <p className="font-display text-2xl font-bold leading-snug tracking-tight text-brand-800 sm:text-3xl lg:text-4xl">{lead}</p>}
