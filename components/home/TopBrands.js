@@ -52,6 +52,8 @@ const BOVINOVA_PLACEHOLDERS = [1, 2].map((n) => ({
 
 function BrandTile({ product, tagline, placeholder = false }) {
   const theme = categoryTheme(product.category);
+  // These cards call Bovinova's range "Livestock" rather than the theme's "Cattle".
+  const rangeLabel = product.category?.slug === "bovinova" ? "Livestock" : theme.label;
 
   return (
     <Link
@@ -92,9 +94,9 @@ function BrandTile({ product, tagline, placeholder = false }) {
       />
 
       <div className="flex flex-1 flex-col p-5">
-        {theme.label && (
+        {rangeLabel && (
           <span className="text-[11px] font-semibold uppercase leading-4 tracking-[0.12em] text-(--range-text)">
-            {product.category?.name} · {theme.label}
+            {product.category?.name} · {rangeLabel}
           </span>
         )}
         <h3 className="mt-1.5 font-display text-lg font-bold leading-snug text-ink">
