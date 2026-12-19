@@ -76,7 +76,7 @@ const PARENT_CATEGORIES = [
     name: "Avinova",
     slug: "avinova",
     description:
-      "The Avinova poultry health range: anticoccidials, antibacterials, growth promoters, nutritional support and farm hygiene for commercial broiler and layer flocks. Its product groups run from antibiotic and non-antibiotic growth promoters, enzymes and probiotics to antimycoplasmals, injectables, toxin binders, fly control and disinfectants. Every product is backed by Provet's technical services and support for farmers.",
+      "The Avinova poultry health range: antibacterials, growth promoters, nutritional support and farm hygiene for commercial broiler and layer flocks. Its product groups run from antibiotic and non-antibiotic growth promoters, enzymes and probiotics to antimycoplasmals, injectables, toxin binders, fly control and disinfectants. Every product is backed by Provet's technical services and support for farmers.",
     image: img(PHOTO.broilerPortrait, 800, 600),
     sortOrder: 0,
   },

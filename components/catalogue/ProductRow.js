@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import SiteImage from "@/components/ui/SiteImage";
 import { groupLabel } from "@/lib/groupLabel";
+import { chem } from "@/components/ui/ChemText";
 
 const FALLBACK_IMG =
   "https://images.unsplash.com/photo-1664216294580-079bc527ae49?auto=format&fit=crop&w=200&h=200&q=80";
@@ -43,7 +44,7 @@ export default function ProductRow({ product }) {
         {product.packSize && <span className="mt-0.5 block truncate text-xs text-ink-soft md:hidden">{product.packSize}</span>}
       </span>
 
-      <span className="hidden text-[13px] leading-5 text-ink-soft md:line-clamp-2">{product.shortDescription}</span>
+      <span className="hidden text-[13px] leading-5 text-ink-soft md:line-clamp-2">{chem(product.shortDescription)}</span>
 
       <span className="hidden truncate text-[13px] text-ink-soft md:block" title={product.packSize || undefined}>
         {product.packSize || "—"}

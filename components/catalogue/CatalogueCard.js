@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Package } from "lucide-react";
 import SiteImage from "@/components/ui/SiteImage";
 import { groupLabel } from "@/lib/groupLabel";
+import { chem } from "@/components/ui/ChemText";
 import { CATEGORY_THEMES, rangeThemeVars } from "@/lib/categoryTheme";
 
 // Every product card wears the aquaculture blue, whatever range the product or
@@ -72,7 +73,7 @@ export default function CatalogueCard({ product }) {
             </p>
           )}
           {product.shortDescription && (
-            <p className="mt-2 line-clamp-2 text-[13.5px] leading-[22px] text-ink/70">{product.shortDescription}</p>
+            <p className="mt-2 line-clamp-2 text-[13.5px] leading-[22px] text-ink/70">{chem(product.shortDescription)}</p>
           )}
 
           {/* The wrapper's mt-auto pins the chip and button to the bottom. */}

@@ -36,13 +36,24 @@ export default async function Home() {
   // picked out of the newest few, which would miss older featured products).
   // With none marked, the Featured Products section is left out rather than
   // filled with other products.
-  const [banners, categories, { items: featured }, content, added] = await Promise.all([
+  const [banners, categories, { items: featuredItems }, content, added] = await Promise.all([
     getActiveBanners(),
     getCategoryTree(),
     getProducts({ featured: true, limit: 4, sort: "newest" }),
     getContentSections("home"),
     getAddedSections("home"),
   ]);
+
+  // Avinova products first, then Blunova (each keeping its newest-first
+  // order): the range is the root of the product's category chain.
+  const rangeOf = (p) => {
+    let c = p.category;
+    while (c?.parent) c = c.parent;
+    return c?.slug;
+  };
+  const featured = [...featuredItems].sort(
+    (x, y) => Number(rangeOf(y) === "avinova") - Number(rangeOf(x) === "avinova")
+  );
 
   const blocks = withHomeDefaults(content);
   const block = (key) => blocks.find((b) => b.key === key);

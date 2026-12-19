@@ -1,4 +1,4 @@
-import { BookOpen, Fish, Feather } from "lucide-react";
+import { BookOpen, Fish, Feather, Beef } from "lucide-react";
 import Reveal from "@/components/motion/Reveal";
 import { Tilt, Parallax, DrawLine, SplitText } from "@/components/motion/effects";
 import Counter from "@/components/motion/Counter";
@@ -69,10 +69,12 @@ export default function OurStory({ story }) {
                   aria-hidden="true"
                   className="absolute inset-0 bg-gradient-to-t from-brand-900/65 via-brand-900/10 to-transparent opacity-70 transition-opacity duration-700 group-hover:opacity-100"
                 />
-                <figcaption className="absolute bottom-0 left-0 flex max-w-[58%] flex-wrap items-center gap-x-2 gap-y-1 p-5 text-sm font-semibold text-white motion-safe:translate-y-2 motion-safe:opacity-80 motion-safe:transition motion-safe:duration-500 motion-safe:group-hover:translate-y-0 motion-safe:group-hover:opacity-100 sm:p-6">
+                <figcaption className="absolute bottom-0 left-0 flex max-w-[75%] flex-wrap items-center gap-x-2 gap-y-1 p-5 text-sm font-semibold text-white motion-safe:translate-y-2 motion-safe:opacity-80 motion-safe:transition motion-safe:duration-500 motion-safe:group-hover:translate-y-0 motion-safe:group-hover:opacity-100 sm:p-6">
                   <Feather size={15} className="text-accent-300" /> Poultry
                   <span className="text-white/40">·</span>
                   <Fish size={15} className="text-accent-300" /> Aquaculture
+                  <span className="text-white/40">·</span>
+                  <Beef size={15} className="text-accent-300" /> Livestock
                 </figcaption>
               </div>
 
@@ -123,7 +125,14 @@ export default function OurStory({ story }) {
             <div>
               <dt className="sr-only">Specialist ranges</dt>
               <dd className="font-display text-3xl font-extrabold tabular-nums text-brand-700"><Counter value="3" duration={0.9} /></dd>
-              <dd className="mt-1 text-xs font-medium text-ink-soft">Ranges: Avinova poultry, Blunova aqua &amp; Bovinova cattle</dd>
+              <dd className="mt-1 text-xs font-medium text-ink-soft">
+                Ranges:
+                <ul className="mt-0.5 space-y-0.5">
+                  <li>Avinova-Poultry</li>
+                  <li>Blunova-Aqua</li>
+                  <li>Bovinova-Cattle</li>
+                </ul>
+              </dd>
             </div>
           </dl>
         </Reveal>

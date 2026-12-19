@@ -46,7 +46,7 @@ export default function TopBrands({ brands, title = "Top Brands" }) {
 
 const BOVINOVA_PLACEHOLDERS = [1, 2].map((n) => ({
   product: { id: `placeholder-bovinova-${n}`, name: `Bovinova Product ${n}`, category: { slug: "bovinova", name: "Bovinova" }, images: [] },
-  tagline: "Cattle health solutions - coming soon",
+  tagline: "Livestock health solutions - coming soon",
   placeholder: true,
 }));
 
@@ -69,7 +69,7 @@ function BrandTile({ product, tagline, placeholder = false }) {
         {placeholder ? (
           <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-brand-50 text-center">
             <span className="font-display text-2xl font-extrabold tracking-tight text-brand-600">{product.name.toUpperCase()}</span>
-            <span className="text-sm font-medium text-ink-soft">Cattle range</span>
+            <span className="text-sm font-medium text-ink-soft">Livestock range</span>
           </div>
         ) : (
           <SiteImage
@@ -102,7 +102,7 @@ function BrandTile({ product, tagline, placeholder = false }) {
         </h3>
         {tagline && <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-ink-soft">{tagline}</p>}
         <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-(--range-text)">
-          {placeholder ? "View Bovinova range" : "View product"}
+          View product
           <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-1" />
         </span>
       </div>

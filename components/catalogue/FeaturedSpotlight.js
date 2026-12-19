@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight, Mail, Sparkles } from "lucide-react";
 import clsx from "clsx";
 import { Tilt } from "@/components/motion/effects";
+import { chem } from "@/components/ui/ChemText";
 import { useMotionEnv } from "@/components/motion/MotionProvider";
 import { EASE } from "@/lib/motion";
 import SiteImage from "@/components/ui/SiteImage";
@@ -105,7 +106,7 @@ export default function FeaturedSpotlight({ products }) {
               </h2>
               {product.shortDescription && (
                 <p className="mt-2 line-clamp-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
-                  {product.shortDescription}
+                  {chem(product.shortDescription)}
                 </p>
               )}
             </motion.div>

@@ -149,7 +149,6 @@ function IssueShelf({ issues, columns, startIndex = 0 }) {
           </MaybeLink>
           <div className="mt-4 px-4 text-center sm:px-6">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-600">{issueName(item)}</p>
-            <p className="mt-0.5 text-sm font-semibold text-ink">{item.title}</p>
             {item.issueNumber && <p className="text-xs text-ink-soft">{item.issueNumber}</p>}
             {item.href && (
               <div className="mt-2.5 flex items-center justify-center gap-3 text-xs font-semibold">
