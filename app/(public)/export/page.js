@@ -1,10 +1,11 @@
 import PageBanner from "@/components/ui/PageBanner";
 import ExportReach from "@/components/home/ExportReach";
+import ExportIntro from "@/components/home/ExportIntro";
 import CtaBanner from "@/components/home/CtaBanner";
 import { getContentSections } from "@/lib/data";
 import { withHomeDefaults } from "@/lib/homeContent";
 import { withExportDefaults } from "@/lib/exportContent";
-import { parseHeadedItems, parseDistributorItems } from "@/lib/contentFormat";
+import { parseHeadedItems } from "@/lib/contentFormat";
 
 // Rendered per request: everything here comes from Admin > Website Content >
 // Export (the banner and the regions), so edits show without a rebuild. The
@@ -21,7 +22,8 @@ export default async function ExportPage() {
   const blocks = withExportDefaults(exportContent);
   const hero = blocks.find((b) => b.key === "hero");
   const regions = blocks.find((b) => b.key === "regions");
-  const distributors = blocks.find((b) => b.key === "distributors");
+  const intro = blocks.find((b) => b.key === "intro");
+  const highlights = blocks.find((b) => b.key === "highlights");
   const countryCount = new Set(
     parseHeadedItems(regions.body).flatMap((r) => r.text.split(/[,;]/).map((c) => c.trim().toLowerCase()).filter(Boolean))
   ).size;
@@ -37,10 +39,13 @@ export default async function ExportPage() {
         image={hero.image || undefined}
         chip={countryCount ? { value: String(countryCount), label: countryCount === 1 ? "country served" : "countries served" } : undefined}
       />
+      <ExportIntro
+        {...(intro.isVisible === false ? {} : { title: intro.title, body: intro.body, image: intro.image })}
+        highlights={highlights.isVisible === false ? [] : parseHeadedItems(highlights.body)}
+      />
       {regions.isVisible !== false && (
         <ExportReach
           regions={parseHeadedItems(regions.body)}
-          contacts={distributors.isVisible === false ? [] : parseDistributorItems(distributors.body)}
           title={regions.title || undefined}
         />
       )}

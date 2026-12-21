@@ -16,10 +16,7 @@ function countries(text) {
     .filter(Boolean);
 }
 
-// `contacts` is [{ heading: country, name, address, phone, email }] from the
-// "distributors" block; a country with one (and something in it) becomes
-// clickable on the map section.
-export default function ExportReach({ regions, contacts = [], title = "Exporting Across the Globe" }) {
+export default function ExportReach({ regions, title = "Exporting Across the Globe" }) {
   const rows = (regions || [])
     .map((r) => ({ name: r.heading, countries: countries(r.text) }))
     .filter((r) => r.name && r.countries.length);
@@ -28,15 +25,9 @@ export default function ExportReach({ regions, contacts = [], title = "Exporting
   const total = new Set(rows.flatMap((r) => r.countries.map((c) => c.toLowerCase()))).size;
   const { outlines, dots } = buildExportMap(rows);
 
-  const contactOf = new Map(
-    contacts.filter((c) => c.name || c.address || c.phone || c.email).map((c) => [countryKey(c.heading), c])
-  );
   const view = rows.map((r) => ({
     name: r.name,
-    countries: r.countries.map((name) => {
-      const key = countryKey(name);
-      return { name, key, contact: contactOf.get(key) || null };
-    }),
+    countries: r.countries.map((name) => ({ name, key: countryKey(name) })),
   }));
 
   return (
