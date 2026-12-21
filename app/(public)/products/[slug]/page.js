@@ -10,7 +10,6 @@ import ProductSpecs from "@/components/products/ProductSpecs";
 import CatalogueCard from "@/components/catalogue/CatalogueCard";
 import ProductTabs from "@/components/catalogue/ProductTabs";
 import ProductRail from "@/components/catalogue/ProductRail";
-import { Tilt } from "@/components/motion/effects";
 import { categoryTheme } from "@/lib/categoryTheme";
 import RangeLogo from "@/components/ui/RangeLogo";
 import { packshotsFor } from "@/lib/packshots";
@@ -113,14 +112,12 @@ export default async function ProductDetail({ params }) {
             </nav>
           </Reveal>
 
-          <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-12">
+          <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-12">
             {/* Left: the product, with its key details under it. */}
             <Reveal mode="mount" delay={0.05} distance={16}>
-              <Tilt max={4} lift={1.005}>
-                <div className="mx-auto w-full max-w-sm rounded-[2rem] bg-white p-3 lg:max-w-none shadow-[0_30px_60px_-34px_rgba(21,18,48,0.45)] ring-1 ring-brand-100 sm:p-4">
-                  <ProductGallery images={images} name={product.name} />
-                </div>
-              </Tilt>
+              <div className="mx-auto w-full max-w-xs sm:max-w-sm lg:max-w-none">
+                <ProductGallery images={images} name={product.name} />
+              </div>
 
               {/* Under the image, in a card of the same width. */}
               <div className="mx-auto mt-5 w-full max-w-sm rounded-3xl bg-white p-5 shadow-soft ring-1 ring-brand-100 lg:max-w-none">
