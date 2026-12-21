@@ -3,6 +3,7 @@ import Reveal from "@/components/motion/Reveal";
 import ExportMap from "@/components/home/ExportMap";
 import { buildExportMap } from "@/lib/worldMap";
 import { countryKey } from "@/lib/countries";
+import { getSiteText } from "@/lib/getSiteText";
 
 // The "export" Website Content block: the regions and countries Provet
 // distributes to, drawn as a world map. Each row of the block is "Region:
@@ -16,7 +17,8 @@ function countries(text) {
     .filter(Boolean);
 }
 
-export default function ExportReach({ regions, title = "Exporting Across the Globe" }) {
+export default async function ExportReach({ regions, title }) {
+  const t = await getSiteText();
   const rows = (regions || [])
     .map((r) => ({ name: r.heading, countries: countries(r.text) }))
     .filter((r) => r.name && r.countries.length);
@@ -37,9 +39,9 @@ export default function ExportReach({ regions, title = "Exporting Across the Glo
           <SectionHeading
             animated
             align="center"
-            eyebrow="International Coverage"
-            title={title}
-            description={`${total} ${total === 1 ? "country" : "countries"} trust Provet for animal health.`}
+            eyebrow={t("export.mapEyebrow")}
+            title={title || t("export.mapTitle")}
+            description={t(total === 1 ? "export.trustOne" : "export.trustMany", { count: total })}
           />
         </Reveal>
 

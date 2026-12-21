@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
+import { eventPhotos } from "@/lib/newsPhotos";
 import { getManagedPage } from "@/lib/data";
 import { MANAGED_PAGES } from "@/lib/navigation";
 import PageSections from "@/components/sections/PageSections";
 import PageBanner from "@/components/ui/PageBanner";
+import { navLabel } from "@/lib/siteText";
+import { getSiteText } from "@/lib/getSiteText";
 
 export const DEFAULT_HERO =
   "https://images.unsplash.com/photo-1594987057733-1fb3fe5707c9?auto=format&fit=crop&w=900&h=700&q=80";
@@ -15,9 +18,9 @@ const unsplash = (id, w = 1200, h = 900) =>
 // banner's title, intro and main photo stay the admin's (page settings); a
 // composition that pairs two photos takes its second from here.
 const BANNERS = {
-  "about/who-we-are": { variant: "split", secondaryImage: unsplash("1582719471384-894fbb16e074", 800, 600) },
-  "about/core-values": { variant: "layered" },
-  "about/why-provet": { variant: "layered" },
+  "about/who-we-are": { variant: "split", solid: true, secondaryImage: unsplash("1582719471384-894fbb16e074", 800, 600) },
+  "about/core-values": { variant: "layered", solid: true },
+  "about/why-provet": { variant: "layered", solid: true },
   careers: { variant: "immersive" },
 };
 const BANNERS_BY_SECTION = {
@@ -104,11 +107,11 @@ export function bannerFor(pageKey) {
 
 // Home / the menu the page hangs off / the page. Only About Us has a page of
 // its own to link back to.
-export function pageCrumbs(pageKey, title) {
+export function pageCrumbs(pageKey, title, t) {
   const group = MANAGED_PAGES.find((p) => p.key === pageKey)?.group;
   return [
-    { label: "Home", href: "/" },
-    ...(group && group !== title ? [{ label: group, href: group === "About Us" ? "/about" : undefined }] : []),
+    { label: t("nav.home"), href: "/" },
+    ...(group && group !== title ? [{ label: navLabel(t, group), href: group === "About Us" ? "/about" : undefined }] : []),
     { label: title },
   ];
 }
@@ -117,27 +120,19 @@ export function pageCrumbs(pageKey, title) {
 // its own key - the fallbacks (SEO title -> page title) already live in the
 // serializer, so this stays a lookup.
 export async function buildPageMetadata(key) {
+  const t = await getSiteText();
   const data = await getManagedPage(key);
-  if (!data) return { title: "Page Not Found" };
+  if (!data) return { title: t("notFound.title") };
   return {
     title: data.page.seoTitle,
     description: data.page.seoDescription || undefined,
   };
 }
 
-// The news list is text only, so each story borrows an event's photo. An event's
-// title is "Name - 12 December 2016"; its photo is filed under both the name and
-// the date, as the two lists don't always word a name the same way.
+// Stories without photos of their own borrow the events' (lib/newsPhotos.js).
 async function withNewsPhotos(sections) {
   const events = await getManagedPage("media/events");
-  const photos = {};
-  for (const item of events?.sections.flatMap((s) => s.config?.items || []) || []) {
-    if (!item?.image) continue;
-    const title = String(item.title || "").trim();
-    const m = title.match(/^(.*?)\s*[-–]\s*(\d{1,2}\s+[A-Za-z]+\s+\d{4})$/);
-    photos[(m ? m[1] : title).toLowerCase()] = item.image;
-    if (m) photos[m[2].toLowerCase()] = item.image;
-  }
+  const photos = eventPhotos(events?.sections.flatMap((s) => s.config?.items || []));
   return sections.map((s) => (s.key === "items" ? { ...s, config: { ...(s.config || {}), photos } } : s));
 }
 
@@ -145,6 +140,7 @@ async function withNewsPhotos(sections) {
 // hero, the copy and every section below it come from the database, so a new
 // page needs a row rather than a component.
 export default async function ContentPage({ pageKey }) {
+  const t = await getSiteText();
   const data = await getManagedPage(pageKey);
   // No row yet means the admin hasn't set the page up - a 404 is honest,
   // where an empty shell would look like a broken page.
@@ -160,7 +156,7 @@ export default async function ContentPage({ pageKey }) {
           the page hangs off. */}
       <PageBanner
         {...bannerFor(pageKey)}
-        crumbs={pageCrumbs(pageKey, page.title)}
+        crumbs={pageCrumbs(pageKey, page.title, t)}
         title={page.title}
         description={page.description}
         image={framedImage(page.heroImage || DEFAULT_HERO, bannerFor(pageKey).variant)}

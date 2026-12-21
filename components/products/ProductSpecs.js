@@ -1,4 +1,7 @@
+"use client";
+
 import { RevealGroup, RevealItem } from "@/components/motion/Reveal";
+import { useSiteText } from "@/components/SiteTextProvider";
 
 // "Key details" table for the product detail page.
 //
@@ -16,6 +19,10 @@ import { RevealGroup, RevealItem } from "@/components/motion/Reveal";
 // A definition list rather than pills: values like "Store below 25°C, protect
 // from light" are a sentence, and a sentence in a pill wraps into an unreadable
 // lozenge.
+
+// The two labels that come from product columns are Admin > Site Text's; the
+// rest are the specification names typed on the product.
+const LABEL_KEYS = { sku: "product.sku", packsize: "products.colPack" };
 
 const LABEL_OVERRIDES = {
   sku: "SKU",
@@ -70,6 +77,7 @@ const WIDE_VALUE_CHARS = 28;
 // The tiles deal in one after another from the right as the card scrolls
 // into view, so the specifications read as a list being filled in.
 export default function ProductSpecs({ product, className = "" }) {
+  const t = useSiteText();
   const rows = buildSpecRows(product);
   if (!rows.length) return null;
 
@@ -83,7 +91,7 @@ export default function ProductSpecs({ product, className = "" }) {
           duration={0.45}
           className={`stat-tile hover:bg-mist-100 ${row.value.length > WIDE_VALUE_CHARS ? "sm:col-span-2" : ""}`}
         >
-          <dt className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft/70">{row.label}</dt>
+          <dt className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft/70">{LABEL_KEYS[row.key] ? t(LABEL_KEYS[row.key]) : row.label}</dt>
           <dd className="mt-1 font-display text-sm font-semibold text-ink">{row.value}</dd>
         </RevealItem>
       ))}

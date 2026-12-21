@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import SiteImage from "@/components/ui/SiteImage";
 import { groupLabel } from "@/lib/groupLabel";
 import { chem } from "@/components/ui/ChemText";
+import { getSiteText } from "@/lib/getSiteText";
 
 const FALLBACK_IMG =
   "https://images.unsplash.com/photo-1664216294580-079bc527ae49?auto=format&fit=crop&w=200&h=200&q=80";
@@ -17,7 +18,8 @@ const FALLBACK_IMG =
 // From md the parts line up in columns under ProductListHeader; on phones the
 // row stacks: label, then name, group and pack size, with the description
 // left to the product page.
-export default function ProductRow({ product }) {
+export default async function ProductRow({ product }) {
+  const t = await getSiteText();
   const image = product.images?.[0] || FALLBACK_IMG;
   const group = groupLabel(product.subcategory?.name || product.category?.name);
 
@@ -53,7 +55,7 @@ export default function ProductRow({ product }) {
       {/* The row's call to action, as on the cards: a solid button in the
           range's colour - "View product" from md, an arrow on phones. */}
       <span className="flex h-9 w-9 items-center justify-center justify-self-end rounded-lg bg-(--range-accent) text-white shadow-[0_6px_14px_-6px_var(--range-accent)] transition-[filter,box-shadow] duration-300 group-hover:shadow-[0_10px_20px_-8px_var(--range-accent)] group-hover:brightness-110 md:w-auto md:gap-1.5 md:px-3.5 md:text-[13px] md:font-semibold">
-        <span className="hidden md:inline">View product</span>
+        <span className="hidden md:inline">{t("products.view")}</span>
         <ChevronRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
       </span>
     </Link>
@@ -61,16 +63,17 @@ export default function ProductRow({ product }) {
 }
 
 // The column headings over the list, from md (the rows stack below that).
-export function ProductListHeader() {
+export async function ProductListHeader() {
+  const t = await getSiteText();
   return (
     <div
       aria-hidden="true"
       className="hidden grid-cols-[4.5rem_minmax(0,13rem)_minmax(0,1fr)_8rem_8.5rem] gap-5 border-b border-brand-100 bg-mist-50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-soft md:grid"
     >
       <span />
-      <span>Product</span>
-      <span>Description</span>
-      <span>Pack size</span>
+      <span>{t("products.colProduct")}</span>
+      <span>{t("products.colDescription")}</span>
+      <span>{t("products.colPack")}</span>
       <span />
     </div>
   );

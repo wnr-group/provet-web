@@ -4,6 +4,8 @@ import { Check } from "lucide-react";
 import SiteImage from "@/components/ui/SiteImage";
 import RangeLogo from "@/components/ui/RangeLogo";
 import { categoryTheme, rangeThemeVars } from "@/lib/categoryTheme";
+import { themeLabel } from "@/lib/siteText";
+import { getSiteText } from "@/lib/getSiteText";
 
 // The ranges as a row of photo tiles across the top of the catalogue - the
 // way the animal-health catalogues it is modelled on lead with the species
@@ -25,21 +27,22 @@ import { categoryTheme, rangeThemeVars } from "@/lib/categoryTheme";
 // poured from a bowl - the products side of animal health rather than a
 // species. Pexels #7781984 (free to use under the Pexels licence), cropped to
 // 1200x800 in public/content/catalogue/.
-const ALL_PRODUCTS_IMAGE = "/content/catalogue/all-products.jpg";
 
-export default function RangeTabs({ ranges, activeId }) {
+export default async function RangeTabs({ ranges, activeId }) {
+  const t = await getSiteText();
   const total = ranges.reduce((sum, r) => sum + (r.productCount || 0), 0);
   const tiles = [
-    { id: null, name: "All products", label: "Every range", count: total, href: "/products", image: ALL_PRODUCTS_IMAGE, theme: categoryTheme(null) },
+    { id: null, name: t("products.allTile"), label: t("products.everyRange"), count: total, href: "/products", image: t("images.allProducts"), theme: categoryTheme(null) },
     ...ranges.map((r) => {
       const theme = categoryTheme(r);
       return {
         id: r.id,
         name: r.name,
-        label: theme.label,
+        label: themeLabel(t, theme.label),
         count: r.productCount,
         href: `/products?category=${r.slug}`,
-        image: r.image,
+        // Admin > Website Content > Products, else the range's own photo.
+        image: t(`images.tile.${r.slug}`) || r.image,
         theme,
       };
     }),

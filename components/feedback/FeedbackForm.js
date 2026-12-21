@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckCircle2, Send, Star } from "lucide-react";
 import clsx from "clsx";
+import { useSiteText } from "@/components/SiteTextProvider";
 
 // Renders whatever fields the admin has defined. Client-side checks here are
 // UX only - app/api/feedback/route.js rebuilds the same rules from the stored
@@ -25,6 +26,7 @@ function isBlank(value) {
 }
 
 export default function FeedbackForm({ fields = [] }) {
+  const t = useSiteText();
   const [form, setForm] = useState(() => buildInitialForm(fields));
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
@@ -44,13 +46,13 @@ export default function FeedbackForm({ fields = [] }) {
   const validate = () => {
     for (const field of fields) {
       const value = form[field.key];
-      if (field.isRequired && isBlank(value)) return `${field.label} is required.`;
+      if (field.isRequired && isBlank(value)) return t("feedback.required", { field: field.label });
       if (isBlank(value)) continue;
       if (field.type === "email" && !EMAIL_RE.test(String(value).trim())) {
-        return `${field.label} must be a valid email address.`;
+        return t("feedback.badEmail", { field: field.label });
       }
       if (field.type === "number" && !Number.isFinite(Number(value))) {
-        return `${field.label} must be a number.`;
+        return t("feedback.badNumber", { field: field.label });
       }
     }
     return "";
@@ -75,14 +77,14 @@ export default function FeedbackForm({ fields = [] }) {
       const data = await res.json().catch(() => null);
       if (!res.ok) {
         // Surface the server's own message - it's already written for the visitor.
-        setError(data?.error || "Something went wrong. Please try again in a moment.");
+        setError(data?.error || t("form.error"));
         setStatus("idle");
         return;
       }
       setForm(buildInitialForm(fields));
       setStatus("success");
     } catch {
-      setError("Something went wrong. Please try again in a moment.");
+      setError(t("form.error"));
       setStatus("idle");
     }
   };
@@ -91,19 +93,19 @@ export default function FeedbackForm({ fields = [] }) {
     return (
       <div className="flex flex-col items-center justify-center py-10 text-center">
         <CheckCircle2 size={40} className="text-accent-500" />
-        <h3 className="mt-4 font-display text-xl font-semibold text-ink">Thank You</h3>
+        <h3 className="mt-4 font-display text-xl font-semibold text-ink">{t("feedback.thanks")}</h3>
         <p className="mt-2 max-w-sm text-sm text-ink-soft">
-          Your feedback has been received. We appreciate you taking the time to share it.
+          {t("feedback.thanksText")}
         </p>
         <button className="btn-outline mt-6" onClick={() => setStatus("idle")}>
-          Send More Feedback
+          {t("feedback.again")}
         </button>
       </div>
     );
   }
 
   if (fields.length === 0) {
-    return <p className="py-6 text-center text-sm text-ink-soft">This form isn&apos;t accepting submissions yet.</p>;
+    return <p className="py-6 text-center text-sm text-ink-soft">{t("feedback.closed")}</p>;
   }
 
   return (
@@ -125,18 +127,19 @@ export default function FeedbackForm({ fields = [] }) {
       )}
 
       <button type="submit" disabled={status === "submitting"} className="btn-primary w-full sm:w-auto">
-        <Send size={16} /> {status === "submitting" ? "Sending..." : "Submit Feedback"}
+        <Send size={16} /> {status === "submitting" ? t("form.sending") : t("feedback.submit")}
       </button>
     </form>
   );
 }
 
 function Field({ field, value, onChange, onToggle }) {
+  const t = useSiteText();
   const id = `feedback-${field.key}`;
   const label = (
     <label className="label" htmlFor={id}>
       {field.label}{" "}
-      {!field.isRequired && <span className="font-normal text-ink-soft">(optional)</span>}
+      {!field.isRequired && <span className="font-normal text-ink-soft">{t("form.optional")}</span>}
     </label>
   );
   const help = field.helpText && <p className="mt-1.5 text-xs text-ink-soft">{field.helpText}</p>;
@@ -164,7 +167,7 @@ function Field({ field, value, onChange, onToggle }) {
         <div>
           {label}
           <select id={id} className="input" value={value} onChange={(e) => onChange(e.target.value)}>
-            <option value="">Select an option…</option>
+            <option value="">{t("feedback.select")}</option>
             {field.options.map((option) => (
               <option key={option} value={option}>
                 {option}
@@ -179,7 +182,7 @@ function Field({ field, value, onChange, onToggle }) {
       return (
         <fieldset>
           <legend className="label">
-            {field.label} {!field.isRequired && <span className="font-normal text-ink-soft">(optional)</span>}
+            {field.label} {!field.isRequired && <span className="font-normal text-ink-soft">{t("form.optional")}</span>}
           </legend>
           <div className="mt-1 space-y-2">
             {field.options.map((option) => (
@@ -203,7 +206,7 @@ function Field({ field, value, onChange, onToggle }) {
       return (
         <fieldset>
           <legend className="label">
-            {field.label} {!field.isRequired && <span className="font-normal text-ink-soft">(optional)</span>}
+            {field.label} {!field.isRequired && <span className="font-normal text-ink-soft">{t("form.optional")}</span>}
           </legend>
           <div className="mt-1 space-y-2">
             {field.options.map((option) => (
@@ -226,7 +229,7 @@ function Field({ field, value, onChange, onToggle }) {
       return (
         <div>
           <span className="label block">
-            {field.label} {!field.isRequired && <span className="font-normal text-ink-soft">(optional)</span>}
+            {field.label} {!field.isRequired && <span className="font-normal text-ink-soft">{t("form.optional")}</span>}
           </span>
           <div className="flex items-center gap-1.5">
             {[1, 2, 3, 4, 5].map((n) => (

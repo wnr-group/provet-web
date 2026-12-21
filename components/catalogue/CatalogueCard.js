@@ -1,9 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, Package } from "lucide-react";
 import SiteImage from "@/components/ui/SiteImage";
 import { groupLabel } from "@/lib/groupLabel";
 import { chem } from "@/components/ui/ChemText";
 import { CATEGORY_THEMES, rangeThemeVars } from "@/lib/categoryTheme";
+import { useSiteText } from "@/components/SiteTextProvider";
 
 // Every product card wears the aquaculture blue, whatever range the product or
 // the page around it belongs to.
@@ -31,6 +34,7 @@ const FALLBACK_IMG =
 // widest wordmark (7% in) keeps a clear margin. The button is pinned to the
 // bottom, so the cards of a row line up.
 export default function CatalogueCard({ product }) {
+  const t = useSiteText();
   const image = product.images?.[0] || FALLBACK_IMG;
   const group = groupLabel(product.subcategory?.name || product.category?.name);
 
@@ -57,7 +61,7 @@ export default function CatalogueCard({ product }) {
           />
           {product.isFeatured && (
             <span className="absolute left-3 top-3 inline-flex items-center rounded-full bg-(--range-accent) px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-white shadow-md">
-              Featured
+              {t("products.featured")}
             </span>
           )}
         </div>
@@ -86,7 +90,7 @@ export default function CatalogueCard({ product }) {
               <span className="truncate">{product.packSize}</span>
             </p>
             <span className="mt-3 flex items-center justify-between rounded-full bg-(--range-accent) py-1.5 pl-5 pr-1.5 text-sm font-bold text-white shadow-[0_10px_18px_-8px_var(--range-accent)]">
-              View product
+              {t("products.view")}
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 transition-transform duration-300 group-hover:translate-x-0.5">
                 <ArrowRight size={15} aria-hidden="true" />
               </span>

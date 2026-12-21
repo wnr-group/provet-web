@@ -2,16 +2,18 @@ import { Eye, Target } from "lucide-react";
 import clsx from "clsx";
 import Reveal, { RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { DrawLine, SplitText } from "@/components/motion/effects";
+import { getSiteText } from "@/lib/getSiteText";
 
 // Vision on the left, Mission on the right, as two equal panels side by side
 // (stacked on phones), each an icon over its statement. On scroll Vision slides
 // in from the left and Mission from the right. Either can be missing; the other
 // then centres on its own.
 
-export default function VisionMission({ vision, mission }) {
+export default async function VisionMission({ vision, mission }) {
+  const t = await getSiteText();
   const items = [
-    vision && { key: "vision", label: "Our Vision", text: vision, icon: Eye, from: "left", dark: true, eyebrow: "Where we are headed" },
-    mission && { key: "mission", label: "Our Mission", text: mission, icon: Target, from: "right", dark: false, eyebrow: "What we do every day" },
+    vision && { key: "vision", label: t("vision.visionTitle"), text: vision, icon: Eye, from: "left", dark: true, eyebrow: t("vision.visionEyebrow") },
+    mission && { key: "mission", label: t("vision.missionTitle"), text: mission, icon: Target, from: "right", dark: false, eyebrow: t("vision.missionEyebrow") },
   ].filter(Boolean);
   if (!items.length) return null;
   const pair = items.length === 2;
@@ -20,7 +22,7 @@ export default function VisionMission({ vision, mission }) {
     <section className="bg-brand-100 py-10 sm:py-14">
       <div className="container-page">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <SplitText as="h2" text="Vision & Mission" className="block font-display text-2xl font-extrabold tracking-tight text-brand-800 sm:text-3xl" />
+          <SplitText as="h2" text={t("vision.heading")} className="block font-display text-2xl font-extrabold tracking-tight text-brand-800 sm:text-3xl" />
           <DrawLine className="mx-auto mt-4 block h-1 w-12 rounded-full bg-accent-500" delay={0.2} />
         </Reveal>
 

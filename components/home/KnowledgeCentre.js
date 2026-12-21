@@ -6,11 +6,13 @@ import clsx from "clsx";
 import { ArrowRight } from "lucide-react";
 import SiteImage from "@/components/ui/SiteImage";
 import Reveal, { RevealGroup, RevealItem } from "@/components/motion/Reveal";
+import { useSiteText } from "@/components/SiteTextProvider";
 
 // The homepage's Knowledge Centre: the resources side by side inside one thin
 // border, ruled off from each other, each photograph above its name and text.
 // `section` is the admin's: { title, body, config: { items: [{ image, title, text, href }] } }.
 export default function KnowledgeCentre({ section }) {
+  const t = useSiteText();
   const still = useReducedMotion();
   const items = (section.config?.items || []).filter((i) => i && (i.title || i.image));
   if (!items.length) return null;
@@ -50,7 +52,7 @@ export default function KnowledgeCentre({ section }) {
                 <span aria-hidden="true" className="mx-auto mt-2 block h-0.5 w-8 rounded-full bg-accent-500 transition-all duration-500 group-hover:w-20" />
                 {item.text && <span className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-soft">{item.text}</span>}
                 <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-600">
-                  Explore <ArrowRight size={15} className="transition-transform group-hover:translate-x-1.5" />
+                  {t("home.explore")} <ArrowRight size={15} className="transition-transform group-hover:translate-x-1.5" />
                 </span>
               </span>
             </Link>

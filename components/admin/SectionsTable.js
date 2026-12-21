@@ -94,7 +94,7 @@ export default function SectionsTable({
                     </button>
                   </td>
                   <td className="px-3 py-3">
-                    <span className="badge whitespace-nowrap bg-brand-100 text-brand-700">Banner &amp; SEO</span>
+                    <span className="badge whitespace-nowrap bg-brand-100 text-brand-700">{pageSettings.badge || "Banner & SEO"}</span>
                   </td>
                   <td className="px-3 py-3">
                     <p className="max-w-[24rem] truncate text-ink-soft">{pageSettings.summary}</p>

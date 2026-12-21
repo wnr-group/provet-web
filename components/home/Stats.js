@@ -9,6 +9,7 @@ import {
 import Counter from "@/components/motion/Counter";
 import Reveal, { RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { parseStatItems } from "@/lib/contentFormat";
+import { getSiteText } from "@/lib/getSiteText";
 
 // The "stats" Website Content block as a single ledger: a centred heading over
 // one full-width run of equal figures, split by hairlines. Nothing here is
@@ -37,7 +38,8 @@ function StatIcon({ label, ...props }) {
   return <Icon aria-hidden="true" {...props} />;
 }
 
-export default function Stats({ section }) {
+export default async function Stats({ section }) {
+  const t = await getSiteText();
   const items = parseStatItems(section?.body);
   const figures = items.filter((item) => item.value);
   const notes = items.filter((item) => !item.value);
@@ -49,7 +51,7 @@ export default function Stats({ section }) {
       <div className="container-page">
         <Reveal className="mx-auto max-w-2xl text-center">
           <span className="badge bg-white/10 text-accent-200">
-            Track Record
+            {t("home.statsEyebrow")}
           </span>
           {section?.title && (
             <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">

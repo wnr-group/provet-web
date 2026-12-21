@@ -8,6 +8,7 @@ import PageBanner from "@/components/ui/PageBanner";
 import { getActiveSocialLinks, getContentSections, getFeedbackForm, getAddedSections } from "@/lib/data";
 import PageSections from "@/components/sections/PageSections";
 import { withContactDefaults, parseDetailLines, addressLines } from "@/lib/contactContent";
+import { getSiteText } from "@/lib/getSiteText";
 
 // Rendered per request, like the other content pages: everything here comes
 // from Admin > Website Content > Contact Us, and nothing on the page (no
@@ -15,10 +16,10 @@ import { withContactDefaults, parseDetailLines, addressLines } from "@/lib/conta
 // prerender it once and admin edits would not show until the next deploy.
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Contact Us",
-  description: "Get in touch with Provet for product enquiries, bulk orders or veterinary support.",
-};
+export async function generateMetadata() {
+  const t = await getSiteText();
+  return { title: t("seo.contactTitle"), description: t("seo.contactDescription") };
+}
 
 // The contact details are free-form "Heading: value" lines the admin writes,
 // so the icon is picked from the heading's wording rather than its position.
@@ -59,6 +60,7 @@ function DetailValue({ label, value }) {
 }
 
 export default async function Contact({ searchParams }) {
+  const t = await getSiteText();
   const params = await searchParams;
   const productName = params.product || "";
   // Social links: same admin config the footer reads - no separate Contact-page setting.
@@ -82,14 +84,14 @@ export default async function Contact({ searchParams }) {
     <div className="bg-white">
       <PageBanner
         variant="immersive"
-        eyebrow="Contact"
-        title={hero?.title || "Contact Us"}
+        eyebrow={t("contact.eyebrow")}
+        title={hero?.title || t("nav.contactUs")}
         description={hero?.body}
-        image="/content/resources/contact-team-banner.jpg"
+        image={t("images.contactBanner")}
         imageAlt="Customer support team wearing headsets at their desks"
         chip={
           branches?.config.items?.length
-            ? { value: branches.config.items.length, label: "branches & partners" }
+            ? { value: branches.config.items.length, label: t("contact.branchesChip") }
             : undefined
         }
       />
@@ -126,8 +128,8 @@ export default async function Contact({ searchParams }) {
 
           {socialLinks.length > 0 && (
             <RevealItem direction="right" className="card p-5">
-              <p className="text-sm font-semibold text-ink">Follow Us</p>
-              <p className="mt-1 text-sm text-ink-soft">Stay up to date with our latest products and updates.</p>
+              <p className="text-sm font-semibold text-ink">{t("contact.follow")}</p>
+              <p className="mt-1 text-sm text-ink-soft">{t("contact.followText")}</p>
               <SocialLinks links={socialLinks} variant="light" className="mt-4" iconSize={16} />
             </RevealItem>
           )}
@@ -143,7 +145,7 @@ export default async function Contact({ searchParams }) {
         <section className="border-t border-brand-100 bg-white">
           <div className="container-page py-12 sm:py-16">
             <Reveal className="mx-auto mb-8 max-w-2xl text-center">
-              <span className="badge bg-accent-100 text-accent-700">Across India</span>
+              <span className="badge bg-accent-100 text-accent-700">{t("contact.acrossIndia")}</span>
               {branches.title && (
                 <h2 className="mt-4 font-display text-2xl font-extrabold text-ink sm:text-3xl">{branches.title}</h2>
               )}
@@ -161,7 +163,7 @@ export default async function Contact({ searchParams }) {
           <div className="container-page py-12 sm:py-16">
             <Reveal className="mx-auto max-w-2xl">
               <div className="text-center">
-                <span className="badge bg-accent-100 text-accent-700">Feedback</span>
+                <span className="badge bg-accent-100 text-accent-700">{t("contact.feedback")}</span>
                 <h2 className="mt-4 font-display text-2xl font-extrabold text-ink sm:text-3xl">
                   {feedback.config.title}
                 </h2>

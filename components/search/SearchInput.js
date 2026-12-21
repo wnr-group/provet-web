@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
+import { useSiteText } from "@/components/SiteTextProvider";
 
 // The refine box on /search. Submitting navigates rather than fetching, so
 // the results stay server-rendered and the URL is always shareable.
 export default function SearchInput({ query = "" }) {
+  const t = useSiteText();
   const router = useRouter();
   const [value, setValue] = useState(query);
 
@@ -25,7 +27,7 @@ export default function SearchInput({ query = "" }) {
       <input
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        placeholder="Search products, categories and pages..."
+        placeholder={t("search.placeholder")}
         aria-label="Search query"
         className="input h-12 pl-11 pr-11 text-base"
       />

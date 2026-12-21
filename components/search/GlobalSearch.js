@@ -9,6 +9,7 @@ import clsx from "clsx";
 import Highlight from "@/components/search/Highlight";
 import { MIN_QUERY_LENGTH } from "@/lib/search";
 import Pic from "@/components/ui/Pic";
+import { useSiteText } from "@/components/SiteTextProvider";
 
 const DEBOUNCE_MS = 220;
 const PREVIEW_LIMIT = 5;
@@ -25,14 +26,14 @@ const EMPTY_RESULT = {
 };
 
 const GROUPS = [
-  { key: "products", label: "Products", icon: Package },
-  { key: "categories", label: "Categories", icon: LayoutGrid },
-  { key: "pages", label: "Pages", icon: FileText },
+  { key: "products", label: "search.products", icon: Package },
+  { key: "categories", label: "search.categories", icon: LayoutGrid },
+  { key: "pages", label: "search.pages", icon: FileText },
 ];
 
 // One flat list drives both the rendering order and the arrow keys, so the
 // highlighted row and the row Enter opens can never disagree.
-function flattenResults(result) {
+function flattenResults(result, t) {
   return [
     ...result.products.items.map((p) => ({
       id: `product-${p.id}`,
@@ -49,8 +50,8 @@ function flattenResults(result) {
       href: `/products?category=${c.slug}`,
       title: c.name,
       // A subcategory says which category it belongs to.
-      subtitle: c.parent ? `In ${c.parent.name}` : c.description || "",
-      meta: typeof c.productCount === "number" ? `${c.productCount} products` : null,
+      subtitle: c.parent ? t("search.in", { name: c.parent.name }) : c.description || "",
+      meta: typeof c.productCount === "number" ? t("search.productCount", { count: c.productCount }) : null,
     })),
     ...result.pages.items.map((p) => ({
       id: `page-${p.key}`,
@@ -66,6 +67,7 @@ function flattenResults(result) {
 // `onOpen` lets the header fold its mobile menu away before the overlay
 // covers it, so the two never sit on top of each other.
 export default function GlobalSearch({ onOpen }) {
+  const t = useSiteText();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -82,7 +84,7 @@ export default function GlobalSearch({ onOpen }) {
   const fresh = isSearchable && loaded.query === trimmed;
   const result = fresh ? loaded.data : EMPTY_RESULT;
   const loading = isSearchable && !fresh;
-  const items = useMemo(() => flattenResults(result), [result]);
+  const items = useMemo(() => flattenResults(result, t), [result, t]);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -232,7 +234,7 @@ export default function GlobalSearch({ onOpen }) {
                     setQuery(e.target.value);
                     setActiveIndex(0);
                   }}
-                  placeholder="Search products, categories and pages..."
+                  placeholder={t("search.placeholder")}
                   aria-label="Search query"
                   className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink-soft/60 sm:text-base"
                 />
@@ -250,15 +252,15 @@ export default function GlobalSearch({ onOpen }) {
               <div ref={listRef} className="flex-1 overflow-y-auto">
                 {!isSearchable ? (
                   <p className="px-4 py-10 text-center text-sm text-ink-soft">
-                    Type at least {MIN_QUERY_LENGTH} characters to search the site.
+                    {t("search.typeAtLeast", { count: MIN_QUERY_LENGTH })}
                   </p>
                 ) : !items.length ? (
                   <div className="px-4 py-10 text-center">
                     <p className="text-sm font-medium text-ink">
-                      {loading ? "Searching..." : `No results for "${trimmed}"`}
+                      {loading ? t("search.searching") : t("search.none", { query: trimmed })}
                     </p>
                     {!loading && (
-                      <p className="mt-1 text-sm text-ink-soft">Try a product name, a SKU or a category.</p>
+                      <p className="mt-1 text-sm text-ink-soft">{t("search.tryText")}</p>
                     )}
                   </div>
                 ) : (
@@ -270,8 +272,8 @@ export default function GlobalSearch({ onOpen }) {
                     return (
                       <div key={key} className="border-b border-brand-50 last:border-b-0">
                         <div className="flex items-center justify-between px-4 pb-1 pt-3">
-                          <span className="text-xs font-semibold uppercase tracking-wide text-ink-soft">{label}</span>
-                          {total > groupItems.length && <span className="text-xs text-ink-soft">{total} matches</span>}
+                          <span className="text-xs font-semibold uppercase tracking-wide text-ink-soft">{t(label)}</span>
+                          {total > groupItems.length && <span className="text-xs text-ink-soft">{t("search.matches", { count: total })}</span>}
                         </div>
                         <ul className="pb-2">
                           {groupItems.map((item) => {
@@ -332,9 +334,9 @@ export default function GlobalSearch({ onOpen }) {
                   onClick={() => go(`/search?q=${encodeURIComponent(trimmed)}`)}
                   className="flex items-center justify-between border-t border-brand-100 bg-mist-50/60 px-4 py-3 text-sm font-semibold text-brand-700 transition hover:bg-brand-50"
                 >
-                  <span>{result.total ? `View all ${result.total} results` : "View all results"}</span>
+                  <span>{result.total ? t("search.viewAllCount", { count: result.total }) : t("search.viewAll")}</span>
                   <span className="flex items-center gap-1.5 text-xs font-medium text-ink-soft">
-                    <CornerDownLeft size={13} /> Enter
+                    <CornerDownLeft size={13} /> {t("search.enter")}
                   </span>
                 </button>
               )}

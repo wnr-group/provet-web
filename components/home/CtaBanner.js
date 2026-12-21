@@ -4,17 +4,18 @@ import { RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { CenterReveal, Parallax } from "@/components/motion/effects";
 import { getContentSections } from "@/lib/data";
 import { contactInfo, telHref } from "@/lib/contactContent";
+import { getSiteText } from "@/lib/getSiteText";
 
 // `title` / `body` come from the homepage's "cta" block in Admin > Website
 // Content > Homepage (lib/homeContent.js); other pages use these defaults.
-export default async function CtaBanner({
-  title = "Need help choosing the right product for your clinic?",
-  body = "Our veterinary specialists are ready to guide you through composition, dosage and suitability for your practice.",
-} = {}) {
+export default async function CtaBanner({ title: ownTitle, body: ownBody } = {}) {
+  const t = await getSiteText();
   // The call button uses the first number in Admin > Website Content >
   // Contact Us > Contact details, so it always matches the contact page.
   const { phones } = contactInfo(await getContentSections("contact"));
   const phone = phones[0];
+  const title = ownTitle || t("cta.title");
+  const body = ownBody === undefined ? t("cta.body") : ownBody;
   return (
     <section className="bg-white py-10 sm:py-12">
       <div className="container-page">
@@ -64,7 +65,7 @@ export default async function CtaBanner({
                   href="/contact"
                   className="btn group bg-white text-brand-800 shadow-lift transition-transform duration-200 hover:-translate-y-0.5 hover:bg-mist-50"
                 >
-                  Send an Enquiry
+                  {t("cta.button")}
                   <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
                 {phone && (

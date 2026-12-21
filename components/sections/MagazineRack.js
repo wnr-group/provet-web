@@ -8,6 +8,7 @@ import clsx from "clsx";
 import { Archive, ArrowRight, BookOpen, CalendarDays, CalendarX } from "lucide-react";
 import Pic from "@/components/ui/Pic";
 import { organise, pickYear, resolveMagazineSettings } from "@/lib/magazineLibrary";
+import { useSiteText } from "@/components/SiteTextProvider";
 
 // The Propulse magazine library: Recent Editions and a year-by-year Archives.
 //
@@ -35,6 +36,7 @@ const isPdf = (href) => /\.pdf(?:$|[?#])/i.test(href || "");
 const BANDS = ["bg-brand-700", "bg-brand-800", "bg-accent-600", "bg-brand-600"];
 
 function MagazineCover({ item, index, size = "rack" }) {
+  const t = useSiteText();
   const large = size === "feature";
   const name = issueName(item);
   // A whole cover fills the frame. A crop (and every issue from the old card
@@ -79,7 +81,7 @@ function MagazineCover({ item, index, size = "rack" }) {
             {!item.image && <BookOpen aria-hidden="true" size={large ? 44 : 26} className="absolute right-3 top-3 opacity-25" />}
             <div>
               <p className={clsx("font-semibold uppercase tracking-[0.2em] text-white/70", large ? "text-[10px]" : "text-[8px]")}>
-                {item.masthead || "Provet"} · Monthly
+                {item.masthead || t("magazine.masthead")} · {t("magazine.monthly")}
               </p>
               <p className={clsx("mt-1 font-display font-extrabold uppercase leading-none tracking-tight", large ? "text-3xl" : "text-base sm:text-lg")}>
                 {name}
@@ -87,7 +89,7 @@ function MagazineCover({ item, index, size = "rack" }) {
             </div>
             <div className="flex items-end justify-between gap-2">
               <p className={clsx("leading-snug text-white/80", large ? "text-xs" : "hidden text-[9px] sm:block")}>
-                {item.issueNumber || "Animal health · Innovation · Company news"}
+                {item.issueNumber || t("magazine.strap")}
               </p>
               {/* Barcode strip */}
               <span aria-hidden="true" className={clsx("shrink-0 rounded-sm bg-white p-0.5", large ? "h-8 w-12" : "h-5 w-8")}>
@@ -134,6 +136,7 @@ function MaybeLink({ href, className, children, ...rest }) {
 const RACK_COLUMNS = { 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4" };
 
 function IssueShelf({ issues, columns, startIndex = 0 }) {
+  const t = useSiteText();
   return (
     /* No column gap: each cell's ledge meets its neighbour's, so every row
        stands on one continuous shelf. */
@@ -153,7 +156,7 @@ function IssueShelf({ issues, columns, startIndex = 0 }) {
             {item.href && (
               <div className="mt-2.5 flex items-center justify-center gap-3 text-xs font-semibold">
                 <MaybeLink href={item.href} className="inline-flex items-center gap-1 text-brand-700 hover:text-accent-600">
-                  Read <ArrowRight size={12} aria-hidden="true" />
+                  {t("magazine.read")} <ArrowRight size={12} aria-hidden="true" />
                 </MaybeLink>
               </div>
             )}
@@ -165,6 +168,7 @@ function IssueShelf({ issues, columns, startIndex = 0 }) {
 }
 
 export default function MagazineRack({ section, items, columns = 4, settings, recentYears }) {
+  const t = useSiteText();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -188,7 +192,7 @@ export default function MagazineRack({ section, items, columns = 4, settings, re
   };
 
   if (!recent.length && !archived.length) {
-    return <Empty icon={BookOpen} title="No editions yet" text="Check back soon for the latest edition of Propulse." />;
+    return <Empty icon={BookOpen} title={t("magazine.none")} text={t("magazine.noneText")} />;
   }
   const hasArchive = archived.length > 0;
   const undatedCount = archived.filter((i) => i.year === null).length;
@@ -230,7 +234,7 @@ export default function MagazineRack({ section, items, columns = 4, settings, re
                       <YearChip key={y.year} active={year === y.year} onClick={() => go("archives", y.year)} label={String(y.year)} />
                     ))}
                     {undatedCount > 0 && (
-                      <YearChip active={year === "earlier"} onClick={() => go("archives", "earlier")} label="Earlier" />
+                      <YearChip active={year === "earlier"} onClick={() => go("archives", "earlier")} label={t("magazine.earlier")} />
                     )}
                   </div>
                 )}
@@ -239,22 +243,22 @@ export default function MagazineRack({ section, items, columns = 4, settings, re
                   {!hasArchive ? (
                     <Empty
                       icon={Archive}
-                      title="No older editions yet"
-                      text="Every edition so far is under Recent Editions. As newer ones are published, earlier ones move here, grouped by year."
-                      action={{ label: "Back to Recent Editions", onClick: () => go("recent") }}
+                      title={t("magazine.noOlder")}
+                      text={t("magazine.noOlderText")}
+                      action={{ label: t("magazine.back"), onClick: () => go("recent") }}
                     />
                   ) : year === null ? (
-                    <Empty icon={CalendarDays} title="Select a year" text="Pick a year above to see the magazines published in it." />
+                    <Empty icon={CalendarDays} title={t("magazine.selectYear")} text={t("magazine.selectYearText")} />
                   ) : shown.length === 0 ? (
                     <Empty
                       icon={CalendarX}
-                      title={`No editions from ${year}`}
-                      text="Nothing was published in that year. Please choose another year."
+                      title={t("magazine.noneFrom", { year })}
+                      text={t("magazine.noneFromText")}
                     />
                   ) : (
                     <section aria-label={`Editions from ${year === "earlier" ? "earlier years" : year}`}>
                       <div className="mb-10 flex items-baseline gap-3 border-b border-brand-900/10 pb-3">
-                        <h4 className="font-display text-3xl font-extrabold text-brand-700">{year === "earlier" ? "Earlier issues" : year}</h4>
+                        <h4 className="font-display text-3xl font-extrabold text-brand-700">{year === "earlier" ? t("magazine.earlierIssues") : year}</h4>
                       </div>
                       <IssueShelf issues={shown} columns={columns} />
                     </section>
@@ -270,9 +274,10 @@ export default function MagazineRack({ section, items, columns = 4, settings, re
 }
 
 function Recent({ section, issues, columns, cfg, onArchives }) {
+  const t = useSiteText();
   const [latest, ...rest] = issues;
   if (!latest) {
-    return <Empty icon={BookOpen} title="No recent editions" text="Check back soon for the latest edition of Propulse." />;
+    return <Empty icon={BookOpen} title={t("magazine.noRecent")} text={t("magazine.noneText")} />;
   }
   return (
     <div>
@@ -293,7 +298,7 @@ function Recent({ section, issues, columns, cfg, onArchives }) {
           </p>
           <span aria-hidden="true" className="mt-5 block h-1 w-14 rounded-full bg-accent-400" />
           <p className="mt-5 max-w-lg leading-relaxed text-ink-soft">
-            {latest.text || section.body || "The latest edition of Provet's monthly in-house magazine."}
+            {latest.text || section.body || t("magazine.about")}
           </p>
           {latest.href ? (
             <div className="mt-7 flex flex-wrap gap-3">
@@ -302,7 +307,7 @@ function Recent({ section, issues, columns, cfg, onArchives }) {
               </MaybeLink>
             </div>
           ) : (
-            <p className="mt-6 text-sm text-ink-soft">This edition isn&rsquo;t available to read online yet.</p>
+            <p className="mt-6 text-sm text-ink-soft">{t("magazine.offline")}</p>
           )}
           {/* The way to every other issue, kept in view beside the latest. */}
           <button
@@ -318,7 +323,7 @@ function Recent({ section, issues, columns, cfg, onArchives }) {
       {rest.length > 0 && (
         <div className="mt-20">
           <div className="flex items-end justify-between gap-4 border-b border-brand-900/10 pb-3">
-            <h3 className="font-display text-2xl font-extrabold tracking-tight text-ink">{section.title || "Recent editions"}</h3>
+            <h3 className="font-display text-2xl font-extrabold tracking-tight text-ink">{section.title || t("magazine.recentHeading")}</h3>
           </div>
           <div className="mt-10">
             <IssueShelf issues={rest} columns={columns} startIndex={1} />
@@ -328,9 +333,9 @@ function Recent({ section, issues, columns, cfg, onArchives }) {
 
       <div className="mt-16 flex flex-col items-center gap-3 rounded-3xl bg-gradient-to-br from-brand-50 to-mist-100 px-6 py-10 text-center ring-1 ring-brand-100">
         <Archive size={22} className="text-brand-600" aria-hidden="true" />
-        <p className="font-display text-xl font-bold text-ink">Looking for an earlier issue?</p>
+        <p className="font-display text-xl font-bold text-ink">{t("magazine.older")}</p>
         <p className="max-w-md text-sm text-ink-soft">
-          Earlier editions are kept in the archive, organised by year.
+          {t("magazine.olderText")}
         </p>
         <button type="button" onClick={onArchives} className="btn-primary mt-1">
           {cfg.otherMagazinesLabel} <ArrowRight size={16} />

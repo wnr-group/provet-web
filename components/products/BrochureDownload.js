@@ -4,13 +4,14 @@ import { useState } from "react";
 import { Download, CheckCircle2, FileText } from "lucide-react";
 import Modal from "@/components/admin/Modal";
 import { checkBrochureLead } from "@/lib/brochureLeadRules";
+import { useSiteText } from "@/components/SiteTextProvider";
 
 const FIELDS = [
-  { name: "name", label: "Full Name", placeholder: "Jane Doe", required: true, type: "text", autoComplete: "name" },
-  { name: "email", label: "Email", placeholder: "jane@clinic.com", required: true, type: "email", autoComplete: "email" },
-  { name: "phone", label: "Phone", placeholder: "+91 98765 43210", required: true, type: "tel", autoComplete: "tel" },
-  { name: "company", label: "Company / Organization", placeholder: "Green Valley Veterinary", required: true, type: "text", autoComplete: "organization" },
-  { name: "city", label: "City / Location", placeholder: "Chennai", required: false, type: "text", autoComplete: "address-level2" },
+  { name: "name", label: "form.name", placeholder: "form.namePlaceholder", required: true, type: "text", autoComplete: "name" },
+  { name: "email", label: "form.email", placeholder: "form.emailPlaceholder", required: true, type: "email", autoComplete: "email" },
+  { name: "phone", label: "brochure.phone", placeholder: "form.phonePlaceholder", required: true, type: "tel", autoComplete: "tel" },
+  { name: "company", label: "brochure.company", placeholder: "brochure.companyPlaceholder", required: true, type: "text", autoComplete: "organization" },
+  { name: "city", label: "brochure.city", placeholder: "brochure.cityPlaceholder", required: false, type: "text", autoComplete: "address-level2" },
 ];
 
 const EMPTY = { name: "", email: "", phone: "", company: "", city: "" };
@@ -19,6 +20,7 @@ const EMPTY = { name: "", email: "", phone: "", company: "", city: "" };
 // turned off "Ask for details first") the button is a plain download link;
 // without it, the details form opens and /api/brochure returns the file.
 export default function BrochureDownload({ label = "Download Brochure", fileUrl: directUrl = null }) {
+  const t = useSiteText();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
@@ -86,13 +88,13 @@ export default function BrochureDownload({ label = "Download Brochure", fileUrl:
       if (!res.ok) {
         // The server is the real gate - surface whatever it rejected.
         if (data?.fieldErrors) setErrors(data.fieldErrors);
-        setFormError(data?.error || "Something went wrong. Please try again in a moment.");
+        setFormError(data?.error || t("form.error"));
         setStatus("idle");
         return;
       }
 
       if (!data?.file_url) {
-        setFormError("The brochure is unavailable right now. Please try again in a moment.");
+        setFormError(t("brochure.unavailable"));
         setStatus("idle");
         return;
       }
@@ -101,7 +103,7 @@ export default function BrochureDownload({ label = "Download Brochure", fileUrl:
       setStatus("success");
       startDownload(data.file_url);
     } catch {
-      setFormError("Something went wrong. Please try again in a moment.");
+      setFormError(t("form.error"));
       setStatus("idle");
     }
   };
@@ -126,15 +128,14 @@ export default function BrochureDownload({ label = "Download Brochure", fileUrl:
       <Modal
         open={open}
         onClose={close}
-        title={status === "success" ? "Your Brochure Is Ready" : "Download Our Brochure"}
+        title={status === "success" ? t("brochure.readyTitle") : t("brochure.title")}
       >
         {status === "success" ? (
           <div className="flex flex-col items-center py-4 text-center">
             <CheckCircle2 size={40} className="text-accent-500" />
-            <h3 className="mt-4 font-display text-lg font-semibold text-ink">Details Received</h3>
+            <h3 className="mt-4 font-display text-lg font-semibold text-ink">{t("brochure.received")}</h3>
             <p className="mt-2 max-w-sm text-sm text-ink-soft">
-              Thank you. Your brochure should open automatically. If it doesn&apos;t, use the button
-              below.
+              {t("brochure.receivedText")}
             </p>
             <a
               href={fileUrl}
@@ -142,31 +143,31 @@ export default function BrochureDownload({ label = "Download Brochure", fileUrl:
               rel="noopener noreferrer"
               className="btn-primary mt-6 w-full sm:w-auto"
             >
-              <Download size={16} /> Download Brochure
+              <Download size={16} /> {t("brochure.download")}
             </a>
             <button type="button" onClick={close} className="btn-ghost mt-2 w-full sm:w-auto">
-              Close
+              {t("brochure.close")}
             </button>
           </div>
         ) : (
           <form onSubmit={onSubmit} noValidate className="space-y-4">
             <p className="flex items-start gap-2.5 rounded-xl bg-mist-50 p-3 text-sm text-ink-soft">
               <FileText size={16} className="mt-0.5 shrink-0 text-brand-500" />
-              Tell us a little about yourself and we&apos;ll open your brochure right away.
+              {t("brochure.intro")}
             </p>
 
             <div className="grid gap-4 sm:grid-cols-2">
               {FIELDS.map((field) => (
                 <div key={field.name} className={field.name === "company" ? "sm:col-span-2" : undefined}>
                   <label htmlFor={`brochure-${field.name}`} className="label">
-                    {field.label}
+                    {t(field.label)}
                     {field.required ? (
                       <span className="text-accent-500" aria-hidden="true">
                         {" "}
                         *
                       </span>
                     ) : (
-                      <span className="font-normal text-ink-soft"> (optional)</span>
+                      <span className="font-normal text-ink-soft"> {t("form.optional")}</span>
                     )}
                   </label>
                   <input
@@ -176,7 +177,7 @@ export default function BrochureDownload({ label = "Download Brochure", fileUrl:
                     className={`input ${errors[field.name] ? "border-red-400 focus:border-red-400 focus:ring-red-100" : ""}`}
                     value={form[field.name]}
                     onChange={update(field.name)}
-                    placeholder={field.placeholder}
+                    placeholder={t(field.placeholder)}
                     disabled={status === "submitting"}
                     aria-required={field.required}
                     aria-invalid={errors[field.name] ? "true" : undefined}
@@ -192,18 +193,18 @@ export default function BrochureDownload({ label = "Download Brochure", fileUrl:
             </div>
 
             <p className="text-xs text-ink-soft">
-              <span className="text-accent-500">*</span> Required fields
+              <span className="text-accent-500">*</span> {t("brochure.requiredNote")}
             </p>
 
             {formError && <p className="text-sm text-red-600">{formError}</p>}
 
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button type="button" onClick={close} disabled={status === "submitting"} className="btn-outline">
-                Cancel
+                {t("brochure.cancel")}
               </button>
               <button type="submit" disabled={status === "submitting"} className="btn-primary">
                 <Download size={16} />
-                {status === "submitting" ? "Submitting..." : "Submit & Download"}
+                {status === "submitting" ? t("brochure.submitting") : t("brochure.submit")}
               </button>
             </div>
           </form>

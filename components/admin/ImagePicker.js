@@ -97,6 +97,69 @@ export function ImagePicker({ value, onChange, compact = false, label = "Image" 
   );
 }
 
+// Several images in a table cell: the thumbnails, each removable, and a tile
+// that uploads one or more.
+export function GalleryCell({ value = [], onChange, label = "Photos" }) {
+  const inputRef = useRef(null);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleFiles = async (files) => {
+    if (!files.length) return;
+    setUploading(true);
+    setError("");
+    const results = await Promise.allSettled(files.map((file) => adminUploadFile(file)));
+    setUploading(false);
+    const urls = results.filter((r) => r.status === "fulfilled").map((r) => r.value.url);
+    if (urls.length) onChange([...value, ...urls]);
+    const failed = results.find((r) => r.status === "rejected");
+    if (failed) setError(failed.reason?.message || "Upload failed.");
+  };
+
+  return (
+    <div>
+      <div className="flex flex-wrap gap-2">
+        {value.map((url, i) => (
+          <div key={`${url}-${i}`} className="relative h-14 w-16">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={url} alt="" className="h-full w-full rounded-lg border border-brand-100 object-cover" />
+            <button
+              type="button"
+              onClick={() => onChange(value.filter((_, idx) => idx !== i))}
+              className="absolute -right-1.5 -top-1.5 rounded-full bg-black/70 p-0.5 text-white"
+              aria-label={`Remove photo ${i + 1}`}
+            >
+              <X size={11} />
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          disabled={uploading}
+          aria-label={`Add ${label.toLowerCase()}`}
+          title="Add photos"
+          className="flex h-14 w-16 items-center justify-center rounded-lg border border-dashed border-brand-200 bg-mist-50 text-brand-500 transition hover:border-brand-400"
+        >
+          {uploading ? <Loader2 size={16} className="animate-spin" /> : <ImagePlus size={16} />}
+        </button>
+      </div>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        hidden
+        onChange={(e) => {
+          handleFiles(Array.from(e.target.files || []));
+          e.target.value = "";
+        }}
+      />
+      {error && <p className="mt-1 text-[0.7rem] leading-tight text-red-600">{error}</p>}
+    </div>
+  );
+}
+
 // Mirrors MAX_VIDEO_MB's default in app/api/admin/upload/route.js.
 const VIDEO_HINT = "MP4 or WebM · up to 30 MB · a short, silent, compressed loop";
 

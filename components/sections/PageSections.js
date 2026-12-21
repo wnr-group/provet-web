@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, FileText, Globe, Handshake, Lightbulb, Sparkles } from "lucide-react";
 import clsx from "clsx";
 import PointIcon from "@/components/sections/PointIcon";
+import { borrowedPhotos } from "@/lib/newsPhotos";
 import NewsFeed from "@/components/sections/NewsFeed";
 import EventList from "@/components/sections/EventList";
 import { splitItems } from "@/lib/contentFormat";
@@ -22,6 +23,7 @@ import Pic from "@/components/ui/Pic";
 import { categoryTheme, rangeThemeVars } from "@/lib/categoryTheme";
 import RangeLogo from "@/components/ui/RangeLogo";
 import FallbackPic from "@/components/ui/FallbackPic";
+import { getSiteText } from "@/lib/getSiteText";
 
 // Renders a page's admin-configured sections. One component per type in
 // lib/sectionTypes.js; anything unknown is skipped rather than crashing the
@@ -318,14 +320,15 @@ function HubPoint({ item, index, count, side }) {
   );
 }
 
-function ReasonCards({ section, items }) {
+async function ReasonCards({ section, items }) {
+  const t = await getSiteText();
   const half = Math.floor(items.length / 2);
   const rightEnd = half * 2;
   const extra = items.slice(rightEnd);
   return (
     <div className="mx-auto max-w-7xl">
       <Enter preset="drop" className="text-center">
-        <span className="badge bg-accent-100 text-accent-700">Why Provet</span>
+        <span className="badge bg-accent-100 text-accent-700">{t("whyUs.eyebrow")}</span>
         <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-brand-800 sm:text-4xl">{section.title}</h2>
         <span aria-hidden="true" className="mx-auto mt-4 block h-1 w-14 rounded-full bg-accent-500" />
       </Enter>
@@ -346,7 +349,7 @@ function ReasonCards({ section, items }) {
           <div className="absolute inset-x-0 -bottom-5 flex justify-center">
             <span className="rounded-full bg-white px-5 py-2 shadow-card ring-1 ring-brand-100">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo-full.png" alt="Provet" className="h-8 w-auto" />
+              <img src={t("images.logo")} alt={t("pages.brandName")} className="h-8 w-auto" />
             </span>
           </div>
         </Enter>
@@ -383,7 +386,8 @@ const RANGE_FALLBACKS = {
 
 // The product ranges (layout "ranges") as large round photographs with their
 // wordmarks beneath, each opening its range in the catalogue.
-function RangeCircles({ section }) {
+async function RangeCircles({ section }) {
+  const t = await getSiteText();
   return (
     <div className="text-center">
       <Enter preset="drop">
@@ -407,7 +411,7 @@ function RangeCircles({ section }) {
                   {theme.logo ? <RangeLogo logo={theme.logo} alt={category.name} sizes="180px" className="h-8" /> : <span className="font-display text-lg font-bold text-brand-800">{category.name}</span>}
                 </span>
                 <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft group-hover:text-accent-600">
-                  {category.productCount > 0 ? `${category.productCount} products` : "Explore the range"}
+                  {category.productCount > 0 ? `${category.productCount} ${t("home.productsCount")}` : t("pages.exploreRange")}
                   <ArrowRight size={15} aria-hidden="true" className="transition-transform group-hover:translate-x-1.5" />
                 </span>
               </Link>
@@ -484,7 +488,9 @@ function NewsList({ section, items }) {
       month: m ? m[3] : "",
       year: m ? m[4] : "",
       text: rest.join(": "),
-      image: section.config?.photos?.[name.toLowerCase()] || (m && section.config?.photos?.[`${m[2]} ${m[3]} ${m[4]}`.toLowerCase()]) || "",
+      images: section.config?.gallery?.[heading.trim()]?.length
+        ? section.config.gallery[heading.trim()]
+        : borrowedPhotos(heading, section.config?.photos),
     };
   });
   return (
@@ -635,7 +641,8 @@ function StreamCards({ section, items }) {
 // a tall cover in the range's colour with a bound spine down its left edge, and
 // the article's title set large on it. Each line is an article's title, so
 // nothing is numbered or bulleted.
-function ArticleGrid({ section, items }) {
+async function ArticleGrid({ section, items }) {
+  const t = await getSiteText();
   const theme = rangeThemeFor(section.title);
   return (
     <div style={rangeThemeVars(theme)} className="mx-auto max-w-6xl">
@@ -657,11 +664,11 @@ function ArticleGrid({ section, items }) {
                 <span aria-hidden="true" className="absolute inset-y-0 left-0 -z-10 w-3 border-r border-white/25 bg-black/25" />
                 <span aria-hidden="true" className="absolute -bottom-14 -right-14 -z-10 h-40 w-40 rounded-full border-[18px] border-white/10" />
                 <span aria-hidden="true" className="absolute -bottom-6 -right-6 -z-10 h-20 w-20 rounded-full bg-white/10" />
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/80">Technical article</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/80">{t("pages.articleLabel")}</p>
                 <span aria-hidden="true" className="mt-3 block h-0.5 w-8 rounded-full bg-white/70" />
                 <h3 className="mt-4 break-words font-display text-lg font-bold leading-snug">{heading}</h3>
                 {text && <p className="mt-2 text-sm leading-relaxed text-white/85">{text}</p>}
-                <p className="mt-auto pt-6 font-display text-sm font-bold tracking-wide text-white/90">Provet</p>
+                <p className="mt-auto pt-6 font-display text-sm font-bold tracking-wide text-white/90">{t("pages.brandName")}</p>
               </article>
             </EnterItem>
           );
@@ -1111,7 +1118,8 @@ function VideoItem({ item, large = false }) {
   );
 }
 
-function ProductGrid({ section }) {
+async function ProductGrid({ section }) {
+  const t = await getSiteText();
   if (!section.products?.length) return null;
   return (
     <div>
@@ -1127,7 +1135,7 @@ function ProductGrid({ section }) {
       </EnterGroup>
       <Enter preset="blur" className="mt-8 text-center">
         <Link href="/products" className="btn-outline">
-          View all products <ArrowRight size={16} />
+          {t("pages.viewAllProducts")} <ArrowRight size={16} />
         </Link>
       </Enter>
     </div>
@@ -1330,12 +1338,12 @@ const OPEN_BANDS = {
   "cards:pillars": { bg: "bg-[#f4f3fb]", pad: "py-12 sm:py-16" },
   "list:reasons": { bg: "bg-[#eeecf9]", pad: "py-14 sm:py-20" },
   "categoryGrid:ranges": { bg: "bg-white", pad: "py-12 sm:py-16" },
-  "richText:statement": { bg: "relative isolate bg-[#ffffff] before:absolute before:inset-0 before:-z-10 before:rounded-b-[50%_3.5rem] before:bg-[#f5f4fa] after:pointer-events-none after:absolute after:right-0 after:top-0 after:-z-10 after:h-56 after:w-80 after:bg-[radial-gradient(rgba(57,49,133,0.28)_1.5px,transparent_1.5px)] after:[background-size:18px_18px] after:[mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]", pad: "pb-16 pt-9 sm:pb-20 sm:pt-10" },
-  "cards:journey": { bg: "relative isolate bg-[#f5f4fa] before:absolute before:inset-0 before:-z-10 before:rounded-b-[50%_3.5rem] before:bg-[#ffffff]", pad: "pb-20 pt-10 sm:pb-24 sm:pt-14" },
+  "richText:statement": { bg: "relative isolate bg-[#ffffff] after:pointer-events-none after:absolute after:right-0 after:top-0 after:-z-10 after:h-56 after:w-80 after:bg-[radial-gradient(rgba(57,49,133,0.28)_1.5px,transparent_1.5px)] after:[background-size:18px_18px] after:[mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]", pad: "pb-16 pt-9 sm:pb-20 sm:pt-10" },
+  "cards:journey": { bg: "relative isolate bg-[#f5f4fa]", pad: "pb-20 pt-10 sm:pb-24 sm:pt-14" },
   "cards:newsroom": { bg: "bg-white", pad: "py-12 sm:py-16" },
   "cards:streams": { bg: "bg-white", pad: "pb-4 pt-10 sm:pb-6 sm:pt-12" },
   "cards:articles": { bg: "bg-white", pad: "py-8 sm:py-10" },
-  "list:strip": { bg: "relative isolate bg-[#ffffff] before:absolute before:inset-0 before:-z-10 before:rounded-b-[50%_3.5rem] before:bg-brand-700 [&_h2_span]:text-white", pad: "pb-20 pt-12 sm:pb-24 sm:pt-16" },
+  "list:strip": { bg: "relative isolate bg-brand-700 [&_h2_span]:text-white", pad: "pb-20 pt-12 sm:pb-24 sm:pt-16" },
   "imageCards:people": { bg: "relative isolate bg-white after:pointer-events-none after:absolute after:right-0 after:top-0 after:-z-10 after:h-56 after:w-80 after:bg-[radial-gradient(rgba(57,49,133,0.28)_1.5px,transparent_1.5px)] after:[background-size:18px_18px] after:[mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]", pad: "py-10 sm:py-14" },
   "imageCards:zigzag": { bg: "bg-white", pad: "py-12 sm:py-16" },
   "cta:bar": { bg: "bg-gradient-to-r from-brand-800 via-brand-700 to-brand-600", pad: "py-8 sm:py-10" },

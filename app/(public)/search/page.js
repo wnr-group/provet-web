@@ -8,6 +8,7 @@ import ProductsPagination from "@/components/products/ProductsPagination";
 import SearchInput from "@/components/search/SearchInput";
 import Highlight from "@/components/search/Highlight";
 import PageBanner from "@/components/ui/PageBanner";
+import { getSiteText } from "@/lib/getSiteText";
 
 const LIMIT = 12;
 
@@ -15,10 +16,10 @@ const LIMIT = 12;
 // each - so the page limit only ever paginates the product results.
 const AUXILIARY_LIMIT = 24;
 
-export const metadata = {
-  title: "Search",
-  description: "Search Provet's products, categories and pages.",
-};
+export async function generateMetadata() {
+  const t = await getSiteText();
+  return { title: t("search.title"), description: t("search.intro") };
+}
 
 function SectionTitle({ icon: Icon, label, count }) {
   return (
@@ -31,6 +32,7 @@ function SectionTitle({ icon: Icon, label, count }) {
 }
 
 export default async function SearchPage({ searchParams }) {
+  const t = await getSiteText();
   const params = await searchParams;
   const query = normalizeQuery(typeof params.q === "string" ? params.q : "");
   const page = Math.max(Number(params.page) || 1, 1);
@@ -46,12 +48,12 @@ export default async function SearchPage({ searchParams }) {
     <div className="bg-white">
       <PageBanner
         variant="editorial"
-        eyebrow="Search"
-        title={query ? `Results for "${query}"` : "Search"}
+        eyebrow={t("search.title")}
+        title={query ? t("search.resultsFor", { query }) : t("search.title")}
         description={
           result
-            ? `${result.total} ${result.total === 1 ? "result" : "results"} across products, categories and pages.`
-            : "Find a product, a category or a page anywhere on the site."
+            ? t("search.count", { count: result.total })
+            : t("search.intro")
         }
       >
         <SearchInput query={query} />
@@ -61,19 +63,19 @@ export default async function SearchPage({ searchParams }) {
         {!searchable ? (
           <EmptyState
             icon={SearchIcon}
-            title="Start typing to search"
-            description={`Enter at least ${MIN_QUERY_LENGTH} characters to search products, categories and pages.`}
+            title={t("search.start")}
+            description={t("search.startText", { count: MIN_QUERY_LENGTH })}
           />
         ) : !result.total ? (
           <EmptyState
-            title={`No results for "${query}"`}
-            description="Check the spelling, try a shorter term, or browse the full catalogue instead."
+            title={t("search.none", { query })}
+            description={t("search.noneText")}
           />
         ) : (
           <>
             {result.pages.items.length > 0 && (
               <section>
-                <SectionTitle icon={FileText} label="Pages" count={result.pages.total} />
+                <SectionTitle icon={FileText} label={t("search.pages")} count={result.pages.total} />
                 <ul className="grid gap-3 sm:grid-cols-2">
                   {result.pages.items.map((item) => (
                     <li key={item.href}>
@@ -104,7 +106,7 @@ export default async function SearchPage({ searchParams }) {
 
             {result.categories.items.length > 0 && (
               <section>
-                <SectionTitle icon={LayoutGrid} label="Categories" count={result.categories.total} />
+                <SectionTitle icon={LayoutGrid} label={t("search.categories")} count={result.categories.total} />
                 <ul className="flex flex-wrap gap-2.5">
                   {result.categories.items.map((category) => (
                     <li key={category.id}>
@@ -129,7 +131,7 @@ export default async function SearchPage({ searchParams }) {
                 needs to get back instead of dropping the section. */}
             {result.products.total > 0 && (
               <section>
-                <SectionTitle icon={SearchIcon} label="Products" count={result.products.total} />
+                <SectionTitle icon={SearchIcon} label={t("search.products")} count={result.products.total} />
                 {result.products.items.length ? (
                   <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
                     {/* Two across on phones too, like the catalogue - one
@@ -140,7 +142,7 @@ export default async function SearchPage({ searchParams }) {
                   </div>
                 ) : (
                   <p className="text-sm text-ink-soft">
-                    That page is past the end of the results &mdash; pick a page below.
+                    {t("search.pastEnd")}
                   </p>
                 )}
                 <ProductsPagination page={page} totalPages={totalPages} />

@@ -11,6 +11,8 @@ import {
   adminUpdatePage,
   adminGetCategories,
   adminGetProducts,
+  adminGetSiteText,
+  adminUpdateSiteText,
 } from "@/components/admin/adminApi";
 import { PageSpinner } from "@/components/ui/Spinner";
 import { SectionFields } from "@/components/admin/SectionEditor";
@@ -30,8 +32,15 @@ import { EXPORT_SECTIONS, withExportDefaults } from "@/lib/exportContent";
 import { HOME_SECTIONS, withHomeDefaults } from "@/lib/homeContent";
 import { ABOUT_SECTIONS, withAboutDefaults } from "@/lib/aboutContent";
 import { isBuiltInSection, addedSections } from "@/lib/fixedPages";
+import { eventPhotos } from "@/lib/newsPhotos";
+import SiteTextFields from "@/components/admin/SiteTextFields";
+import { fieldsAt } from "@/lib/siteTextPlacement";
+import { productOriginals } from "@/lib/productOriginals";
 
+// The Products page has no sections of its own (its products and ranges are
+// under Products and Categories), only wording.
 const PAGES = contentPages();
+PAGES.splice(2, 0, { key: "products", label: "Products", href: "/products", fixed: true, textOnly: true });
 
 // Fixed pages whose blocks have built-in defaults. For these the editor shows
 // every block even before one has been saved, plus a per-block hint - the
@@ -90,6 +99,13 @@ export default function ContentAdmin() {
   const [pageKey, setPageKey] = useState(PAGES[0].key);
   const [sections, setSections] = useState(null);
   const [settings, setSettings] = useState(emptySettings);
+  // The small wording (lib/siteText.js), the changed values only. One record
+  // for the whole site, reloaded with each page and saved with it.
+  const [text, setText] = useState({});
+  const [textDirty, setTextDirty] = useState(false);
+  const [speciesRanges, setSpeciesRanges] = useState([]);
+  // News only: the event photos its stories borrow, to show in the editor.
+  const [borrowed, setBorrowed] = useState({});
   const [categories, setCategories] = useState([]);
   // The catalogue, for the homepage's Top Brands picker. Loaded with the
   // homepage, the only page that picks products.
@@ -140,6 +156,14 @@ export default function ContentAdmin() {
   // Reads a page without touching state, so both the effect below and the
   // post-save refresh can share it.
   const fetchPage = useCallback(async () => {
+    const { values: text } = await adminGetSiteText();
+    if (current.textOnly) {
+      // The range photos the Products page borrows from the homepage.
+      const home = await adminGetContent("home");
+      const species = withHomeDefaults(home.sections).find((s) => s.key === "species");
+      const speciesRanges = parseSectionConfig(species?.type, species?.config)?.ranges || [];
+      return { sections: [], settings: emptySettings, text, speciesRanges };
+    }
     if (current.fixed) {
       const res = await adminGetContent(pageKey);
       const merge = FIXED_PAGE_DEFAULTS[pageKey]?.merge;
@@ -154,10 +178,18 @@ export default function ContentAdmin() {
             .sort((a, b) => (a.s.order ?? Number.MAX_SAFE_INTEGER) - (b.s.order ?? Number.MAX_SAFE_INTEGER) || a.seq - b.seq)
             .map(({ s }) => s)
         : [...builtIn, ...added];
-      return { sections: listed.map(normalizeSection), settings: emptySettings };
+      return { sections: listed.map(normalizeSection), settings: emptySettings, text };
     }
     const res = await adminGetPage(pageKey);
+    let borrowed = {};
+    if (pageKey === "media/news") {
+      const events = await adminGetPage("media/events");
+      const cards = events.sections.filter((s) => s.isVisible !== false);
+      borrowed = eventPhotos(cards.flatMap((s) => parseSectionConfig(s.type, s.config)?.items || []));
+    }
     return {
+      borrowed,
+      text,
       sections: res.sections.map(normalizeSection),
       settings: {
         title: res.page?.title || current.label,
@@ -178,6 +210,10 @@ export default function ContentAdmin() {
         if (cancelled) return;
         setSections(data.sections);
         setSettings(data.settings);
+        setText(data.text);
+        setTextDirty(false);
+        setSpeciesRanges(data.speciesRanges || []);
+        setBorrowed(data.borrowed || {});
         setError("");
         setDirty(false);
         setLoadedKey(pageKey);
@@ -224,6 +260,13 @@ export default function ContentAdmin() {
     setDirty(true);
   };
 
+  const changeText = (next) => {
+    setText(next);
+    setTextDirty(true);
+    setSaved(false);
+    setDirty(true);
+  };
+
   const removeSection = (index) => {
     setSections((secs) => secs.filter((_, i) => i !== index));
     setSaved(false);
@@ -251,7 +294,9 @@ export default function ContentAdmin() {
     setSaving(true);
     setError("");
     try {
-      if (current.fixed) {
+      if (current.textOnly) {
+        // Nothing but wording to save, below.
+      } else if (current.fixed) {
         await adminUpdateContent(
           pageKey,
           sections.map((s, i) => ({ ...s, order: i })),
@@ -267,12 +312,17 @@ export default function ContentAdmin() {
           sections: sections.map((s, i) => ({ ...s, key: toSlug(s.key), order: i })),
         });
       }
+      if (textDirty) {
+        await adminUpdateSiteText(text);
+        setTextDirty(false);
+      }
       ok = true;
       setSaved(true);
       setDirty(false);
       const refreshed = await fetchPage();
       setSections(refreshed.sections);
       setSettings(refreshed.settings);
+      setText(refreshed.text);
     } catch (err) {
       setError(err.data?.error || "Failed to save.");
     } finally {
@@ -286,6 +336,20 @@ export default function ContentAdmin() {
   useEffect(() => {
     if (error) errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [error]);
+
+  const pageText = fieldsAt(pageKey);
+  const sectionText = editingSection ? fieldsAt(pageKey, editingSection.key) : [];
+  const textCount = pageText.reduce((n, g) => n + g.fields.length, 0);
+  // Managed pages always have the row (banner and SEO); the others only when
+  // they have page-wide wording.
+  const settingsRow =
+    editable || pageText.length
+      ? {
+          summary: editable ? summarizePageSettings(settings) : `${textCount} labels, buttons and messages`,
+          badge: editable ? null : "Small text",
+          onEdit: () => setEditingKey(SETTINGS_KEY),
+        }
+      : null;
 
   return (
     <div>
@@ -342,6 +406,16 @@ export default function ContentAdmin() {
       ) : (
         <div className="mt-5 space-y-4">
 
+          {current.textOnly ? (
+            <div className="card p-5">
+              <SiteTextFields
+                groups={pageText}
+                values={text}
+                onChange={changeText}
+                originals={productOriginals(categories, speciesRanges)}
+              />
+            </div>
+          ) : (
           <SectionsTable
             sections={sections}
             editable={editable}
@@ -354,23 +428,22 @@ export default function ContentAdmin() {
             onToggle={(i) => updateSection(i, { ...sections[i], isVisible: !sections[i].isVisible })}
             onRemove={removeSection}
             onAdd={addSection}
-            pageSettings={
-              editable ? { summary: summarizePageSettings(settings), onEdit: () => setEditingKey(SETTINGS_KEY) } : null
-            }
+            pageSettings={settingsRow}
           />
-          {current.fixed && (
+          )}
+          {current.fixed && !current.textOnly && (
             <p className="text-center text-xs text-ink-soft">
               New sections - videos, cards, product grids and more - appear on the page after its built-in content.
             </p>
           )}
 
-          {editable && editingKey === SETTINGS_KEY && (
+          {editingKey === SETTINGS_KEY && (
             <Modal
               open
               size="xl"
               onClose={() => setEditingKey(null)}
               title="Page settings"
-              subtitle={`${current.label} page · banner and search engines`}
+              subtitle={`${current.label} page`}
               footer={
                 <>
                   <p className="mr-auto text-xs text-ink-soft">Changes go live on the website when you save.</p>
@@ -399,7 +472,12 @@ export default function ContentAdmin() {
                   <span>{error}</span>
                 </p>
               )}
-              <PageSettingsTable bare settings={settings} onChange={markSettings} />
+              {editable && <PageSettingsTable bare settings={settings} onChange={markSettings} />}
+              {pageText.length > 0 && (
+                <div className={editable ? "mt-6" : undefined}>
+                  <SiteTextFields groups={pageText} values={text} onChange={changeText} />
+                </div>
+              )}
             </Modal>
           )}
 
@@ -452,9 +530,22 @@ export default function ContentAdmin() {
                 hint={pageMeta?.[editingSection.key]?.hint}
                 hideConfig={pageMeta?.[editingSection.key]?.hideConfig}
                 bodyFormat={pageMeta?.[editingSection.key]?.bodyFormat}
+                borrowed={borrowed}
+                gallery={
+                  pageKey === "media/events" && editingSection.type === "imageCards"
+                    ? "events"
+                    : pageKey === "media/news" && editingSection.key === "items"
+                      ? "news"
+                      : undefined
+                }
                 onCategoriesChange={() => adminGetCategories().then(setCategories).catch(() => {})}
                 onChange={(next) => updateSection(editingIndex, next)}
               />
+              {sectionText.length > 0 && (
+                <div className="mt-6 border-t border-brand-100 pt-5">
+                  <SiteTextFields groups={sectionText} values={text} onChange={changeText} />
+                </div>
+              )}
             </Modal>
           )}
         </div>

@@ -3,13 +3,15 @@ import { Globe2, Handshake, Layers } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import SiteImage from "@/components/ui/SiteImage";
 import Reveal from "@/components/motion/Reveal";
+import { getSiteText } from "@/lib/getSiteText";
 
 // The Export page's introduction, above the map: the "intro" block (heading,
 // text, optional photo) and the "highlights" block (one card per "Heading:
 // text" row). See lib/exportContent.js.
 const ICONS = [Layers, Handshake, Globe2];
 
-export default function ExportIntro({ title, body, image, highlights = [] }) {
+export default async function ExportIntro({ title, body, image, highlights = [] }) {
+  const t = await getSiteText();
   const paragraphs = String(body || "")
     .split(/\n\s*\n/)
     .map((p) => p.trim())
@@ -24,7 +26,7 @@ export default function ExportIntro({ title, body, image, highlights = [] }) {
           <div className={clsx(image ? "grid items-center gap-10 lg:grid-cols-2" : "mx-auto max-w-3xl text-center")}>
             <Reveal>
               {title && (
-                <SectionHeading animated align={image ? "left" : "center"} eyebrow="Export" title={title} />
+                <SectionHeading animated align={image ? "left" : "center"} eyebrow={t("export.eyebrow")} title={title} />
               )}
               <div className="mt-5 space-y-4 leading-relaxed text-ink-soft">
                 {paragraphs.map((p, i) => (

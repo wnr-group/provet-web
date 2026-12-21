@@ -5,6 +5,7 @@ import Reveal from "@/components/motion/Reveal";
 import { DrawLine, MaskReveal, Parallax, ScrollDrift, SplitText } from "@/components/motion/effects";
 import { Enter } from "@/components/sections/entrances";
 import Pic from "@/components/ui/Pic";
+import { getSiteText } from "@/lib/getSiteText";
 
 // The banner for every page except the homepage (which keeps its own hero).
 //
@@ -36,8 +37,9 @@ import Pic from "@/components/ui/Pic";
 // settings. `secondaryImage` is the second photo of the layered and
 // asymmetric compositions. `crumbs` is a breadcrumb trail [{ label, href }];
 // `eyebrow` alone gives Home / eyebrow; `breadcrumbs` is a ready-made node.
-export default function PageBanner({ variant = "asymmetric", eyebrow, crumbs, breadcrumbs, ...props }) {
-  const trail = crumbs || [{ label: "Home", href: "/" }, ...(eyebrow ? [{ label: eyebrow }] : [])];
+export default async function PageBanner({ variant = "asymmetric", eyebrow, crumbs, breadcrumbs, ...props }) {
+  const t = await getSiteText();
+  const trail = crumbs || [{ label: t("nav.home"), href: "/" }, ...(eyebrow ? [{ label: eyebrow }] : [])];
   const Composition = VARIANTS[variant] || Asymmetric;
   const crumb = (tone) => breadcrumbs || <Crumbs trail={trail} tone={tone} />;
   return <Composition crumb={crumb} {...props} />;
@@ -128,22 +130,22 @@ const Photo = ({ src, alt = "", className, secondary = false }) =>
 
 // ---- layered: About Us -------------------------------------------------------
 
-function Layered({ crumb, title, description, image, imageAlt, secondaryImage, chip, children }) {
+function Layered({ crumb, title, description, image, imageAlt, secondaryImage, chip, children, solid = false }) {
   return (
-    <section className="relative isolate overflow-hidden bg-gradient-to-br from-brand-100 via-[#f7f5fd] to-[#fdeaf3]">
-      <DualGlow />
+    <section className={clsx("relative isolate overflow-hidden", solid ? "bg-brand-600" : "bg-gradient-to-br from-brand-100 via-[#f7f5fd] to-[#fdeaf3]")}>
+      {!solid && <DualGlow />}
       <div className="container-page grid items-center gap-10 py-10 sm:py-12 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <Reveal mode="mount" distance={10}>{crumb("light")}</Reveal>
+          <Reveal mode="mount" distance={10}>{crumb(solid ? "dark" : "light")}</Reveal>
           <SplitText
             as="h1"
             mode="mount"
             text={title}
-            className="mt-5 block text-balance font-display text-3xl font-extrabold leading-[1.1] tracking-tight text-brand-900 sm:text-4xl lg:text-5xl"
+            className={clsx("mt-5 block text-balance font-display text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl", solid ? "text-white" : "text-brand-900")}
           />
           <Reveal mode="mount" delay={0.3} distance={12}>
-            <DualRule className="mt-5" />
-            {description && <p className="mt-5 max-w-lg text-pretty text-lg leading-relaxed text-ink-soft">{description}</p>}
+            {solid ? <span aria-hidden="true" className="mt-5 block h-1 w-14 rounded-full bg-accent-500" /> : <DualRule className="mt-5" />}
+            {description && <p className={clsx("mt-5 max-w-lg text-pretty text-lg leading-relaxed", solid ? "text-brand-100" : "text-ink-soft")}>{description}</p>}
             <Actions>{children}</Actions>
           </Reveal>
         </div>
@@ -162,9 +164,9 @@ function Layered({ crumb, title, description, image, imageAlt, secondaryImage, c
                 </Enter>
               )}
               {chip && (
-                <Enter preset="pop" delay={0.55} className="rounded-3xl bg-brand-600 px-6 py-5 text-white shadow-card">
+                <Enter preset="pop" delay={0.55} className={clsx("rounded-3xl px-6 py-5 shadow-card", solid ? "bg-white text-brand-600" : "bg-brand-600 text-white")}>
                   <p className="font-display text-3xl font-extrabold leading-none">{chip.value}</p>
-                  <p className="mt-2 text-sm text-brand-100">{chip.label}</p>
+                  <p className={clsx("mt-2 text-sm", solid ? "text-ink-soft" : "text-brand-100")}>{chip.label}</p>
                 </Enter>
               )}
             </div>
@@ -234,22 +236,22 @@ function Asymmetric({ crumb, title, description, image, imageAlt, secondaryImage
 
 // A light, airy banner: the words on the left, a large photo on the right with a
 // second one inset inside it (below the words on smaller screens).
-function Split({ crumb, title, description, image, imageAlt, secondaryImage, chip, children }) {
+function Split({ crumb, title, description, image, imageAlt, secondaryImage, chip, children, solid = false }) {
   return (
-    <section className="relative isolate overflow-hidden bg-mist-50">
-      <DualGlow />
+    <section className={clsx("relative isolate overflow-hidden", solid ? "bg-brand-600" : "bg-mist-50")}>
+      {!solid && <DualGlow />}
       <div className="container-page grid items-center gap-8 py-8 sm:py-10 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <Reveal mode="mount" distance={10}>{crumb("light")}</Reveal>
+          <Reveal mode="mount" distance={10}>{crumb(solid ? "dark" : "light")}</Reveal>
           <SplitText
             as="h1"
             mode="mount"
             text={title}
-            className="mt-4 block text-balance font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-brand-900 sm:text-5xl lg:text-6xl"
+            className={clsx("mt-4 block text-balance font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl", solid ? "text-white" : "text-brand-900")}
           />
           <Reveal mode="mount" delay={0.3} distance={12}>
-            <DualRule className="mt-5" />
-            {description && <p className="mt-4 max-w-lg text-pretty text-lg leading-relaxed text-ink-soft">{description}</p>}
+            {solid ? <span aria-hidden="true" className="mt-5 block h-1 w-14 rounded-full bg-accent-500" /> : <DualRule className="mt-5" />}
+            {description && <p className={clsx("mt-4 max-w-lg text-pretty text-lg leading-relaxed", solid ? "text-brand-100" : "text-ink-soft")}>{description}</p>}
             <Actions>{children}</Actions>
             <Stat chip={chip} className="mt-6 max-w-xs" />
           </Reveal>

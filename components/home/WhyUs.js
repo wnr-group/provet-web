@@ -2,6 +2,7 @@ import { CheckCircle2 } from "lucide-react";
 import Reveal, { RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import Counter from "@/components/motion/Counter";
 import { MaskReveal, Parallax } from "@/components/motion/effects";
+import { getSiteText } from "@/lib/getSiteText";
 
 const DEFAULT_POINTS = [
   "GMP-certified manufacturing & strict quality control",
@@ -12,7 +13,8 @@ const DEFAULT_POINTS = [
 
 // `figure` ({ value, label }) is the card on the photo, from the About page's
 // "Highlight figure" block; null leaves the card out.
-export default function WhyUs({ section, figure = null }) {
+export default async function WhyUs({ section, figure = null }) {
+  const t = await getSiteText();
   // The admin copy is written as a "- " / "• " list; the markers are stripped
   // because each point already gets its own check icon.
   const points = section?.body
@@ -49,7 +51,7 @@ export default function WhyUs({ section, figure = null }) {
             <Parallax distance={18} className="h-full w-full">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="https://images.unsplash.com/photo-1673988721707-7cb26e7185ab?auto=format&fit=crop&w=800&h=800&q=80"
+                src={t("images.whyUs")}
                 alt="An ear-tagged sheep on a livestock farm"
                 className="h-full w-full scale-110 object-cover"
               />
@@ -84,7 +86,7 @@ export default function WhyUs({ section, figure = null }) {
 
         <div>
           <Reveal direction="left" delay={0.18} distance={40}>
-            <span className="badge bg-white/10 text-accent-200">Why Provet</span>
+            <span className="badge bg-white/10 text-accent-200">{t("whyUs.eyebrow")}</span>
             <h2 className="mt-3 max-w-lg font-display text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-[2.125rem]">
               {section?.title || "Science-led animal healthcare, delivered reliably"}
             </h2>

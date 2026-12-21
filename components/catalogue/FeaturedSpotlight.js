@@ -11,6 +11,7 @@ import { chem } from "@/components/ui/ChemText";
 import { useMotionEnv } from "@/components/motion/MotionProvider";
 import { EASE } from "@/lib/motion";
 import SiteImage from "@/components/ui/SiteImage";
+import { useSiteText } from "@/components/SiteTextProvider";
 
 // The catalogue's featured product, one at a time, in a light card - a lead
 // item presented properly instead of as the first cell of the grid.
@@ -20,6 +21,7 @@ import SiteImage from "@/components/ui/SiteImage";
 // and lift, every 7s or from the arrows / thumbnails; it pauses while the
 // pointer or focus is inside, and never auto-advances under reduced motion.
 export default function FeaturedSpotlight({ products }) {
+  const t = useSiteText();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const { reduced } = useMotionEnv();
@@ -81,7 +83,7 @@ export default function FeaturedSpotlight({ products }) {
         {/* The copy */}
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-accent-600">
-            <Sparkles size={13} /> Featured product
+            <Sparkles size={13} /> {t("products.featuredProduct")}
             <span className="ml-auto font-display tabular-nums tracking-normal text-ink-soft">
               {index + 1} / {count}
             </span>
@@ -115,10 +117,10 @@ export default function FeaturedSpotlight({ products }) {
           {/* Actions, pack size and the slide controls share one row. */}
           <div className="mt-4 flex flex-wrap items-center gap-2.5">
             <Link href={`/products/${product.slug}`} className="btn-primary group py-2">
-              View product <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+              {t("products.view")} <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
             </Link>
             <Link href={`/contact?product=${encodeURIComponent(product.name)}`} className="btn-outline py-2">
-              <Mail size={16} /> Enquire
+              <Mail size={16} /> {t("products.enquire")}
             </Link>
             {product.packSize && (
               <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-ink-soft ring-1 ring-brand-100">

@@ -3,6 +3,7 @@ import clsx from "clsx";
 import { ArrowRight, FileText } from "lucide-react";
 import { EnterGroup, EnterItem } from "@/components/sections/entrances";
 import Pic from "@/components/ui/Pic";
+import { getSiteText } from "@/lib/getSiteText";
 
 // Technical booklets, presented as the printed reference brochures they are -
 // deliberately not like the magazine rack (components/sections/MagazineRack).
@@ -23,7 +24,8 @@ import Pic from "@/components/ui/Pic";
 
 const TABS = ["bg-accent-500", "bg-brand-500", "bg-[#1d7a4f]", "bg-orange-500"];
 
-function Booklet({ item, index }) {
+async function Booklet({ item, index }) {
+  const t = await getSiteText();
   const number = String(index + 1).padStart(2, "0");
   return (
     <div className="relative mx-auto w-full max-w-[17rem] [perspective:1600px]">
@@ -38,7 +40,7 @@ function Booklet({ item, index }) {
         aria-hidden="true"
         className="absolute inset-0 flex flex-col rounded-[2px_8px_8px_2px] bg-[#fbfaf6] p-5 ring-1 ring-black/5"
       >
-        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent-600">Inside this booklet</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent-600">{t("booklets.inside")}</p>
         <p className="mt-2 font-display text-sm font-bold leading-snug text-brand-900">{item.title}</p>
         <div className="mt-4 space-y-2">
           {[92, 80, 88, 64, 84, 72].map((w, i) => (
@@ -46,7 +48,7 @@ function Booklet({ item, index }) {
           ))}
         </div>
         <p className="mt-auto text-[11px] leading-snug text-ink-soft">
-          Request a copy from the Provet team.
+          {t("booklets.copy")}
         </p>
       </div>
 
@@ -58,12 +60,12 @@ function Booklet({ item, index }) {
             {/* Faint paper grain */}
             <span aria-hidden="true" className="bg-dots pointer-events-none absolute inset-0 text-brand-900/[0.04]" />
             <div className="relative">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-soft">Technical booklet</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-soft">{t("booklets.cover")}</p>
               <p className="mt-1 font-display text-base font-extrabold leading-tight text-brand-900">{item.title}</p>
             </div>
             <div className="relative flex items-end justify-between">
-              <span className="font-display text-2xl font-extrabold leading-none text-brand-900/15">No. {number}</span>
-              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-700">Provet</span>
+              <span className="font-display text-2xl font-extrabold leading-none text-brand-900/15">{t("booklets.number")} {number}</span>
+              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-700">{t("pages.brandName")}</span>
             </div>
           </div>
           {/* Staples on the spine */}
@@ -89,14 +91,15 @@ const requestHref = (item) => item.href || "/contact";
 // Booklets per row on wide screens - the admin's "Columns" setting.
 const COLUMNS = { 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4" };
 
-export default function BookletShelf({ section, items, columns = 3 }) {
+export default async function BookletShelf({ section, items, columns = 3 }) {
+  const t = await getSiteText();
   return (
     <div>
       {section.title && (
         <div className="mb-8 flex items-end justify-between gap-4 border-b border-brand-900/10 pb-3">
           <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{section.title}</h2>
           <span className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-soft">
-            {items.length} {items.length === 1 ? "volume" : "volumes"}
+            {t(items.length === 1 ? "booklets.countOne" : "booklets.countMany", { count: items.length })}
           </span>
         </div>
       )}
@@ -109,14 +112,14 @@ export default function BookletShelf({ section, items, columns = 3 }) {
               <Booklet item={item} index={i} />
               <div className="mx-auto mt-7 max-w-[17rem]">
                 <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-600">
-                  <FileText size={12} /> Volume {String(i + 1).padStart(2, "0")}
+                  <FileText size={12} /> {t("booklets.volume")} {String(i + 1).padStart(2, "0")}
                 </p>
                 <p className="mt-1 font-display text-lg font-bold leading-snug text-ink transition-colors group-hover:text-brand-700">
                   {item.title}
                 </p>
                 {item.text && <p className="mt-1 text-sm leading-relaxed text-ink-soft">{item.text}</p>}
                 <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">
-                  Request this booklet
+                  {t("booklets.request")}
                   <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-1" />
                 </span>
               </div>

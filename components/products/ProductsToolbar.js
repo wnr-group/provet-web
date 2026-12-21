@@ -4,15 +4,16 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { LayoutGrid, List, X } from "lucide-react";
 import clsx from "clsx";
 import { useCatalogueNavigation } from "@/components/catalogue/CatalogueNavigation";
+import { useSiteText } from "@/components/SiteTextProvider";
 
 const SORTS = [
-  { value: "name", label: "Name (A–Z)" },
-  { value: "newest", label: "Newest first" },
+  { value: "name", label: "products.sortName" },
+  { value: "newest", label: "products.sortNewest" },
 ];
 
 const VIEWS = [
-  { value: "grid", label: "Grid", Icon: LayoutGrid },
-  { value: "list", label: "List", Icon: List },
+  { value: "grid", label: "products.grid", Icon: LayoutGrid },
+  { value: "list", label: "products.list", Icon: List },
 ];
 
 // The bar above the products: the sort, the grid/list switch and, under it,
@@ -24,6 +25,7 @@ const VIEWS = [
 // chip is removed (e.g. { search: "" }, or { category: rangeSlug } to step
 // back from a product group to its range).
 export default function ProductsToolbar({ sort, view, chips = [] }) {
+  const t = useSiteText();
   const { navigate } = useCatalogueNavigation();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -40,7 +42,7 @@ export default function ProductsToolbar({ sort, view, chips = [] }) {
       <div className="flex flex-wrap items-center justify-end gap-3 border-b border-brand-100 pb-4">
         <div className="flex items-center gap-2">
           <label className="flex items-center gap-2 text-sm text-ink-soft">
-            <span className="hidden sm:inline">Sort</span>
+            <span className="hidden sm:inline">{t("products.sort")}</span>
             <select
               value={sort}
               onChange={(e) => update({ sort: e.target.value === "name" ? "" : e.target.value })}
@@ -49,7 +51,7 @@ export default function ProductsToolbar({ sort, view, chips = [] }) {
             >
               {SORTS.map((s) => (
                 <option key={s.value} value={s.value}>
-                  {s.label}
+                  {t(s.label)}
                 </option>
               ))}
             </select>
@@ -65,15 +67,15 @@ export default function ProductsToolbar({ sort, view, chips = [] }) {
                   type="button"
                   onClick={() => update({ view: value === "grid" ? "" : value }, { resetPage: false })}
                   aria-pressed={active}
-                  title={`${label} view`}
+                  title={`${t(label)} view`}
                   className={clsx(
                     "flex items-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition",
                     active ? "bg-(--range-accent) text-white" : "text-ink-soft hover:bg-mist-50 hover:text-ink"
                   )}
                 >
                   <Icon size={15} aria-hidden="true" />
-                  <span className="hidden sm:inline">{label}</span>
-                  <span className="sr-only sm:hidden">{label} view</span>
+                  <span className="hidden sm:inline">{t(label)}</span>
+                  <span className="sr-only sm:hidden">{t(label)} view</span>
                 </button>
               );
             })}

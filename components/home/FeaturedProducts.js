@@ -4,14 +4,16 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import ProductCard from "@/components/ui/ProductCard";
 import Reveal, { RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { ScrollTilt } from "@/components/motion/effects";
+import { getSiteText } from "@/lib/getSiteText";
 
 // `title` / `description` come from the "featured" block in Admin > Website
 // Content > Homepage (lib/homeContent.js).
-export default function FeaturedProducts({
+export default async function FeaturedProducts({
   products,
   title = "Featured Products",
   description = "A snapshot of the medicines veterinarians trust most.",
 }) {
+  const t = await getSiteText();
   if (!products?.length) return null;
 
   return (
@@ -19,10 +21,10 @@ export default function FeaturedProducts({
       <div className="container-page">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <Reveal>
-            <SectionHeading animated eyebrow="Popular" title={title} description={description || undefined} />
+            <SectionHeading animated eyebrow={t("home.featuredEyebrow")} title={title} description={description || undefined} />
           </Reveal>
           <Link href="/products" className="btn-outline hidden sm:inline-flex">
-            View All <ArrowRight size={16} />
+            {t("home.viewAll")} <ArrowRight size={16} />
           </Link>
         </div>
         {/* Products identity: cards deal in from the right, one after another,
@@ -57,7 +59,7 @@ export default function FeaturedProducts({
         </ScrollTilt>
         {/* The heading's View All button sits beside the title from tablets up. */}
         <Link href="/products" className="btn-outline mt-4 w-full justify-center sm:hidden">
-          View All Products <ArrowRight size={16} />
+          {t("home.viewAllProducts")} <ArrowRight size={16} />
         </Link>
       </div>
     </section>
