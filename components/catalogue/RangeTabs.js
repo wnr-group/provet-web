@@ -23,10 +23,9 @@ import { getSiteText } from "@/lib/getSiteText";
 // the range's page, which says so). A range without a photo yet takes the
 // brand's colours instead.
 
-// "All products" has its own photo, unlike any one range's: feed pellets
-// poured from a bowl - the products side of animal health rather than a
-// species. Pexels #7781984 (free to use under the Pexels licence), cropped to
-// 1200x800 in public/content/catalogue/.
+// "All products" has its own picture, unlike any one range's: a line-up of
+// Provet packs from across the ranges, on brand blue, in
+// public/content/catalogue/.
 
 export default async function RangeTabs({ ranges, activeId }) {
   const t = await getSiteText();
