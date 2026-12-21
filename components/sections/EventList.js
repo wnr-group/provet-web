@@ -3,12 +3,17 @@
 import { useRef, useState } from "react";
 import { X } from "lucide-react";
 import Pic from "@/components/ui/Pic";
+import PhotoGallery from "@/components/sections/PhotoGallery";
+import { useSiteText } from "@/components/SiteTextProvider";
 
 const dateOf = (event) => (event.day ? `${event.day} ${event.month} ${event.year}` : "");
+// The cover first, then the rest.
+const photosOf = (event) => [event.image, ...(event.images || [])].filter(Boolean);
 
 // Events as a photo album: each is an instant print taped to the page, lifting a
 // little when pointed at. Clicking one opens its full story.
 export default function EventList({ events }) {
+  const t = useSiteText();
   const [active, setActive] = useState(0);
   const dialog = useRef(null);
   const event = events[active];
@@ -31,11 +36,11 @@ export default function EventList({ events }) {
             >
               <span aria-hidden="true" className="absolute -top-3 left-1/2 z-10 h-7 w-24 -translate-x-1/2 bg-brand-200/70" />
               <span className="relative block aspect-[4/3] overflow-hidden bg-[#f3f2fc]">
-                {item.image && <Pic src={item.image} alt="" sizes="320px" className="h-full w-full object-cover object-[50%_30%]" />}
+                {photosOf(item)[0] && <Pic src={photosOf(item)[0]} alt="" sizes="320px" className="h-full w-full object-cover object-[50%_30%]" />}
               </span>
               {item.day && <span className="mt-4 block text-xs font-semibold uppercase tracking-[0.14em] text-accent-600">{dateOf(item)}</span>}
               <span className="mt-1 block text-balance font-display text-lg font-bold leading-snug text-brand-600">{item.name}</span>
-              <span className="mt-2 block text-sm text-ink-soft underline-offset-4 group-hover:underline">View story</span>
+              <span className="mt-2 block text-sm text-ink-soft underline-offset-4 group-hover:underline">{t("events.view")}</span>
             </button>
           </li>
         ))}
@@ -58,10 +63,15 @@ export default function EventList({ events }) {
             >
               <X aria-hidden="true" className="h-5 w-5" />
             </button>
-            {event.image && (
-              <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-[#f3f2fc]">
-                <Pic key={active} src={event.image} alt={event.name || ""} sizes="(min-width: 768px) 640px, 92vw" className="h-full w-full object-contain" />
-              </div>
+            {photosOf(event).length > 0 && (
+              <PhotoGallery
+                key={active}
+                photos={photosOf(event)}
+                alt={event.name || ""}
+                sizes="(min-width: 768px) 640px, 92vw"
+                frameClassName="aspect-[16/9]"
+                imageClassName="object-contain"
+              />
             )}
             {event.day && <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-accent-600">{dateOf(event)}</p>}
             <h3 className="mt-2 font-display text-2xl font-bold leading-snug tracking-tight text-brand-600">{event.name}</h3>

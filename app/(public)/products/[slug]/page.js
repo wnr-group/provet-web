@@ -15,6 +15,7 @@ import { categoryTheme } from "@/lib/categoryTheme";
 import RangeLogo from "@/components/ui/RangeLogo";
 import { packshotsFor } from "@/lib/packshots";
 import { chem } from "@/components/ui/ChemText";
+import { getSiteText } from "@/lib/getSiteText";
 
 const FALLBACK_IMG =
   "https://images.unsplash.com/photo-1664216294580-079bc527ae49?auto=format&fit=crop&w=800&h=600&q=80";
@@ -22,10 +23,10 @@ const FALLBACK_IMG =
 // The long-form fields, in the order a vet reads them. Only the ones with
 // copy become tabs.
 const DETAIL_FIELDS = [
-  { key: "composition", title: "Composition" },
-  { key: "uses", title: "Uses & Benefits" },
-  { key: "dosage", title: "Dosage & Administration" },
-  { key: "applications", title: "Target Species" },
+  { key: "composition", title: "product.composition" },
+  { key: "uses", title: "product.uses" },
+  { key: "dosage", title: "product.dosage" },
+  { key: "applications", title: "product.species" },
 ];
 
 // Rendered on every request: this page is built from admin-edited data, and
@@ -36,7 +37,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
-  if (!product) return { title: "Product Not Found" };
+  if (!product) return { title: (await getSiteText())("product.notFound") };
   return {
     title: product.name,
     description: product.shortDescription || product.name,
@@ -44,6 +45,7 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function ProductDetail({ params }) {
+  const t = await getSiteText();
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
@@ -54,6 +56,7 @@ export default async function ProductDetail({ params }) {
   const images = packshots.length ? packshots : product.images?.length ? product.images : [FALLBACK_IMG];
   const details = DETAIL_FIELDS.filter((field) => product[field.key]).map((field) => ({
     ...field,
+    title: t(field.title),
     value: product[field.key],
   }));
   // Siblings from the same (child) subcategory - the closest match. A product
@@ -86,11 +89,11 @@ export default async function ProductDetail({ params }) {
             <nav aria-label="Breadcrumb">
               <ol className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-ink-soft">
                 <li>
-                  <Link href="/" className="transition-colors hover:text-brand-700">Home</Link>
+                  <Link href="/" className="transition-colors hover:text-brand-700">{t("nav.home")}</Link>
                 </li>
                 <ChevronRight size={12} aria-hidden="true" className="shrink-0 opacity-60" />
                 <li>
-                  <Link href="/products" className="transition-colors hover:text-brand-700">Products</Link>
+                  <Link href="/products" className="transition-colors hover:text-brand-700">{t("nav.products")}</Link>
                 </li>
                 {[product.category, product.subcategory, product.childCategory].filter(Boolean).map((level) => (
                   <Fragment key={level.id}>
@@ -121,7 +124,7 @@ export default async function ProductDetail({ params }) {
 
               {/* Under the image, in a card of the same width. */}
               <div className="mx-auto mt-5 w-full max-w-sm rounded-3xl bg-white p-5 shadow-soft ring-1 ring-brand-100 lg:max-w-none">
-                <h2 className="font-display text-base font-bold text-ink">Key details</h2>
+                <h2 className="font-display text-base font-bold text-ink">{t("product.keyDetails")}</h2>
                 <ProductSpecs product={product} className="mt-4" />
               </div>
             </Reveal>
@@ -166,7 +169,7 @@ export default async function ProductDetail({ params }) {
                 )}
                 {product.isFeatured && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-accent-500 px-3 py-1 text-xs font-semibold text-white">
-                    <Sparkles size={12} /> Featured
+                    <Sparkles size={12} /> {t("products.featured")}
                   </span>
                 )}
               </div>
@@ -183,16 +186,16 @@ export default async function ProductDetail({ params }) {
                   href={`/contact?product=${encodeURIComponent(product.name)}`}
                   className="btn-accent w-full sm:flex-1"
                 >
-                  <Mail size={16} /> Enquire About This Product
+                  <Mail size={16} /> {t("product.enquire")}
                 </Link>
                 <Link href="/contact" className="btn-outline w-full bg-white sm:flex-1">
-                  <Phone size={16} /> Talk to Our Team
+                  <Phone size={16} /> {t("product.talk")}
                 </Link>
               </div>
 
               {details.length > 0 && (
                 <div className="mt-9">
-                  <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Product information</h2>
+                  <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">{t("product.info")}</h2>
                   <span aria-hidden="true" className="mb-5 mt-3 block h-1 w-12 rounded-full bg-accent-500" />
                   <ProductTabs fields={details} />
                 </div>
@@ -200,8 +203,7 @@ export default async function ProductDetail({ params }) {
 
               <p className="mt-6 flex items-start gap-2.5 rounded-2xl bg-brand-50 p-4 text-xs leading-relaxed text-ink-soft ring-1 ring-brand-100">
                 <ShieldCheck size={16} className="mt-0.5 shrink-0 text-brand-500" />
-                For veterinary use only. Dosage and administration should be confirmed by a registered
-                veterinary practitioner.
+                {t("product.disclaimer")}
               </p>
             </Reveal>
           </div>
@@ -215,10 +217,10 @@ export default async function ProductDetail({ params }) {
             <ProductRail
               title={
                 <div>
-                  <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Related products</h2>
+                  <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">{t("product.related")}</h2>
                   {filedUnder?.name && (
                     <p className="mt-1 text-sm text-ink-soft">
-                      More from{" "}
+                      {t("product.moreFrom")}{" "}
                       <Link
                         href={`/products?category=${filedUnder.slug}`}
                         className="font-semibold text-brand-600 link-underline"

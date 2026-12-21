@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Play } from "lucide-react";
 import { parseYouTubeUrl, youTubeEmbedUrl, youTubeThumbnailUrl } from "@/lib/youtube";
+import { useSiteText } from "@/components/SiteTextProvider";
 
 // A YouTube video, embedded with YouTube's own player - nothing is downloaded
 // or hosted here.
@@ -20,6 +21,7 @@ import { parseYouTubeUrl, youTubeEmbedUrl, youTubeThumbnailUrl } from "@/lib/you
 // `title` labels the player for screen readers; `showTitle` also prints it
 // over the poster, for places with no caption beneath.
 export default function YouTubePlayer({ url, title, showTitle = false }) {
+  const t = useSiteText();
   const [playing, setPlaying] = useState(false);
   const video = parseYouTubeUrl(url);
   if (!video) return null;
@@ -77,7 +79,7 @@ export default function YouTubePlayer({ url, title, showTitle = false }) {
           target="_blank"
           rel="noreferrer"
         >
-          Watch on YouTube
+          {t("video.watch")}
         </a>
       </noscript>
     </div>

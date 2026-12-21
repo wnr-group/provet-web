@@ -10,6 +10,7 @@ import Pic from "@/components/ui/Pic";
 import OurStory from "@/components/about/OurStory";
 import VisionMission from "@/components/about/VisionMission";
 import WhyUs from "@/components/home/WhyUs";
+import { getSiteText } from "@/lib/getSiteText";
 
 const ICONS = { mission: Target, quality: Award, team: Users };
 
@@ -17,16 +18,16 @@ const ICONS = { mission: Target, quality: Award, team: Users };
 // the About content blocks wouldn't show up without a rebuild.
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "About Us",
-  description:
-    "Learn about Provet's mission to deliver quality, research-backed veterinary medicine to clinics and animal owners.",
-};
+export async function generateMetadata() {
+  const t = await getSiteText();
+  return { title: t("seo.aboutTitle"), description: t("seo.aboutDescription") };
+}
 
 // Everything on this page is a block in Admin > Website Content > About Us
 // (lib/aboutContent.js) - the banner, story, values, Why Provet and the
 // closing call to action.
 export default async function About() {
+  const t = await getSiteText();
   const [sections, added] = await Promise.all([getContentSections("about"), getAddedSections("about")]);
   const blocks = withAboutDefaults(sections);
   const shown = (key) => blocks.find((s) => s.key === key && s.isVisible !== false) || null;
@@ -55,13 +56,14 @@ export default async function About() {
           homepage's hero photos, so the About page has its own look. */}
       <PageBanner
         variant="layered"
-        eyebrow="About Us"
-        title={banner?.title || "About Us"}
+        solid
+        eyebrow={t("about.eyebrow")}
+        title={banner?.title || t("about.eyebrow")}
         description={banner?.body || undefined}
-        image={banner?.image || "https://images.unsplash.com/photo-1549488235-42996ae3b650?auto=format&fit=crop&w=1000&h=800&q=80"}
+        image={banner?.image || t("images.aboutBanner")}
         imageAlt="Cattle grazing on a farm pasture"
-        secondaryImage="https://images.unsplash.com/photo-1593750187970-84858a2aaf5e?auto=format&fit=crop&w=900&h=700&q=80"
-        chip={{ value: "17+", label: "Years in animal health" }}
+        secondaryImage={t("images.aboutBanner2")}
+        chip={{ value: t("about.chipValue"), label: t("about.chipLabel") }}
       />
 
       <div className="scroll-scene">
@@ -81,10 +83,10 @@ export default async function About() {
           <div className="container-page py-10 sm:py-14">
             <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] lg:gap-16">
               <Reveal className="text-center">
-                <h2 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">What We Stand For</h2>
+                <h2 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">{t("about.valuesHeading")}</h2>
                 <span aria-hidden="true" className="mx-auto mt-4 block h-1.5 w-14 rounded-full bg-accent-500" />
                 <div className="relative mx-auto mt-6 aspect-[16/9] max-w-xs overflow-hidden rounded-3xl shadow-lift">
-                  <Pic src="/content/hero/05-farm-animals.jpg" alt="" sizes="(min-width: 1024px) 320px, 92vw" className="h-full w-full object-cover" />
+                  <Pic src={t("images.aboutValues")} alt="" sizes="(min-width: 1024px) 320px, 92vw" className="h-full w-full object-cover" />
                 </div>
               </Reveal>
 

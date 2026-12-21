@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ImageOff } from "lucide-react";
 import clsx from "clsx";
 import Pic from "@/components/ui/Pic";
+import { useSiteText } from "@/components/SiteTextProvider";
 
 // The product page's image on a single square stage, contained and never
 // cropped (the shots are label artwork with the name printed on them), with a
@@ -58,6 +59,7 @@ function Studio({ src, alt, onError }) {
 }
 
 export default function ProductGallery({ images, name }) {
+  const t = useSiteText();
   const [activeImg, setActiveImg] = useState(0);
   // Tracked per-index so one broken URL does not blank out the whole gallery -
   // uploaded and external image URLs both end up here and either can rot.
@@ -91,7 +93,7 @@ export default function ProductGallery({ images, name }) {
         {failed[activeImg] ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-ink-soft">
             <ImageOff size={28} />
-            <span className="text-sm">Image unavailable</span>
+            <span className="text-sm">{t("product.noImage")}</span>
           </div>
         ) : studio ? (
           <Studio

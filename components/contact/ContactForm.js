@@ -2,17 +2,19 @@
 
 import { useState } from "react";
 import { CheckCircle2, Send } from "lucide-react";
+import { useSiteText } from "@/components/SiteTextProvider";
 
-const initialForm = (productName) => ({
+const initialForm = (productName, t) => ({
   name: "",
   email: "",
   phone: "",
-  subject: productName ? `Enquiry: ${productName}` : "",
-  message: productName ? `I'd like more information about ${productName}.` : "",
+  subject: productName ? t("form.productSubject", { name: productName }) : "",
+  message: productName ? t("form.productMessage", { name: productName }) : "",
 });
 
 export default function ContactForm({ productName = "" }) {
-  const [form, setForm] = useState(initialForm(productName));
+  const t = useSiteText();
+  const [form, setForm] = useState(initialForm(productName, t));
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
 
@@ -33,7 +35,7 @@ export default function ContactForm({ productName = "" }) {
       setForm(initialForm());
     } catch {
       setStatus("idle");
-      setError("Something went wrong. Please try again in a moment.");
+      setError(t("form.error"));
     }
   };
 
@@ -41,12 +43,12 @@ export default function ContactForm({ productName = "" }) {
     return (
       <div className="flex flex-col items-center justify-center py-10 text-center">
         <CheckCircle2 size={40} className="text-accent-500" />
-        <h2 className="mt-4 font-display text-xl font-semibold text-ink">Enquiry Sent</h2>
+        <h2 className="mt-4 font-display text-xl font-semibold text-ink">{t("form.sentTitle")}</h2>
         <p className="mt-2 max-w-sm text-sm text-ink-soft">
-          Thank you for reaching out. Our team will get back to you shortly.
+          {t("form.sentText")}
         </p>
         <button className="btn-outline mt-6" onClick={() => setStatus("idle")}>
-          Send Another Enquiry
+          {t("form.again")}
         </button>
       </div>
     );
@@ -56,11 +58,11 @@ export default function ContactForm({ productName = "" }) {
     <form onSubmit={onSubmit} className="space-y-5">
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label className="label">Full Name</label>
-          <input required className="input" value={form.name} onChange={update("name")} placeholder="Jane Doe" />
+          <label className="label">{t("form.name")}</label>
+          <input required className="input" value={form.name} onChange={update("name")} placeholder={t("form.namePlaceholder")} />
         </div>
         <div>
-          <label className="label">Email</label>
+          <label className="label">{t("form.email")}</label>
           <input
             required
             type="email"
@@ -73,34 +75,34 @@ export default function ContactForm({ productName = "" }) {
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label className="label">Phone (optional)</label>
-          <input className="input" value={form.phone} onChange={update("phone")} placeholder="+91 98765 43210" />
+          <label className="label">{t("form.phone")}</label>
+          <input className="input" value={form.phone} onChange={update("phone")} placeholder={t("form.phonePlaceholder")} />
         </div>
         <div>
-          <label className="label">Subject</label>
+          <label className="label">{t("form.subject")}</label>
           <input
             required
             className="input"
             value={form.subject}
             onChange={update("subject")}
-            placeholder="Product enquiry"
+            placeholder={t("form.subjectPlaceholder")}
           />
         </div>
       </div>
       <div>
-        <label className="label">Message</label>
+        <label className="label">{t("form.message")}</label>
         <textarea
           required
           rows={5}
           className="input resize-none"
           value={form.message}
           onChange={update("message")}
-          placeholder="Tell us what you need..."
+          placeholder={t("form.messagePlaceholder")}
         />
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       <button type="submit" disabled={status === "submitting"} className="btn-primary w-full sm:w-auto">
-        <Send size={16} /> {status === "submitting" ? "Sending..." : "Send Enquiry"}
+        <Send size={16} /> {status === "submitting" ? t("form.sending") : t("form.send")}
       </button>
     </form>
   );

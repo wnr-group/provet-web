@@ -10,6 +10,8 @@ import clsx from "clsx";
 import { DURATION, EASE_OUT } from "@/lib/motion";
 import { MAIN_NAV, rangeMenuLabel } from "@/lib/navigation";
 import GlobalSearch from "@/components/search/GlobalSearch";
+import { navLabel } from "@/lib/siteText";
+import { useSiteText } from "@/components/SiteTextProvider";
 
 function isActivePath(pathname, href) {
   if (!href) return false;
@@ -22,16 +24,16 @@ function isActivePath(pathname, href) {
 // product ranges ("Avinova – Poultry", "Blunova – Aqua"), each carrying its
 // subcategories as `children` for the fly-out. Resolving it here keeps the
 // nav tree itself declarative.
-function resolveChildren(item, categories) {
+function resolveChildren(item, categories, t) {
   if (item.dynamic === "categories") {
     return categories.map((c) => ({
-      label: rangeMenuLabel(c),
+      label: rangeMenuLabel(c, t),
       name: c.name,
       href: `/products?category=${c.slug}`,
       children: (c.children || []).map((s) => ({ label: s.name, href: `/products?category=${s.slug}` })),
     }));
   }
-  return item.children || [];
+  return (item.children || []).map((c) => ({ ...c, label: navLabel(t, c.label) }));
 }
 
 // A child's href can carry a query string ("/products?category=x"); activity
@@ -43,6 +45,7 @@ function isBranchActive(pathname, item, children) {
 }
 
 export default function Navbar({ categories = [] }) {
+  const t = useSiteText();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -107,13 +110,13 @@ export default function Navbar({ categories = [] }) {
       <div className="container-page flex h-16 items-center gap-6 sm:h-20">
         <div className="flex flex-1 basis-0 items-center">
           <Link href="/" aria-label="Provet - home" className="flex shrink-0 items-center">
-            <Image src="/logo-full.png" alt="Provet - Excellence through Innovation" width={894} height={331} priority className="h-11 w-auto sm:h-14" />
+            <Image src={t("images.logo")} alt={t("header.logoAlt")} width={894} height={331} priority className="h-11 w-auto sm:h-14" />
           </Link>
         </div>
 
         <nav ref={navRef} className="hidden shrink-0 items-center gap-1 xl:flex">
           {MAIN_NAV.map((item) => {
-            const children = resolveChildren(item, categories);
+            const children = resolveChildren(item, categories, t);
             const active = isBranchActive(pathname, item, children);
 
             if (!children.length) {
@@ -127,7 +130,7 @@ export default function Navbar({ categories = [] }) {
                     active ? "text-brand-700" : "text-ink-soft hover:text-brand-700"
                   )}
                 >
-                  {item.label}
+                  {navLabel(t, item.label)}
                   {/* layoutId hands the indicator to whichever item is active,
                       so it slides along the bar between pages instead of
                       disappearing here and reappearing there. */}
@@ -163,7 +166,7 @@ export default function Navbar({ categories = [] }) {
                     active ? "text-brand-700" : "text-ink-soft hover:text-brand-700"
                   )}
                 >
-                  {item.label}
+                  {navLabel(t, item.label)}
                   <ChevronDown
                     size={14}
                     className={clsx("transition-transform duration-200", expanded && "rotate-180")}
@@ -199,7 +202,7 @@ export default function Navbar({ categories = [] }) {
                           onMouseEnter={() => setOpenSub(null)}
                           className="block rounded-lg px-3 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50"
                         >
-                          {item.label} overview
+                          {t("nav.overview", { name: navLabel(t, item.label) })}
                         </Link>
                       )}
                       {children.map((child) =>
@@ -267,7 +270,7 @@ export default function Navbar({ categories = [] }) {
                                 onClick={closeAll}
                                 className="block rounded-lg px-3 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50"
                               >
-                                All {range.name} products
+                                {t("nav.allRange", { name: range.name })}
                               </Link>
                               {range.children.map((sub) => (
                                 <Link
@@ -306,7 +309,7 @@ export default function Navbar({ categories = [] }) {
             // there, and it is the one action worth keeping one tap away.
             className="btn-accent hidden h-10 shrink-0 whitespace-nowrap md:inline-flex"
           >
-            Enquire Now <ArrowRight size={16} className="shrink-0" />
+            {t("header.enquire")} <ArrowRight size={16} className="shrink-0" />
           </Link>
           <button
             className="flex h-10 w-10 items-center justify-center rounded-full text-brand-700 transition hover:bg-brand-50 xl:hidden"
@@ -341,7 +344,7 @@ export default function Navbar({ categories = [] }) {
         <div className="max-h-[75vh] overflow-y-auto px-4 pb-4 sm:px-6 sm:pb-6">
           <nav className="flex flex-col gap-1 pt-2 sm:grid sm:grid-cols-2 sm:items-start sm:gap-x-8 sm:pt-4">
             {MAIN_NAV.map((item) => {
-              const children = resolveChildren(item, categories);
+              const children = resolveChildren(item, categories, t);
               const active = isBranchActive(pathname, item, children);
 
               if (!children.length) {
@@ -355,7 +358,7 @@ export default function Navbar({ categories = [] }) {
                       active ? "bg-brand-50 text-brand-700" : "text-ink-soft"
                     )}
                   >
-                    {item.label}
+                    {navLabel(t, item.label)}
                   </Link>
                 );
               }
@@ -375,7 +378,7 @@ export default function Navbar({ categories = [] }) {
                       active ? "bg-brand-50 text-brand-700" : "text-ink-soft"
                     )}
                   >
-                    {item.label}
+                    {navLabel(t, item.label)}
                     <ChevronDown
                       size={16}
                       className={clsx("transition-transform duration-200", expanded && "rotate-180")}
@@ -396,7 +399,7 @@ export default function Navbar({ categories = [] }) {
                           onClick={closeAll}
                           className="block rounded-lg px-3 py-2 text-sm font-semibold text-brand-700"
                         >
-                          {item.label} overview
+                          {t("nav.overview", { name: navLabel(t, item.label) })}
                         </Link>
                       )}
                       {children.map((child) => {
@@ -473,7 +476,7 @@ export default function Navbar({ categories = [] }) {
             })}
             {/* In the header itself from tablets up. */}
             <Link href="/contact" onClick={closeAll} className="btn-accent mt-2 w-full md:hidden sm:col-span-2">
-              Enquire Now <ArrowRight size={16} />
+              {t("header.enquire")} <ArrowRight size={16} />
             </Link>
           </nav>
         </div>

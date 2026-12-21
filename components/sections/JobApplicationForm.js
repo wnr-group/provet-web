@@ -2,8 +2,8 @@
 
 import { useId, useState } from "react";
 import { CheckCircle2, Send, Upload, X } from "lucide-react";
+import { useSiteText } from "@/components/SiteTextProvider";
 
-const EXPERIENCE = ["Fresher", "Less than 1 year", "1 - 3 years", "3 - 5 years", "5 - 10 years", "10+ years"];
 
 const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 
@@ -32,6 +32,7 @@ const emptyForm = {
 // `onClose`, when given, adds a Close button to the confirmation (the pop-up
 // uses it); `className` sets the form's padding for where it sits.
 export default function JobApplicationForm({ job, enquiry = false, onClose, className = "px-6 py-6 sm:px-8" }) {
+  const t = useSiteText();
   const uid = useId();
   const [form, setForm] = useState(emptyForm);
   const [status, setStatus] = useState("idle"); // idle | submitting | success
@@ -46,12 +47,12 @@ export default function JobApplicationForm({ job, enquiry = false, onClose, clas
     const file = e.target.files?.[0] || null;
     setError("");
     if (file && !/\.(pdf|docx?)$/i.test(file.name)) {
-      setError("Please attach your resume as a PDF or Word document.");
+      setError(t("careers.resumeType"));
       e.target.value = "";
       return setResume(null);
     }
     if (file && file.size > MAX_RESUME_BYTES) {
-      setError("The resume is too large - please keep it under 5 MB.");
+      setError(t("careers.resumeSize"));
       e.target.value = "";
       return setResume(null);
     }
@@ -84,7 +85,7 @@ export default function JobApplicationForm({ job, enquiry = false, onClose, clas
     } catch (err) {
       setStatus("idle");
       setError(
-        err.message && err.message !== "Request failed" ? err.message : "Something went wrong. Please try again in a moment."
+        err.message && err.message !== "Request failed" ? err.message : t("form.error")
       );
     }
   };
@@ -93,19 +94,19 @@ export default function JobApplicationForm({ job, enquiry = false, onClose, clas
     return (
       <div className="flex flex-col items-center px-6 py-12 text-center sm:px-8">
         <CheckCircle2 size={44} className="text-accent-500" aria-hidden="true" />
-        <h3 className="mt-4 font-display text-xl font-semibold text-ink">{enquiry ? "Enquiry sent" : "Application sent"}</h3>
+        <h3 className="mt-4 font-display text-xl font-semibold text-ink">{enquiry ? t("careers.enquirySentTitle") : t("careers.sentTitle")}</h3>
         <p className="mt-2 max-w-sm text-sm text-ink-soft">
           {enquiry
-            ? "Thank you for getting in touch. Our HR team has your details and will reply about any suitable vacancy."
-            : "Thank you for applying. Our HR team has your details and will get in touch if your profile matches the role."}
+            ? t("careers.enquirySentText")
+            : t("careers.sentText")}
         </p>
         {onClose ? (
           <button type="button" onClick={onClose} className="btn-primary mt-6">
-            Close
+            {t("careers.close")}
           </button>
         ) : (
           <button type="button" onClick={() => setStatus("idle")} className="btn-outline mt-6">
-            Send another enquiry
+            {t("careers.again")}
           </button>
         )}
       </div>
@@ -117,45 +118,45 @@ export default function JobApplicationForm({ job, enquiry = false, onClose, clas
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor={`${uid}-name`} className="label">
-            Full name
+            {t("careers.name")}
           </label>
-          <input id={`${uid}-name`} required autoComplete="name" className="input" value={form.name} onChange={update("name")} placeholder="Your name" />
+          <input id={`${uid}-name`} required autoComplete="name" className="input" value={form.name} onChange={update("name")} placeholder={t("careers.namePlaceholder")} />
         </div>
         <div>
           <label htmlFor={`${uid}-phone`} className="label">
-            Phone
+            {t("careers.phone")}
           </label>
           <input id={`${uid}-phone`} required type="tel" autoComplete="tel" className="input" value={form.phone} onChange={update("phone")} placeholder="+91 98765 43210" />
         </div>
       </div>
       <div>
         <label htmlFor={`${uid}-email`} className="label">
-          Email
+          {t("careers.email")}
         </label>
         <input id={`${uid}-email`} required type="email" autoComplete="email" className="input" value={form.email} onChange={update("email")} placeholder="you@example.com" />
       </div>
       {enquiry && (
         <div>
           <label htmlFor={`${uid}-interest`} className="label">
-            Role you are interested in (optional)
+            {t("careers.interest")}
           </label>
-          <input id={`${uid}-interest`} className="input" value={form.interest} onChange={update("interest")} placeholder="e.g. Sales, Laboratory, Technical service" />
+          <input id={`${uid}-interest`} className="input" value={form.interest} onChange={update("interest")} placeholder={t("careers.interestPlaceholder")} />
         </div>
       )}
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor={`${uid}-location`} className="label">
-            Current location
+            {t("careers.location")}
           </label>
-          <input id={`${uid}-location`} autoComplete="address-level2" className="input" value={form.location} onChange={update("location")} placeholder="City" />
+          <input id={`${uid}-location`} autoComplete="address-level2" className="input" value={form.location} onChange={update("location")} placeholder={t("careers.locationPlaceholder")} />
         </div>
         <div>
           <label htmlFor={`${uid}-experience`} className="label">
-            Experience
+            {t("careers.experience")}
           </label>
           <select id={`${uid}-experience`} className="input" value={form.experience} onChange={update("experience")}>
-            <option value="">Select</option>
-            {EXPERIENCE.map((x) => (
+            <option value="">{t("careers.select")}</option>
+            {t("careers.experienceOptions").split("\n").map((x) => (
               <option key={x} value={x}>
                 {x}
               </option>
@@ -165,13 +166,13 @@ export default function JobApplicationForm({ job, enquiry = false, onClose, clas
       </div>
       <div>
         <label htmlFor={`${uid}-qualification`} className="label">
-          Highest qualification
+          {t("careers.qualification")}
         </label>
-        <input id={`${uid}-qualification`} className="input" value={form.qualification} onChange={update("qualification")} placeholder="e.g. M.Sc Microbiology" />
+        <input id={`${uid}-qualification`} className="input" value={form.qualification} onChange={update("qualification")} placeholder={t("careers.qualificationPlaceholder")} />
       </div>
       <div>
         <label htmlFor={`${uid}-resume`} className="label">
-          Resume (optional)
+          {t("careers.resume")}
         </label>
         <label
           htmlFor={`${uid}-resume`}
@@ -182,7 +183,7 @@ export default function JobApplicationForm({ job, enquiry = false, onClose, clas
             {resume ? (
               <span className="block truncate font-medium text-ink">{resume.name}</span>
             ) : (
-              <span className="text-ink-soft">Choose a PDF or Word file (up to 5 MB)</span>
+              <span className="text-ink-soft">{t("careers.resumeHint")}</span>
             )}
           </span>
           {resume && (
@@ -210,7 +211,7 @@ export default function JobApplicationForm({ job, enquiry = false, onClose, clas
       </div>
       <div>
         <label htmlFor={`${uid}-message`} className="label">
-          {enquiry ? "Your message (optional)" : "A few words about you (optional)"}
+          {enquiry ? t("careers.enquiryMessage") : t("careers.message")}
         </label>
         <textarea
           id={`${uid}-message`}
@@ -218,7 +219,7 @@ export default function JobApplicationForm({ job, enquiry = false, onClose, clas
           className="input resize-none"
           value={form.message}
           onChange={update("message")}
-          placeholder={enquiry ? "Tell us about yourself and the kind of role you are looking for" : "Your background, and why this role"}
+          placeholder={enquiry ? t("careers.enquiryPlaceholder") : t("careers.messagePlaceholder")}
         />
       </div>
 
@@ -237,7 +238,7 @@ export default function JobApplicationForm({ job, enquiry = false, onClose, clas
       )}
       <button type="submit" disabled={status === "submitting"} className="btn-primary w-full">
         <Send size={16} aria-hidden="true" />{" "}
-        {status === "submitting" ? "Sending..." : enquiry ? "Send enquiry" : "Submit application"}
+        {status === "submitting" ? t("careers.sending") : enquiry ? t("careers.enquirySubmit") : t("careers.submit")}
       </button>
     </form>
   );

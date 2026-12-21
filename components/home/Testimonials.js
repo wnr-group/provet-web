@@ -1,6 +1,7 @@
 import Carousel from "@/components/sections/Carousel";
 import { parseSectionConfig } from "@/lib/sectionTypes";
 import Reveal from "@/components/motion/Reveal";
+import { getSiteText } from "@/lib/getSiteText";
 
 // The homepage testimonials rail.
 //
@@ -12,7 +13,8 @@ import Reveal from "@/components/motion/Reveal";
 //
 // Returns null when the admin clears it, so an emptied block leaves no
 // hollow band behind.
-export default function Testimonials({ section }) {
+export default async function Testimonials({ section }) {
+  const t = await getSiteText();
   // `isVisible === false` means the admin hid the block; the bespoke homepage
   // has to check that itself, where a managed page's renderer filters hidden
   // sections out before they ever reach it.
@@ -33,9 +35,9 @@ export default function Testimonials({ section }) {
       </svg>
       <Reveal className="relative">
         <div className="mx-auto mb-10 max-w-2xl px-4 text-center">
-          <span className="badge bg-brand-100 text-brand-700">In their words</span>
+          <span className="badge bg-brand-100 text-brand-700">{t("home.testimonialsEyebrow")}</span>
           <h2 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-            {section.title || "What Our Customers Say"}
+            {section.title || t("home.testimonialsTitle")}
           </h2>
           <span aria-hidden="true" className="mx-auto mt-4 block h-1 w-14 rounded-full bg-brand-600" />
           {section.body && <p className="mt-5 leading-relaxed text-ink-soft">{section.body}</p>}

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronUp, ChevronDown, Trash2, Plus, CheckCircle2, AlertCircle, PlayCircle, Upload, Copy } from "lucide-react";
 import clsx from "clsx";
 import { ImagePicker } from "@/components/admin/ImagePicker";
+import { borrowedPhotos } from "@/lib/newsPhotos";
 import RowsTable from "@/components/admin/RowsTable";
 import { adminUploadFile, adminCreateCategory } from "@/components/admin/adminApi";
 import { bodyToRows, rowsToBody } from "@/lib/contentFormat";
@@ -265,7 +266,7 @@ function PdfLinkHelper() {
   );
 }
 
-function ConfigFields({ section, categories, onConfig }) {
+function ConfigFields({ section, categories, onConfig, gallery = false }) {
   const { type, config } = section;
 
   if (type === "imageText") {
@@ -461,6 +462,7 @@ function ConfigFields({ section, categories, onConfig }) {
                       { key: "title", label: "Heading", placeholder: "Heading", width: "24%" },
                       { key: "text", label: "Text", type: "textarea", placeholder: "Text (optional)" },
                       { key: "href", label: "Link", placeholder: "/products or https://...", width: "22%" },
+                      ...(gallery ? [{ key: "images", label: "More photos", type: "images", width: "11rem" }] : []),
                     ]
               }
               rows={items}
@@ -702,16 +704,32 @@ function brandColumns(products, rows) {
 // text is written from them on every change. Deriving the rows back from the
 // body on each keystroke would trim a space typed at the end of a cell and
 // drop a just-added empty row, since the saved text keeps neither.
-function BodyRows({ format, body, onBody, products = [] }) {
-  const [rows, setRows] = useState(() => bodyToRows(format, body));
+// `gallery` (News) adds a Photos column, saved apart from the text under each
+// row's heading. A row with none shows the event photos the site borrows for it
+// (`borrowed`); those are only saved once changed.
+function BodyRows({ format, body, onBody, products = [], gallery, borrowed, onGallery }) {
+  const [rows, setRows] = useState(() =>
+    bodyToRows(format, body).map((row) => (gallery ? { ...row, images: gallery[row.heading?.trim()] || borrowedPhotos(row.heading, borrowed) } : row))
+  );
   const brands = format === "brands";
   return (
     <RowsTable
-      columns={brands ? brandColumns(products, rows) : BODY_COLUMNS[format]}
+      columns={
+        brands
+          ? brandColumns(products, rows)
+          : gallery
+            ? [...BODY_COLUMNS[format], { key: "images", label: "Photos", type: "images", width: "11rem" }]
+            : BODY_COLUMNS[format]
+      }
       rows={rows}
       onChange={(next) => {
         setRows(next);
-        onBody(rowsToBody(format, next));
+        const nextBody = rowsToBody(format, next);
+        if (!gallery) return onBody(nextBody);
+        const photos = next
+          .filter((r) => r.heading?.trim() && r.images?.length && String(r.images) !== String(borrowedPhotos(r.heading, borrowed)))
+          .map((r) => [r.heading.trim(), r.images]);
+        onGallery(nextBody, Object.fromEntries(photos));
       }}
       newRow={NEW_ROW[format]}
       addLabel={format === "stats" ? "Add figure" : brands ? "Add brand" : format === "regions" ? "Add region" : format === "distributors" ? "Add country" : "Add row"}
@@ -733,7 +751,7 @@ export function bodyFormatFor(section, override) {
 // `hint` / `hideConfig` / `bodyFormat` are per-block overrides from a fixed
 // page (FIXED_PAGE_DEFAULTS in the content admin): what the block does on its
 // page, type settings its layout ignores, and how its body is structured.
-export function SectionFields({ section, categories, products, editable, hint, hideConfig = false, bodyFormat, onCategoriesChange, onChange }) {
+export function SectionFields({ section, categories, products, editable, hint, hideConfig = false, bodyFormat, gallery, borrowed, onCategoriesChange, onChange }) {
   const definition = SECTION_TYPES[section.type] || SECTION_TYPES.richText;
   const fields = definition.fields;
   const set = (patch) => onChange({ ...section, ...patch });
@@ -782,6 +800,9 @@ export function SectionFields({ section, categories, products, editable, hint, h
               body={section.body}
               products={products}
               onBody={(body) => set({ body })}
+              gallery={gallery === "news" ? section.config?.gallery || {} : undefined}
+              borrowed={borrowed}
+              onGallery={(body, photos) => set({ body, config: { ...section.config, gallery: photos } })}
             />
           </div>
         ) : (
@@ -806,7 +827,7 @@ export function SectionFields({ section, categories, products, editable, hint, h
 
       {format === "species" && <SpeciesEditor config={section.config || {}} categories={categories} onConfig={onConfig} onCategoriesChange={onCategoriesChange} />}
 
-      {!hideConfig && <ConfigFields section={section} categories={categories} onConfig={onConfig} />}
+      {!hideConfig && <ConfigFields section={section} categories={categories} onConfig={onConfig} gallery={gallery === "events"} />}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import JobApplicationForm from "@/components/sections/JobApplicationForm";
+import { useSiteText } from "@/components/SiteTextProvider";
 
 // "Apply now" on a job poster: opens the application form (JobApplicationForm)
 // over the page. `job` is the position's title, shown at the top and sent with
@@ -11,11 +12,12 @@ import JobApplicationForm from "@/components/sections/JobApplicationForm";
 // A native <dialog>: it traps focus, closes on Escape and sits above the page
 // without any z-index juggling. A click on its dimmed backdrop closes it too.
 export default function JobApplyButton({ job }) {
+  const t = useSiteText();
   const dialogRef = useRef(null);
   const uid = useId();
   // Bumped on every opening, so the form starts clean each time (the key remounts it).
   const [round, setRound] = useState(0);
-  const position = job || "General application";
+  const position = job || t("careers.general");
 
   // The page behind does not scroll while the form is open: locked in open(),
   // released whenever the dialog closes (Escape, backdrop, buttons) or unmounts.
@@ -42,7 +44,7 @@ export default function JobApplyButton({ job }) {
   return (
     <>
       <button type="button" onClick={open} className="btn-accent mt-auto">
-        Apply now <ArrowUpRight size={16} aria-hidden="true" />
+        {t("careers.apply")} <ArrowUpRight size={16} aria-hidden="true" />
       </button>
 
       <dialog
@@ -60,7 +62,7 @@ export default function JobApplyButton({ job }) {
           >
             <X size={18} />
           </button>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-200">Apply for</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-200">{t("careers.applyFor")}</p>
           <h2 id={`${uid}-title`} className="mt-1 pr-10 font-display text-xl font-bold leading-snug">
             {position}
           </h2>

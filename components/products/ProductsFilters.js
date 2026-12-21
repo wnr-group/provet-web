@@ -7,6 +7,8 @@ import { Search, SlidersHorizontal, X, Check } from "lucide-react";
 import clsx from "clsx";
 import RangeLogo from "@/components/ui/RangeLogo";
 import { categoryTheme, rangeThemeVars } from "@/lib/categoryTheme";
+import { themeLabel } from "@/lib/siteText";
+import { useSiteText } from "@/components/SiteTextProvider";
 
 // The search box searches as you type once this many letters are in, after a
 // short pause - each search reloads the product grid, so it waits for the
@@ -28,6 +30,7 @@ const TYPEAHEAD_DELAY_MS = 350;
 // `children` (names and slugs), and any categories under a group as its
 // `children`, listed indented beneath it.
 export default function ProductsFilters({ tree = [], activeCategoryId, activeSubcategoryId, activeChildId, category, search }) {
+  const t = useSiteText();
   const { navigate, isPending } = useCatalogueNavigation();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -127,7 +130,7 @@ export default function ProductsFilters({ tree = [], activeCategoryId, activeSub
         className="flex w-full items-center justify-between gap-3 rounded-xl border border-brand-200 bg-white px-4 py-3 text-sm font-semibold text-ink transition hover:border-brand-300 lg:hidden"
       >
         <span className="flex items-center gap-2">
-          <SlidersHorizontal size={16} aria-hidden="true" className="text-(--range-accent)" /> Search &amp; filter
+          <SlidersHorizontal size={16} aria-hidden="true" className="text-(--range-accent)" /> {t("products.filterButton")}
           {activeCount > 0 && (
             <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-(--range-accent) px-1.5 text-[11px] font-bold text-white">
               {activeCount}
@@ -135,7 +138,7 @@ export default function ProductsFilters({ tree = [], activeCategoryId, activeSub
           )}
         </span>
         <span className="min-w-0 truncate text-xs font-medium text-ink-soft">
-          {[activeGroup?.name, search && `“${search}”`].filter(Boolean).join(" · ") || "Product groups"}
+          {[activeGroup?.name, search && `“${search}”`].filter(Boolean).join(" · ") || t("products.groups")}
         </span>
       </button>
 
@@ -165,7 +168,7 @@ export default function ProductsFilters({ tree = [], activeCategoryId, activeSub
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3 border-b border-brand-100 px-5 py-4">
-          <p className="font-display text-base font-bold text-ink">Filter products</p>
+          <p className="font-display text-base font-bold text-ink">{t("products.filterTitle")}</p>
           <div className="flex items-center gap-1">
             {activeCount > 0 && (
               <button
@@ -173,7 +176,7 @@ export default function ProductsFilters({ tree = [], activeCategoryId, activeSub
                 onClick={clearAll}
                 className="rounded-md px-2 py-1 text-xs font-semibold text-(--range-text) transition hover:bg-(--range-soft)"
               >
-                Clear all
+                {t("products.clearAll")}
               </button>
             )}
             <button
@@ -190,7 +193,7 @@ export default function ProductsFilters({ tree = [], activeCategoryId, activeSub
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5 pt-4 lg:max-h-[calc(100vh-11rem)] lg:[scrollbar-width:thin]">
           {/* Search */}
-          <SectionLabel htmlFor="product-search">Search</SectionLabel>
+          <SectionLabel htmlFor="product-search">{t("products.searchLabel")}</SectionLabel>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -205,7 +208,7 @@ export default function ProductsFilters({ tree = [], activeCategoryId, activeSub
               type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Product name"
+              placeholder={t("products.searchPlaceholder")}
               aria-label="Search products"
               aria-describedby="product-search-hint"
               className="input pl-9"
@@ -215,7 +218,7 @@ export default function ProductsFilters({ tree = [], activeCategoryId, activeSub
               needed before the type-ahead starts. */}
           <p id="product-search-hint" className="mt-1.5 min-h-4 text-[11px] text-ink-soft/80" aria-live="polite">
             {typed.length > 0 && typed.length < TYPEAHEAD_MIN
-              ? `Type ${TYPEAHEAD_MIN - typed.length} more letter${TYPEAHEAD_MIN - typed.length === 1 ? "" : "s"} to search`
+              ? t("products.typeMore", { count: TYPEAHEAD_MIN - typed.length })
               : ""}
           </p>
 
@@ -236,7 +239,7 @@ export default function ProductsFilters({ tree = [], activeCategoryId, activeSub
                   <span className="min-w-0 truncate font-display text-sm font-extrabold uppercase tracking-wide text-(--range-text)">{r.name}</span>
                 )}
                 <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.14em] text-(--range-text)">
-                  {theme.label || (range ? "Product group" : "")}
+                  {themeLabel(t, theme.label) || (range ? t("products.group") : "")}
                 </span>
               </div>
               <ul className="mt-2 space-y-0.5">
@@ -245,7 +248,7 @@ export default function ProductsFilters({ tree = [], activeCategoryId, activeSub
                     active={r.id === activeCategoryId && !activeSubcategoryId}
                     onClick={() => updateParams({ category: r.slug })}
                   >
-                    All {r.name}
+                    {t("products.all", { name: r.name })}
                   </OptionButton>
                 </li>
                 {/* Every group, a new empty one too. */}
@@ -282,7 +285,7 @@ export default function ProductsFilters({ tree = [], activeCategoryId, activeSub
         {/* Drawer footer: back to the results. */}
         <div className="border-t border-brand-100 p-4 lg:hidden">
           <button type="button" onClick={() => setDrawerOpen(false)} className="btn-primary w-full">
-            {isPending ? "Updating…" : "Show products"}
+            {isPending ? t("products.updating") : t("products.show")}
           </button>
         </div>
       </div>

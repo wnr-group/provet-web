@@ -3,6 +3,7 @@ import JobApplyButton from "@/components/sections/JobApplyButton";
 import JobApplicationForm from "@/components/sections/JobApplicationForm";
 import Pic from "@/components/ui/Pic";
 import { Enter, EnterGroup, EnterItem } from "@/components/sections/entrances";
+import { getSiteText } from "@/lib/getSiteText";
 
 // The Careers page's openings: each job is a poster the admin uploads
 // (Admin > Website Content > Careers > an Image cards section set to "Job
@@ -30,7 +31,8 @@ import { Enter, EnterGroup, EnterItem } from "@/components/sections/entrances";
 const POSTER_REM = 20;
 const GAP_REM = 2.5;
 
-export default function JobPosters({ section, items }) {
+export default async function JobPosters({ section, items }) {
+  const t = await getSiteText();
   const posters = items.filter((it) => it.image);
   if (!posters.length) return <VacancyEnquiry hasJobs={false} />;
   const perRow = section.config.columns || 4;
@@ -66,7 +68,7 @@ export default function JobPosters({ section, items }) {
                   className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-center bg-gradient-to-t from-brand-900/70 to-transparent px-4 pb-4 pt-16 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 max-sm:opacity-100"
                 >
                   <span className="flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-800 shadow-soft">
-                    <Maximize2 size={13} /> View full poster
+                    <Maximize2 size={13} /> {t("careers.viewPoster")}
                   </span>
                 </span>
               </a>
@@ -103,19 +105,20 @@ function Heading({ title, description }) {
 // A form to ask about vacancies - the same details and resume as the "Apply now"
 // form, sent to the same HR address. Under the posters it is for the role that is
 // not among them; with no posters it explains that nothing is open right now.
-function VacancyEnquiry({ hasJobs }) {
+async function VacancyEnquiry({ hasJobs }) {
+  const t = await getSiteText();
   return (
     <div className="mx-auto max-w-2xl">
       <Enter preset="drop">
         <div className="mb-8 text-center">
           <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-            {hasJobs ? "Don't see the right role?" : "No openings right now"}
+            {hasJobs ? t("careers.noRole") : t("careers.noOpenings")}
           </h2>
           <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-12 rounded-full bg-accent-500" />
           <p className="mt-4 text-sm leading-relaxed text-ink-soft sm:text-base">
             {hasJobs
-              ? "Ask us about any vacancy, or leave your details and your resume, and we will get in touch when a suitable role opens."
-              : "We have no jobs posted at the moment. Ask us about any vacancy, or leave your details and we will get in touch when a suitable role opens."}
+              ? t("careers.noRoleText")
+              : t("careers.noOpeningsText")}
           </p>
         </div>
       </Enter>

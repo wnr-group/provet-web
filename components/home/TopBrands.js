@@ -6,6 +6,8 @@ import SiteImage from "@/components/ui/SiteImage";
 import Reveal from "@/components/motion/Reveal";
 import BrandSlider from "@/components/home/BrandSlider";
 import { categoryTheme, rangeThemeVars } from "@/lib/categoryTheme";
+import { themeLabel } from "@/lib/siteText";
+import { getSiteText } from "@/lib/getSiteText";
 
 const FALLBACK_IMG =
   "https://images.unsplash.com/photo-1664216294580-079bc527ae49?auto=format&fit=crop&w=600&h=450&q=80";
@@ -18,7 +20,8 @@ const FALLBACK_IMG =
 //
 // `brands` is [{ product, tagline }] from the "top-brands" block in Admin >
 // Website Content > Homepage (lib/homeContent.js), resolved in the page.
-export default function TopBrands({ brands, title = "Top Brands" }) {
+export default async function TopBrands({ brands, title = "Top Brands" }) {
+  const t = await getSiteText();
   if (!brands?.length) return null;
   // Bovinova has no products yet, so until it does the slider shows two
   // placeholder cards for it, linking to its catalogue page. They disappear
@@ -30,7 +33,7 @@ export default function TopBrands({ brands, title = "Top Brands" }) {
     <section className="relative isolate overflow-hidden bg-brand-100 py-10 sm:py-12">
       <div className="container-page">
         <Reveal>
-          <SectionHeading animated align="center" eyebrow="Flagship Range" title={title} />
+          <SectionHeading animated align="center" eyebrow={t("home.brandsEyebrow")} title={title} />
         </Reveal>
 
         {/* One scrolling, snapping row that moves on by itself - see BrandSlider. */}
@@ -50,10 +53,11 @@ const BOVINOVA_PLACEHOLDERS = [1, 2].map((n) => ({
   placeholder: true,
 }));
 
-function BrandTile({ product, tagline, placeholder = false }) {
+async function BrandTile({ product, tagline, placeholder = false }) {
+  const t = await getSiteText();
   const theme = categoryTheme(product.category);
   // These cards call Bovinova's range "Livestock" rather than the theme's "Cattle".
-  const rangeLabel = product.category?.slug === "bovinova" ? "Livestock" : theme.label;
+  const rangeLabel = product.category?.slug === "bovinova" ? t("home.livestockLabel") : themeLabel(t, theme.label);
 
   return (
     <Link
@@ -71,7 +75,7 @@ function BrandTile({ product, tagline, placeholder = false }) {
         {placeholder ? (
           <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-brand-50 text-center">
             <span className="font-display text-2xl font-extrabold tracking-tight text-brand-600">{product.name.toUpperCase()}</span>
-            <span className="text-sm font-medium text-ink-soft">Livestock range</span>
+            <span className="text-sm font-medium text-ink-soft">{t("home.livestockRange")}</span>
           </div>
         ) : (
           <SiteImage
@@ -102,9 +106,9 @@ function BrandTile({ product, tagline, placeholder = false }) {
         <h3 className="mt-1.5 font-display text-lg font-bold leading-snug text-ink">
           {placeholder ? product.name : <ProductName name={product.name} slug={product.slug} className="h-6" sizes="240px" />}
         </h3>
-        {tagline && <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-ink-soft">{tagline}</p>}
+        {tagline && <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-ink-soft">{placeholder ? t("home.comingSoon") : tagline}</p>}
         <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-(--range-text)">
-          View product
+          {t("products.view")}
           <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-1" />
         </span>
       </div>

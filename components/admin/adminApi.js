@@ -169,3 +169,8 @@ export const adminUploadFile = async (file) => {
   if (!res.ok) throw Object.assign(new Error(data?.error || "Upload failed"), { data, status: res.status });
   return data;
 };
+
+// ---- Admin: Site text ----
+export const adminGetSiteText = () => apiFetch("/admin/site-text");
+export const adminUpdateSiteText = (values) =>
+  apiFetch("/admin/site-text", { method: "PUT", body: JSON.stringify({ values }) });

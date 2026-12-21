@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import FallbackPic from "@/components/ui/FallbackPic";
 import RangeLogo from "@/components/ui/RangeLogo";
 import { categoryTheme } from "@/lib/categoryTheme";
+import { getSiteText } from "@/lib/getSiteText";
 
 const ICON_FALLBACK =
   "https://images.unsplash.com/photo-1598016717029-026340d417d4?auto=format&fit=crop&w=300&h=300&q=80";
@@ -13,7 +14,8 @@ const RANGE_FALLBACKS = {
   blunova: "https://idunefhzkgfcpwqwefbr.supabase.co/storage/v1/object/public/uploads/1795438786915-e403b8398fbe.png",
 };
 
-export default function CategoryCard({ category }) {
+export default async function CategoryCard({ category }) {
+  const t = await getSiteText();
   const logo = category.logo || categoryTheme(category).logo;
   return (
     <Link
@@ -54,7 +56,7 @@ export default function CategoryCard({ category }) {
         <p className="mt-1.5 min-h-5">
           {typeof category.productCount === "number" && (
             <span className="rounded-full bg-mist-100 px-2 py-0.5 text-[11px] font-medium text-ink-soft transition-colors group-hover:bg-accent-100 group-hover:text-accent-700">
-              {category.productCount} products
+              {category.productCount} {t("home.productsCount")}
             </span>
           )}
         </p>
@@ -63,7 +65,7 @@ export default function CategoryCard({ category }) {
       {/* Always shown on touch screens (there is no hover to reveal it); from
           `sm` up it rises in with the hover so a resting grid stays quiet. */}
       <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent-600 transition duration-300 sm:translate-y-1 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100">
-        Explore <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
+        {t("home.explore")} <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
       </span>
     </Link>
   );

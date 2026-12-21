@@ -12,6 +12,7 @@ import Testimonials from "@/components/home/Testimonials";
 import CtaBanner from "@/components/home/CtaBanner";
 import KnowledgeCentre from "@/components/home/KnowledgeCentre";
 import VideoGallery from "@/components/home/VideoGallery";
+import { getSiteText } from "@/lib/getSiteText";
 
 // Without this, Next.js prerenders this page once at build time (no
 // searchParams/cookies/etc. here to trigger dynamic rendering automatically)
@@ -19,11 +20,10 @@ import VideoGallery from "@/components/home/VideoGallery";
 // the live homepage without a full rebuild. Force it to render per-request.
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: { absolute: "Provet" },
-  description:
-    "Browse Provet's catalogue of veterinary medicines, vaccines and animal healthcare products. Request a quote from our expert team.",
-};
+export async function generateMetadata() {
+  const t = await getSiteText();
+  return { title: { absolute: "Provet" }, description: t("seo.homeDescription") };
+}
 
 // The homepage is laid out from Admin > Website Content > Homepage
 // (lib/homeContent.js): each block's copy, whether it shows, and - for the

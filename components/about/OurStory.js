@@ -2,11 +2,7 @@ import { BookOpen, Fish, Feather, Beef } from "lucide-react";
 import Reveal from "@/components/motion/Reveal";
 import { Tilt, Parallax, DrawLine, SplitText } from "@/components/motion/effects";
 import Counter from "@/components/motion/Counter";
-
-const MAIN_IMAGE =
-  "https://images.unsplash.com/photo-1630090374791-c9eb7bab3935?auto=format&fit=crop&w=1100&h=900&q=80";
-const INSET_IMAGE =
-  "https://images.unsplash.com/photo-1766744489655-328ec3d4f417?auto=format&fit=crop&w=520&h=520&q=80";
+import { getSiteText } from "@/lib/getSiteText";
 
 // The About page's "Our Story": an editorial split, a layered picture on one
 // side and the story set as a lead paragraph on the other.
@@ -25,7 +21,8 @@ const INSET_IMAGE =
 // Tilt and Parallax switch themselves off on touch screens and under
 // prefers-reduced-motion; the CSS hover movement is `motion-safe:` only, with
 // the global reduced-motion rule in globals.css as the backstop.
-export default function OurStory({ story }) {
+export default async function OurStory({ story }) {
+  const t = await getSiteText();
   if (!story?.title && !story?.body) return null;
 
   // The first sentence leads, larger; the rest follows as body copy.
@@ -59,7 +56,7 @@ export default function OurStory({ story }) {
                 <Parallax distance={18} className="absolute -inset-y-[6%] inset-x-0">
                   {/* eslint-disable-next-line @next/next/no-img-element -- fixed decorative photo */}
                   <img
-                    src={MAIN_IMAGE}
+                    src={t("images.storyMain")}
                     alt="White broiler hens in a commercial poultry house"
                     loading="lazy"
                     className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-[1400ms] motion-safe:ease-out motion-safe:group-hover:scale-[1.07]"
@@ -70,11 +67,11 @@ export default function OurStory({ story }) {
                   className="absolute inset-0 bg-gradient-to-t from-brand-900/65 via-brand-900/10 to-transparent opacity-70 transition-opacity duration-700 group-hover:opacity-100"
                 />
                 <figcaption className="absolute bottom-0 left-0 flex max-w-[75%] flex-wrap items-center gap-x-2 gap-y-1 p-5 text-sm font-semibold text-white motion-safe:translate-y-2 motion-safe:opacity-80 motion-safe:transition motion-safe:duration-500 motion-safe:group-hover:translate-y-0 motion-safe:group-hover:opacity-100 sm:p-6">
-                  <Feather size={15} className="text-accent-300" /> Poultry
+                  <Feather size={15} className="text-accent-300" /> {t("story.tagPoultry")}
                   <span className="text-white/40">·</span>
-                  <Fish size={15} className="text-accent-300" /> Aquaculture
+                  <Fish size={15} className="text-accent-300" /> {t("story.tagAqua")}
                   <span className="text-white/40">·</span>
-                  <Beef size={15} className="text-accent-300" /> Livestock
+                  <Beef size={15} className="text-accent-300" /> {t("story.tagLivestock")}
                 </figcaption>
               </div>
 
@@ -84,7 +81,7 @@ export default function OurStory({ story }) {
                   <div className="aspect-square overflow-hidden rounded-3xl bg-mist-100 shadow-[0_24px_40px_-18px_rgba(21,18,48,0.55)] ring-[6px] ring-white motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover:-translate-x-2 motion-safe:group-hover:-translate-y-2">
                     {/* eslint-disable-next-line @next/next/no-img-element -- fixed decorative photo */}
                     <img
-                      src={INSET_IMAGE}
+                      src={t("images.storyInset")}
                       alt="Circular fish-farm pens seen from above"
                       loading="lazy"
                       className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-[1400ms] motion-safe:ease-out motion-safe:group-hover:scale-110"
@@ -95,8 +92,8 @@ export default function OurStory({ story }) {
 
               {/* Founded tag, frontmost. */}
               <div className="absolute left-1 top-6 rounded-2xl bg-white px-4 py-3 shadow-card ring-1 ring-brand-100 [transform:translateZ(70px)] motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:-translate-y-1 sm:-left-6 sm:top-8">
-                <p className="text-xs font-medium text-ink-soft">Since</p>
-                <p className="mt-1 font-display text-2xl font-extrabold leading-none text-brand-700">2009</p>
+                <p className="text-xs font-medium text-ink-soft">{t("story.sinceLabel")}</p>
+                <p className="mt-1 font-display text-2xl font-extrabold leading-none text-brand-700">{t("story.sinceYear")}</p>
               </div>
             </figure>
           </Tilt>
@@ -104,11 +101,11 @@ export default function OurStory({ story }) {
 
         <Reveal direction="left" delay={0.1}>
           <span className="badge bg-accent-100 text-accent-700">
-            <BookOpen size={14} /> Our Story
+            <BookOpen size={14} /> {t("story.eyebrow")}
           </span>
           <SplitText
             as="h2"
-            text={story.title || "Our Story"}
+            text={story.title || t("story.eyebrow")}
             delay={0.1}
             className="mt-4 block font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl"
           />
@@ -118,19 +115,19 @@ export default function OurStory({ story }) {
 
           <dl className="mt-8 grid max-w-md grid-cols-2 gap-4 border-t border-brand-100 pt-6">
             <div>
-              <dt className="sr-only">Years in animal health</dt>
-              <dd className="font-display text-3xl font-extrabold tabular-nums text-brand-700"><Counter value="17+" /></dd>
-              <dd className="mt-1 text-xs font-medium text-ink-soft">Years in animal health</dd>
+              <dt className="sr-only">{t("story.yearsLabel")}</dt>
+              <dd className="font-display text-3xl font-extrabold tabular-nums text-brand-700"><Counter value={t("story.yearsValue")} /></dd>
+              <dd className="mt-1 text-xs font-medium text-ink-soft">{t("story.yearsLabel")}</dd>
             </div>
             <div>
-              <dt className="sr-only">Specialist ranges</dt>
-              <dd className="font-display text-3xl font-extrabold tabular-nums text-brand-700"><Counter value="3" duration={0.9} /></dd>
+              <dt className="sr-only">{t("story.rangesLabel")}</dt>
+              <dd className="font-display text-3xl font-extrabold tabular-nums text-brand-700"><Counter value={t("story.rangesValue")} duration={0.9} /></dd>
               <dd className="mt-1 text-xs font-medium text-ink-soft">
-                Ranges:
+                {t("story.rangesLabel")}
                 <ul className="mt-0.5 space-y-0.5">
-                  <li>Avinova-Poultry</li>
-                  <li>Blunova-Aqua</li>
-                  <li>Bovinova-Cattle</li>
+                  {t("story.rangesList").split("\n").map((range) => (
+                    <li key={range}>{range}</li>
+                  ))}
                 </ul>
               </dd>
             </div>

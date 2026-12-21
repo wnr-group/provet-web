@@ -9,6 +9,7 @@ import Counter from "@/components/motion/Counter";
 import { useMotionEnv } from "@/components/motion/MotionProvider";
 import SiteImage from "@/components/ui/SiteImage";
 import { EASE } from "@/lib/motion";
+import { useSiteText } from "@/components/SiteTextProvider";
 
 // Requested at full-bleed width now that the image spans the viewport rather
 // than sitting in a ~450px card.
@@ -73,6 +74,7 @@ const subscribeVisibility = (onChange) => {
 const readVisible = () => document.visibilityState === "visible";
 
 export default function Hero({ banners = [], badge = "Trusted by veterinarians nationwide", stats = STATS }) {
+  const t = useSiteText();
   const slides = useMemo(
     () =>
       banners.length
@@ -84,11 +86,11 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
               subtitle:
                 "Antibiotics, vaccines, supplements and therapeutic solutions formulated for better animal health outcomes.",
               image: HERO_FALLBACK,
-              ctaText: "Explore Products",
+              ctaText: t("hero.defaultButton"),
               ctaLink: "/products",
             },
           ],
-    [banners]
+    [banners, t]
   );
 
   const [active, setActive] = useState(0);
@@ -424,10 +426,10 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
             className="mt-8 flex flex-wrap gap-3"
           >
             <Link href={slide.ctaLink || "/products"} className="btn-accent">
-              {slide.ctaText || "Explore Products"} <ArrowRight size={16} />
+              {slide.ctaText || t("hero.defaultButton")} <ArrowRight size={16} />
             </Link>
             <Link href="/contact" className="btn bg-white/10 text-white backdrop-blur-sm hover:bg-white/20">
-              Talk to Our Team
+              {t("hero.secondButton")}
             </Link>
           </motion.div>
 

@@ -23,6 +23,7 @@ import Reveal from "@/components/motion/Reveal";
 import { DrawLine } from "@/components/motion/effects";
 import { Enter, EnterGroup, EnterItem } from "@/components/sections/entrances";
 import { DEFAULT_HERO, bannerFor, pageCrumbs } from "@/components/sections/ContentPage";
+import { getSiteText } from "@/lib/getSiteText";
 
 const PAGE_KEY = "about/core-values";
 
@@ -52,6 +53,7 @@ const markFor = (name) => MARKS.find((m) => m.match.test(name)) || DEFAULT_MARK;
 // Any other block an admin adds renders between the values and the CTA,
 // through PageSections, so nothing added in the admin is dropped.
 export default async function CoreValuesPage() {
+  const t = await getSiteText();
   const data = await getManagedPage(PAGE_KEY);
   if (!data) notFound();
   const { page, sections } = data;
@@ -66,7 +68,7 @@ export default async function CoreValuesPage() {
     <div className="bg-white">
       <PageBanner
         {...bannerFor(PAGE_KEY)}
-        crumbs={pageCrumbs(PAGE_KEY, page.title)}
+        crumbs={pageCrumbs(PAGE_KEY, page.title, t)}
         title={page.title}
         description={page.description}
         image={page.heroImage || DEFAULT_HERO}
@@ -79,7 +81,7 @@ export default async function CoreValuesPage() {
           <div className="container-page max-w-4xl text-center">
             <Reveal distance={8}>
               <h2 className="text-balance font-display text-2xl font-extrabold leading-tight tracking-tight text-brand-800 sm:text-3xl">
-                {intro.title || "Our values"}
+                {intro.title || t("coreValues.heading")}
               </h2>
               <DrawLine className="mx-auto mt-3 block h-1 w-16 rounded-full bg-accent-500" />
             </Reveal>
@@ -116,7 +118,7 @@ export default async function CoreValuesPage() {
                   >
                     <article className="group flex flex-col items-center text-center">
                       <span className="relative flex h-36 w-36 items-center justify-center rounded-full bg-white shadow-card transition duration-500 group-hover:-translate-y-2 group-hover:shadow-lift">
-                        <span aria-hidden="true" className="absolute -inset-2.5 rounded-full border-2 border-dashed border-accent-300 transition-transform duration-[1400ms] group-hover:rotate-90" />
+                        <span aria-hidden="true" className="absolute -inset-2.5 rounded-full border-[3px] border-dashed border-accent-500 transition-transform duration-[1400ms] group-hover:rotate-90" />
                         <LineMark icon={mark.icon} companion={mark.companion} backdrop="#fff" />
                       </span>
                       <h3 className="mt-6 font-display text-lg font-bold tracking-tight text-brand-800 transition-colors group-hover:text-accent-600">

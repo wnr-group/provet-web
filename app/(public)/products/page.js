@@ -15,6 +15,8 @@ import { brochureAvailable } from "@/lib/brochureSettings";
 import { CatalogueNavigationProvider, PendingResults } from "@/components/catalogue/CatalogueNavigation";
 import { categoryTheme, rangeThemeVars } from "@/lib/categoryTheme";
 import BookletRequest from "@/components/products/BookletRequest";
+import { themeLabel } from "@/lib/siteText";
+import { getSiteText } from "@/lib/getSiteText";
 
 // Product groups that list no products online: visitors are sent to the
 // booklets page to request one instead.
@@ -39,10 +41,10 @@ function rangesSentence(ranges) {
   return ` across ${count} specialist range${ranges.length === 1 ? "" : "s"}: ${list}`;
 }
 
-export const metadata = {
-  title: "Products",
-  description: "Browse Provet's full catalogue by category and subcategory, or search for a specific product.",
-};
+export async function generateMetadata() {
+  const t = await getSiteText();
+  return { title: t("seo.productsTitle"), description: t("seo.productsDescription") };
+}
 
 // The catalogue, laid out the way the animal-health companies' catalogues
 // are: a short header, the ranges as tiles to pick the sector first, then the
@@ -52,6 +54,7 @@ export const metadata = {
 // One page of products (LIMIT) is fetched per request, plus the cached
 // category tree and the brochure settings.
 export default async function Products({ searchParams }) {
+  const t = await getSiteText();
   const params = await searchParams;
   const category = params.category || "";
   const search = params.search || "";
@@ -96,31 +99,43 @@ export default async function Products({ searchParams }) {
       ? [{ key: "group", label: activeSubcategory.name, clear: { category: activeCategory?.slug || "" } }]
       : []),
     ...(activeChild ? [{ key: "child", label: activeChild.name, clear: { category: activeSubcategory.slug } }] : []),
-    ...(search ? [{ key: "search", label: `Search: “${search}”`, clear: { search: "" } }] : []),
+    ...(search ? [{ key: "search", label: t("products.searchChip", { query: search }), clear: { search: "" } }] : []),
   ];
+
+  // Admin > Website Content > Products can give the overview and each range
+  // page its own banner, title and description; empty keeps what follows from
+  // Categories.
+  const rangeText = (key) => (activeCategory ? t(`range.${activeCategory.slug}.${key}`) : "");
+  const onRangePage = activeNode === activeCategory;
+  const ownTitle = onRangePage ? rangeText("title") : "";
+  const rangePhotos = tree.map((r) => r.image).filter(Boolean);
+  const banner = activeCategory
+    ? [{ src: t(`images.banner.${activeCategory.slug}`) || activeCategory.image, alt: activeCategory.name }]
+    : [
+        { src: t("images.productsBanner") || rangePhotos[0], alt: "" },
+        { src: t("images.productsBanner2") || rangePhotos[1], alt: "" },
+      ];
 
   return (
     <div className="range-theme bg-white" style={rangeThemeVars(theme)}>
       <CatalogueHeader
         tint={theme.base}
-        eyebrow={activeCategory ? theme.label || activeCategory.name : "Product catalogue"}
-        title={activeNode ? activeNode.name : "Our Products"}
+        eyebrow={activeCategory ? themeLabel(t, theme.label) || activeCategory.name : t("products.eyebrow")}
+        title={activeNode ? ownTitle || activeNode.name : t("products.title")}
         description={
+          (onRangePage && rangeText("description")) ||
           activeNode?.description ||
           activeSubcategory?.description ||
           activeCategory?.description ||
-          `Explore Provet's complete catalogue${rangesSentence(tree)}. From anticoccidials, growth promoters and probiotics to mineral mixtures, feed additives and water-quality solutions, every formulation is research-based and backed by our technical services and support.`
+          t("products.intro", { ranges: rangesSentence(tree) })
         }
-        logo={activeCategory ? { logo: theme.logo, alt: activeCategory.name, asTitle: !activeSubcategory } : null}
+        logo={activeCategory ? { logo: theme.logo, alt: activeCategory.name, asTitle: !activeSubcategory && !ownTitle } : null}
         // The range's own photo from the admin; for the whole catalogue, the
         // ranges' photos (the header shows the first two that are set).
-        images={(activeCategory ? [activeCategory] : tree).map((r) => ({
-          src: r.image,
-          alt: r.name,
-        }))}
+        images={banner}
         crumbs={[
-          { label: "Home", href: "/" },
-          { label: "Products", href: activeCategory ? "/products" : undefined },
+          { label: t("nav.home"), href: "/" },
+          { label: t("nav.products"), href: activeCategory ? "/products" : undefined },
           ...(activeCategory
             ? [{ label: activeCategory.name, href: activeSubcategory ? `/products?category=${activeCategory.slug}` : undefined }]
             : []),
@@ -206,11 +221,11 @@ export default async function Products({ searchParams }) {
                   // A search with no matches, or a range or product group just
                   // added in the admin that has no products yet.
                   <EmptyState
-                    title={search || !activeNode ? "No products found" : `No products in ${activeNode.name} yet`}
+                    title={search || !activeNode ? t("products.noneFound") : t("products.noneIn", { name: activeNode.name })}
                     description={
                       search || !activeNode
-                        ? "Try a different search term, or choose another range or product group."
-                        : "Products added to it in the admin will appear here. Meanwhile, browse the other ranges above."
+                        ? t("products.noneFoundText")
+                        : t("products.noneInText")
                     }
                   />
                 )}

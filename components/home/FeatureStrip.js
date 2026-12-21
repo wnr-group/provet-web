@@ -1,6 +1,7 @@
 import { Truck, ShieldCheck, FlaskConical, Microscope, GraduationCap, Factory, Handshake, ClipboardCheck, HeartPulse } from "lucide-react";
 import clsx from "clsx";
 import Reveal, { RevealGroup, RevealItem } from "@/components/motion/Reveal";
+import { getSiteText } from "@/lib/getSiteText";
 
 // The icons, by position - the points themselves are the admin's.
 const ICONS = [Truck, ShieldCheck, FlaskConical, Microscope, GraduationCap, Factory, Handshake, ClipboardCheck, HeartPulse];
@@ -21,7 +22,8 @@ const DEFAULT_ITEMS = [
 // line of description, with hairline dividers between columns). More than
 // that would make a tall, sparse wall of text, so they become compact cards
 // in a grid: three across (two on tablets), icon beside the text.
-export default function FeatureStrip({ items = DEFAULT_ITEMS, title = "" }) {
+export default async function FeatureStrip({ items = DEFAULT_ITEMS, title = "" }) {
+  const t = await getSiteText();
   const features = items.slice(0, 12).map((item, i) => ({
     icon: ICONS[i % ICONS.length],
     title: item.heading,
@@ -36,7 +38,7 @@ export default function FeatureStrip({ items = DEFAULT_ITEMS, title = "" }) {
         <div className="container-page py-10 sm:py-14">
           {title && (
             <Reveal className="mx-auto mb-8 max-w-2xl text-center sm:mb-10">
-              <span className="text-xs font-semibold uppercase tracking-[0.25em] text-accent-600">Our strengths</span>
+              <span className="text-xs font-semibold uppercase tracking-[0.25em] text-accent-600">{t("home.strengthsEyebrow")}</span>
               <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-brand-900 sm:text-3xl">{title}</h2>
             </Reveal>
           )}

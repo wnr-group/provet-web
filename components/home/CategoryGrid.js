@@ -6,6 +6,8 @@ import { Parallax, Tilt } from "@/components/motion/effects";
 import { categoryTheme } from "@/lib/categoryTheme";
 import RangeLogo from "@/components/ui/RangeLogo";
 import FallbackPic from "@/components/ui/FallbackPic";
+import { themeLabel } from "@/lib/siteText";
+import { getSiteText } from "@/lib/getSiteText";
 
 const FALLBACK_IMG =
   "https://images.unsplash.com/photo-1589922583749-6b8473a85048?auto=format&fit=crop&w=1200&h=900&q=80";
@@ -20,7 +22,8 @@ const FALLBACK_IMG =
 // subcategory.
 // `title` / `description` come from the "species" block in Admin > Website
 // Content > Homepage (lib/homeContent.js).
-export default function CategoryGrid({ categories, title = "Solutions by Species", description, config = {} }) {
+export default async function CategoryGrid({ categories, title, description, config = {} }) {
+  const t = await getSiteText();
   if (!categories?.length) return null;
   const eyebrow = config.eyebrow || "Our Portfolio";
   const buttonLabel = config.buttonLabel || "View Full Portfolio";
@@ -33,7 +36,7 @@ export default function CategoryGrid({ categories, title = "Solutions by Species
       <div className="container-page">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <Reveal>
-            <SectionHeading animated tone="light" eyebrow={eyebrow} title={title} description={description || undefined} />
+            <SectionHeading animated tone="light" eyebrow={eyebrow} title={title || t("home.speciesTitle")} description={description || undefined} />
           </Reveal>
           <Link href="/products" className="btn border border-white/40 text-white hover:bg-white/10 hidden sm:inline-flex">
             {buttonLabel} <ArrowRight size={16} />
@@ -75,7 +78,8 @@ export default function CategoryGrid({ categories, title = "Solutions by Species
   );
 }
 
-function RangePanel({ category, override = {} }) {
+async function RangePanel({ category, override = {} }) {
+  const t = await getSiteText();
   const href = `/products?category=${category.slug}`;
   // The range's own colour (amber for Avinova, ocean for Blunova) marks its
   // label rule and link, the same colours the catalogue themes it with.
@@ -83,7 +87,7 @@ function RangePanel({ category, override = {} }) {
   // Set in Admin > Website Content > Homepage > Solutions by Species; empty
   // keeps the range's own name, photo, label and wordmark.
   const name = override.name || category.name;
-  const label = override.label || theme.label;
+  const label = override.label || themeLabel(t, theme.label);
   const logo = override.logo ? { src: override.logo } : theme.logo;
 
   // The whole panel is one link, so a click anywhere on it - the photo, the
@@ -141,10 +145,10 @@ function RangePanel({ category, override = {} }) {
               breaks between them rather than mid-phrase. */}
           <p className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5 text-sm text-white/80">
             <span className="whitespace-nowrap">
-              <span className="font-semibold text-white">{category.productCount}</span> products
+              <span className="font-semibold text-white">{category.productCount}</span> {t("home.productsCount")}
             </span>
             <span className="whitespace-nowrap">
-              <span className="font-semibold text-white">{category.children.length}</span> product groups
+              <span className="font-semibold text-white">{category.children.length}</span> {t("home.groupsCount")}
             </span>
           </p>
           <span

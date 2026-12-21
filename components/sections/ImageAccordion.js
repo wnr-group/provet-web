@@ -7,6 +7,7 @@ import clsx from "clsx";
 import { Enter } from "@/components/sections/entrances";
 import SiteImage from "@/components/ui/SiteImage";
 import { useMotionEnv } from "@/components/motion/MotionProvider";
+import { useSiteText } from "@/components/SiteTextProvider";
 
 // The "Expanding image panels" style of an Image cards section, as a feature
 // reel: one large photo card on the left showing the chosen item, and a
@@ -21,6 +22,7 @@ import { useMotionEnv } from "@/components/motion/MotionProvider";
 const REEL_MS = 6000;
 
 export default function ImageAccordion({ section, items }) {
+  const t = useSiteText();
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   // Auto-advance only for people who haven't asked for less motion.
@@ -81,7 +83,7 @@ export default function ImageAccordion({ section, items }) {
                 <h3 className="min-w-0 flex-1 truncate font-display text-xl font-bold tracking-tight text-white">{current.title}</h3>
                 {current.href && (
                   <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent-500 px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_16px_-8px_rgba(0,0,0,0.5)] transition group-hover:bg-accent-400">
-                    Explore <ArrowUpRight size={15} className="transition-transform duration-300 group-hover:rotate-45" />
+                    {t("home.explore")} <ArrowUpRight size={15} className="transition-transform duration-300 group-hover:rotate-45" />
                   </span>
                 )}
               </div>
@@ -153,7 +155,7 @@ export default function ImageAccordion({ section, items }) {
                 {item.text && <p className="mt-2 text-sm leading-relaxed text-ink-soft">{item.text}</p>}
                 {item.href && (
                   <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-600">
-                    Explore <ArrowUpRight size={15} />
+                    {t("home.explore")} <ArrowUpRight size={15} />
                   </span>
                 )}
               </div>

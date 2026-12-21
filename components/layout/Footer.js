@@ -6,8 +6,11 @@ import { getActiveSocialLinks, getContentSections } from "@/lib/data";
 import { contactInfo, telHref, addressLines } from "@/lib/contactContent";
 import { FOOTER_NAV } from "@/lib/navigation";
 import { RevealGroup, RevealItem } from "@/components/motion/Reveal";
+import { navLabel } from "@/lib/siteText";
+import { getSiteText } from "@/lib/getSiteText";
 
 export default async function Footer() {
+  const t = await getSiteText();
   // Contact facts and the tagline come from Admin > Website Content >
   // Contact Us (the same blocks the contact page shows), so the footer can't
   // drift out of step with it.
@@ -44,7 +47,7 @@ export default async function Footer() {
         >
           <div>
             <Link href="/" aria-label="Provet - home" className="inline-block rounded-xl bg-white px-3 py-2">
-              <Image src="/logo-full.png" alt="Provet - Excellence through Innovation" width={894} height={331} className="h-14 w-auto" />
+              <Image src={t("images.logo")} alt={t("header.logoAlt")} width={894} height={331} className="h-14 w-auto" />
             </Link>
             {info.tagline && (
               <p className="mt-4 max-w-xs text-sm leading-relaxed text-brand-200 md:max-w-md lg:max-w-xs">{info.tagline}</p>
@@ -59,7 +62,7 @@ export default async function Footer() {
             pointed at /products; real categories now come from the database. */}
         {FOOTER_NAV.map((group) => (
           <RevealItem key={group.title} distance={12} duration={0.45}>
-            <h4 className="mb-4 text-sm font-semibold uppercase tracking-wide text-white">{group.title}</h4>
+            <h4 className="mb-4 text-sm font-semibold uppercase tracking-wide text-white">{t(group.title === "About Us" ? "footer.aboutTitle" : "footer.linksTitle")}</h4>
             <ul className="space-y-2.5 text-sm">
               {group.links.map((link) => (
                 <li key={link.href}>
@@ -69,7 +72,7 @@ export default async function Footer() {
                     href={link.href}
                     className="inline-block transition-transform duration-200 ease-out hover:translate-x-1 hover:text-accent-300"
                   >
-                    {link.label}
+                    {navLabel(t, link.label)}
                   </Link>
                 </li>
               ))}
@@ -78,7 +81,7 @@ export default async function Footer() {
         ))}
 
         <RevealItem distance={12} duration={0.45} className="col-span-2 md:col-span-1">
-          <h4 className="mb-4 text-sm font-semibold uppercase tracking-wide text-white">Get in Touch</h4>
+          <h4 className="mb-4 text-sm font-semibold uppercase tracking-wide text-white">{t("footer.contactTitle")}</h4>
           <ul className="space-y-3 text-sm">
             {info.address && (
               <li className="flex items-start gap-2.5">
@@ -122,7 +125,7 @@ export default async function Footer() {
       <div className="border-t border-white/10 py-5">
         <div className="container-page flex flex-col items-center justify-between gap-2 text-xs text-brand-300 sm:flex-row">
           <p>
-            &copy; {new Date().getFullYear()} {info.companyName || "Provet"}. All rights reserved.
+            &copy; {new Date().getFullYear()} {info.companyName || "Provet"}. {t("footer.rights")}
           </p>
           {motto && <p>{motto}.</p>}
         </div>

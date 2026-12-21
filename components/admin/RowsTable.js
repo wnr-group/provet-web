@@ -2,7 +2,7 @@
 
 import { ChevronUp, ChevronDown, Trash2, Plus } from "lucide-react";
 import clsx from "clsx";
-import { ImagePicker } from "@/components/admin/ImagePicker";
+import { ImagePicker, GalleryCell } from "@/components/admin/ImagePicker";
 
 // An editable table: one row per item, one cell per field, with reordering,
 // removal and an "Add row" button. Every list-shaped piece of website content
@@ -108,6 +108,10 @@ export default function RowsTable({
 
 function Cell({ column, value, onChange, label }) {
   const type = column.type || "text";
+
+  if (type === "images") {
+    return <GalleryCell value={value || []} onChange={onChange} label={column.label} />;
+  }
 
   if (type === "image") {
     return <ImagePicker compact value={value || ""} onChange={onChange} label={column.label} />;
