@@ -178,7 +178,7 @@ function TwoToneTitle({ title }) {
 }
 
 // The Who We Are page's opening (layout "statement", chosen in ContentPage): the
-// first line as a large statement beside a gradient bar,
+// first line as a statement beside a blue bar, its first word large in pink,
 // the rest as a quieter line under it. Left-aligned and open.
 function StatementIntro({ section }) {
   const [lead, ...rest] = String(section.body || "")
@@ -188,10 +188,15 @@ function StatementIntro({ section }) {
   return (
     <Enter preset="blur" className="mx-auto max-w-5xl">
       <div className="flex gap-5 sm:gap-7">
-        <span aria-hidden="true" className="w-1.5 shrink-0 rounded-full bg-gradient-to-b from-accent-500 to-brand-500" />
+        <span aria-hidden="true" className="w-1.5 shrink-0 rounded-full bg-brand-600" />
         <div>
-          {lead && <p className="font-display text-2xl font-bold leading-snug tracking-tight text-brand-800 sm:text-3xl lg:text-4xl">{lead}</p>}
-          {rest.length > 0 && <p className="mt-4 max-w-3xl text-base leading-8 text-ink-soft sm:text-lg">{rest.join(" ")}</p>}
+          {lead && (
+            <p className="text-lg leading-9 text-brand-800 sm:text-xl sm:leading-10">
+              <span className="mr-1 font-display text-3xl font-extrabold tracking-tight sm:text-4xl text-accent-500">{lead.split(" ")[0]}</span>
+              {lead.slice(lead.split(" ")[0].length)}
+            </p>
+          )}
+          {rest.length > 0 && <p className="mt-3 max-w-3xl text-sm leading-7 text-ink-soft sm:text-base">{rest.join(" ")}</p>}
         </div>
       </div>
     </Enter>
