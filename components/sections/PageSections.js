@@ -455,9 +455,9 @@ function FeatureStrip({ section, items }) {
   );
 }
 
-// Events (layout "zigzag", chosen in ContentPage; see EventList) as a photo
-// album. Each item's title ends in its date ("Launch of Nitrisol HP - 12
-// December 2016"); an item whose title has no date simply has none.
+// Events (layout "zigzag", chosen in ContentPage; see EventList). Each
+// item's title ends in its date ("Launch of Nitrisol HP - 12 December 2016");
+// an item whose title has no date simply has none.
 const EVENT_TITLE = /^(.*?)\s*[-–]\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})\s*$/;
 
 function EventZigzag({ section, items }) {
@@ -467,12 +467,10 @@ function EventZigzag({ section, items }) {
   });
   return (
     <div>
-      <Enter preset="drop" className="text-center">
-        <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-          <TwoToneTitle title={section.title} />
-        </h2>
-        <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-14 rounded-full bg-brand-500" />
-      </Enter>
+      <div className="mx-auto flex max-w-6xl items-center gap-6">
+        <h2 className="font-display text-3xl font-extrabold tracking-tight text-brand-600 sm:text-4xl">{section.title}</h2>
+        <span aria-hidden="true" className="h-px flex-1 bg-brand-200" />
+      </div>
       <EventList events={events} />
     </div>
   );
@@ -500,12 +498,12 @@ function NewsList({ section, items }) {
   });
   return (
     <div>
-      <Enter preset="drop" className="text-center">
+      <div className="text-center">
         <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
           <TwoToneTitle title={section.title} />
         </h2>
         <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-14 rounded-full bg-brand-500" />
-      </Enter>
+      </div>
       <NewsFeed stories={stories} />
     </div>
   );

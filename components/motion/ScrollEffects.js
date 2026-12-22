@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
-// Scroll effects for page sections (all pages but the product ones): headings,
+// Scroll effects for page sections (all pages but the product, news and events ones): headings,
 // cards and photos animate once they are well inside the screen, so the movement happens
 // where the reader is looking.
 //
@@ -21,11 +21,12 @@ const STAGGER_MS = 160;
 const SCENE = ".scroll-scene, main section";
 const CARD = '[class*="rounded-2xl"], [class*="rounded-3xl"], [class*="rounded-[2rem]"], .grid > *';
 const CARDS = `:is(${SCENE}) :is(${CARD})`;
-// The catalogue and product pages are for browsing, so they hold still.
+// The catalogue, product, news and events pages are for browsing, so they hold
+// still.
 // Running text and list rows that are not part of a card (a card carries its
 // own content with it).
 const TEXT = `:is(${SCENE}) :is(h3, p, li, blockquote, figure, table)`;
-const STILL_PAGES = /^\/products(\/|$)/;
+const STILL_PAGES = /^\/(products|media\/news|media\/events)(\/|$)/;
 
 // Sections take turns through these, so neighbouring sections never move the
 // same way. Each says where a card starts from; `i` is its place in its row.
