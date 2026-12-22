@@ -8,7 +8,7 @@ import { getSiteText } from "@/lib/getSiteText";
 
 // `title` / `body` come from the homepage's "cta" block in Admin > Website
 // Content > Homepage (lib/homeContent.js); other pages use these defaults.
-export default async function CtaBanner({ title: ownTitle, body: ownBody } = {}) {
+export default async function CtaBanner({ title: ownTitle, body: ownBody, eyebrow, buttonLabel } = {}) {
   const t = await getSiteText();
   // The call button uses the first number in Admin > Website Content >
   // Contact Us > Contact details, so it always matches the contact page.
@@ -49,6 +49,11 @@ export default async function CtaBanner({ title: ownTitle, body: ownBody } = {})
           </Parallax>
 
           <RevealGroup className="relative mx-auto max-w-xl" stagger={0.1} delay={0.15}>
+            {eyebrow && (
+              <RevealItem distance={12}>
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-brand-100">{eyebrow}</p>
+              </RevealItem>
+            )}
             <RevealItem distance={16}>
               <h2 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
                 {title}
@@ -65,7 +70,7 @@ export default async function CtaBanner({ title: ownTitle, body: ownBody } = {})
                   href="/contact"
                   className="btn group bg-white text-brand-800 shadow-lift transition-transform duration-200 hover:-translate-y-0.5 hover:bg-mist-50"
                 >
-                  {t("cta.button")}
+                  {buttonLabel || t("cta.button")}
                   <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
                 {phone && (
