@@ -82,7 +82,7 @@ function Stat({ chip, dark = false, className }) {
       <span className={clsx("font-display text-3xl font-extrabold tabular-nums tracking-tight", dark ? "text-white" : "text-brand-800")}>
         {chip.value}
       </span>
-      <span className={clsx("text-sm", dark ? "text-brand-200" : "text-ink-soft")}>{chip.label}</span>
+      <span className={clsx("text-sm", dark ? "text-white" : "text-ink-soft")}>{chip.label}</span>
     </p>
   );
 }
@@ -395,11 +395,11 @@ function Immersive({ crumb, title, description, image, imageAlt, chip, children 
       )}
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(57,49,133,0.85)_0%,rgba(57,49,133,0.35)_45%,rgba(57,49,133,0.1)_100%),linear-gradient(to_right,rgba(34,28,92,0.78)_0%,rgba(34,28,92,0.5)_35%,rgba(34,28,92,0)_65%)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(57,49,133,0.6)_0%,rgba(57,49,133,0.15)_45%,rgba(57,49,133,0)_100%),linear-gradient(to_right,rgba(34,28,92,0.85)_0%,rgba(34,28,92,0.65)_40%,rgba(34,28,92,0.05)_75%)]"
       />
       {/* Motion: the headline rises word by word; on scroll the copy lifts
           and fades faster than the photo drifts, so the two separate. */}
-      <ScrollDrift y={-90} fade={0} className="container-page w-full py-12 sm:py-16">
+      <ScrollDrift y={-90} fade={0} className="container-page w-full py-12 [text-shadow:0_1px_12px_rgba(21,18,48,0.7)] sm:py-16">
         <Reveal mode="mount" distance={10}>{crumb("dark")}</Reveal>
         <SplitText
           as="h1"
@@ -409,7 +409,7 @@ function Immersive({ crumb, title, description, image, imageAlt, chip, children 
         />
         <Reveal mode="mount" delay={0.35} distance={14}>
           <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
-            {description && <p className="max-w-xl text-pretty text-lg leading-relaxed text-brand-100">{description}</p>}
+            {description && <p className="max-w-xl text-pretty text-lg font-medium leading-relaxed text-white">{description}</p>}
             <Stat chip={chip} dark className="min-w-[12rem]" />
           </div>
           <Actions>{children}</Actions>

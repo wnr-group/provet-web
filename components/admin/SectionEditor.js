@@ -751,7 +751,7 @@ export function bodyFormatFor(section, override) {
 // `hint` / `hideConfig` / `bodyFormat` are per-block overrides from a fixed
 // page (FIXED_PAGE_DEFAULTS in the content admin): what the block does on its
 // page, type settings its layout ignores, and how its body is structured.
-export function SectionFields({ section, categories, products, editable, hint, hideConfig = false, bodyFormat, gallery, borrowed, onCategoriesChange, onChange }) {
+export function SectionFields({ section, categories, products, editable, hint, hideConfig = false, bodyFormat, photos, gallery, borrowed, onCategoriesChange, onChange }) {
   const definition = SECTION_TYPES[section.type] || SECTION_TYPES.richText;
   const fields = definition.fields;
   const set = (patch) => onChange({ ...section, ...patch });
@@ -800,7 +800,7 @@ export function SectionFields({ section, categories, products, editable, hint, h
               body={section.body}
               products={products}
               onBody={(body) => set({ body })}
-              gallery={gallery === "news" ? section.config?.gallery || {} : undefined}
+              gallery={gallery === "news" || gallery === "rows" ? section.config?.gallery || {} : undefined}
               borrowed={borrowed}
               onGallery={(body, photos) => set({ body, config: { ...section.config, gallery: photos } })}
             />
@@ -824,6 +824,16 @@ export function SectionFields({ section, categories, products, editable, hint, h
           <ImagePicker value={section.image || ""} onChange={(image) => set({ image })} />
         </div>
       )}
+
+      {photos?.map((photo) => (
+        <div key={photo.key}>
+          <label className="label">{photo.label}</label>
+          <ImagePicker
+            value={section.config?.photos?.[photo.key] || ""}
+            onChange={(url) => onConfig({ photos: { ...section.config?.photos, [photo.key]: url || "" } })}
+          />
+        </div>
+      ))}
 
       {format === "species" && <SpeciesEditor config={section.config || {}} categories={categories} onConfig={onConfig} onCategoriesChange={onCategoriesChange} />}
 

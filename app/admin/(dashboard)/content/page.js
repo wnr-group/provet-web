@@ -66,7 +66,7 @@ const FIXED_PAGE_DEFAULTS = {
   export: {
     merge: withExportDefaults,
     meta: Object.fromEntries(
-      EXPORT_SECTIONS.map((s) => [s.key, { hint: s.hint, hideConfig: s.hideConfig, bodyFormat: s.bodyFormat }])
+      EXPORT_SECTIONS.map((s) => [s.key, { hint: s.hint, hideConfig: s.hideConfig, bodyFormat: s.bodyFormat, photos: s.photos, rowPhotos: s.rowPhotos }])
     ),
   },
   home: {
@@ -530,8 +530,10 @@ export default function ContentAdmin() {
                 hint={pageMeta?.[editingSection.key]?.hint}
                 hideConfig={pageMeta?.[editingSection.key]?.hideConfig}
                 bodyFormat={pageMeta?.[editingSection.key]?.bodyFormat}
+                photos={pageMeta?.[editingSection.key]?.photos}
                 borrowed={borrowed}
                 gallery={
+                  pageMeta?.[editingSection.key]?.rowPhotos ? "rows" :
                   pageKey === "media/events" && editingSection.type === "imageCards"
                     ? "events"
                     : pageKey === "media/news" && editingSection.key === "items"

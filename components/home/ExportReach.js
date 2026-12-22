@@ -7,9 +7,7 @@ import { getSiteText } from "@/lib/getSiteText";
 
 // The "export" Website Content block: the regions and countries Provet
 // distributes to, drawn as a world map. Each row of the block is "Region:
-// Country, Country, ..." (see lib/homeContent.js). The headline figures are
-// counted from the rows, so the admin never has to keep a total in step with
-// the lists.
+// Country, Country, ..." (see lib/homeContent.js).
 function countries(text) {
   return String(text || "")
     .split(/[,;]/)
@@ -17,14 +15,13 @@ function countries(text) {
     .filter(Boolean);
 }
 
-export default async function ExportReach({ regions, title }) {
+export default async function ExportReach({ regions, title, countryFigure }) {
   const t = await getSiteText();
   const rows = (regions || [])
     .map((r) => ({ name: r.heading, countries: countries(r.text) }))
     .filter((r) => r.name && r.countries.length);
   if (!rows.length) return null;
 
-  const total = new Set(rows.flatMap((r) => r.countries.map((c) => c.toLowerCase()))).size;
   const { outlines, dots } = buildExportMap(rows);
 
   const view = rows.map((r) => ({
@@ -41,7 +38,7 @@ export default async function ExportReach({ regions, title }) {
             align="center"
             eyebrow={t("export.mapEyebrow")}
             title={title || t("export.mapTitle")}
-            description={t(total === 1 ? "export.trustOne" : "export.trustMany", { count: total })}
+            description={t("export.trustMany", { count: countryFigure })}
           />
         </Reveal>
 
