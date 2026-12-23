@@ -20,8 +20,6 @@ const SPECIES_ICONS = [[/poultry/i, Bird], [/swine|pig/i, PiggyBank], [/cattle|d
 // before the broader words.
 const PARTNER_ICONS = [[/importer|distributor/i, Globe2], [/feed|mill/i, Factory], [/integrator|poultry|livestock/i, Bird], [/veterinar|nutrition|consult/i, Stethoscope]];
 
-const STAT_ICONS = [[/countr/i, Globe2], [/segment|species/i, Layers], [/partner|network/i, Handshake]];
-
 const eyebrowClass = "text-xs font-bold uppercase tracking-[0.3em]";
 
 function Eyebrow({ children, center, light }) {
@@ -51,24 +49,23 @@ function More({ paragraphs, label, center }) {
   );
 }
 
-function StatsBand({ stats }) {
+// The figures as one ribbon of interlocking arrows in the logo colours.
+const ARROW = "polygon(0 0, calc(100% - 28px) 0, 100% 50%, calc(100% - 28px) 100%, 0 100%, 28px 50%)";
+function StatRibbon({ stats }) {
   return (
-    <dl className="mx-auto mt-10 flex max-w-5xl flex-col gap-6 rounded-3xl rounded-br-[3.5rem] rounded-tl-[3.5rem] bg-brand-600 px-8 py-7 text-left text-white md:flex-row md:items-center md:justify-between md:px-12">
-      {stats.map((stat) => {
-        const Icon = STAT_ICONS.find(([re]) => re.test(stat.text))?.[1] ?? Layers;
-        return (
-          <div key={stat.heading + stat.text} className="flex items-center gap-4">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent-500">
-              <Icon size={26} strokeWidth={1.5} aria-hidden="true" />
-            </span>
-            <div className="flex flex-col-reverse">
-              <dt className="max-w-48 text-sm leading-snug">{stat.text}</dt>
-              <dd className="font-display text-3xl font-extrabold leading-tight tracking-tight">{stat.heading}</dd>
-            </div>
-          </div>
-        );
-      })}
-    </dl>
+    <ul className="container-page mt-10 flex flex-col gap-2 md:flex-row md:gap-0">
+      {stats.map((stat, i) => (
+        <li
+          key={stat.heading + stat.text}
+          className={clsx("flex min-h-20 flex-1 items-center justify-center gap-4 px-12 py-4 text-left text-white", i % 2 ? "bg-accent-500" : "bg-brand-600")}
+          // Each arrow tucks into the notch of the next; a sliver stays white between.
+          style={{ clipPath: ARROW, marginInlineStart: i ? "-18px" : 0 }}
+        >
+          <span className="font-display text-3xl font-extrabold tracking-tight">{stat.heading}</span>
+          <span className="max-w-44 text-sm font-medium leading-snug">{stat.text}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -89,8 +86,8 @@ export function ExportOverview({ eyebrow, moreLabel, title, lead, rest, closing,
             </div>
           </div>
         )}
-        {stats.length > 0 && <StatsBand stats={stats} />}
       </div>
+      {stats.length > 0 && <StatRibbon stats={stats} />}
       {photo && (
         <div className="relative mt-10 h-72 w-full sm:h-[32rem]">
           <SiteImage src={photo} alt="" sizes="100vw" className="absolute inset-0 h-full w-full object-cover" />
