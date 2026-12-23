@@ -30,7 +30,7 @@ export default async function ExportReach({ regions, title, countryFigure }) {
   }));
 
   return (
-    <section className="relative isolate overflow-hidden bg-brand-100 py-12 sm:py-16">
+    <section className="relative isolate overflow-hidden bg-white py-12 sm:py-16">
       <div className="container-page">
         <Reveal>
           <SectionHeading
@@ -41,11 +41,11 @@ export default async function ExportReach({ regions, title, countryFigure }) {
             description={t("export.trustMany", { count: countryFigure })}
           />
         </Reveal>
-
-        <Reveal delay={0.1} className="mx-auto mt-8 max-w-7xl">
-          <ExportMap outlines={outlines} dots={dots} regions={view} />
-        </Reveal>
       </div>
+
+      <Reveal delay={0.1} className="mx-auto mt-8 w-full max-w-[84rem] px-4">
+        <ExportMap outlines={outlines} dots={dots} regions={view} />
+      </Reveal>
     </section>
   );
 }
