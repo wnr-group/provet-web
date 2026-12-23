@@ -187,7 +187,15 @@ export default function ContentAdmin() {
       const cards = events.sections.filter((s) => s.isVisible !== false);
       borrowed = eventPhotos(cards.flatMap((s) => parseSectionConfig(s.type, s.config)?.items || []));
     }
+    // Why Provet's range circles start from the homepage's range photos.
+    let speciesRanges = [];
+    if (pageKey === "about/why-provet") {
+      const home = await adminGetContent("home");
+      const species = withHomeDefaults(home.sections).find((s) => s.key === "species");
+      speciesRanges = parseSectionConfig(species?.type, species?.config)?.ranges || [];
+    }
     return {
+      speciesRanges,
       borrowed,
       text,
       sections: res.sections.map(normalizeSection),
@@ -532,6 +540,7 @@ export default function ContentAdmin() {
                 bodyFormat={pageMeta?.[editingSection.key]?.bodyFormat}
                 photos={pageMeta?.[editingSection.key]?.photos}
                 borrowed={borrowed}
+                rangePhotos={pageKey === "about/why-provet" ? speciesRanges : undefined}
                 gallery={
                   pageMeta?.[editingSection.key]?.rowPhotos ? "rows" :
                   pageKey === "media/events" && editingSection.type === "imageCards"

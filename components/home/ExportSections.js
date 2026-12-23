@@ -103,44 +103,36 @@ export function ExportOverview({ eyebrow, moreLabel, title, lead, rest, closing,
   );
 }
 
-// The species in one row: round photos strung on a fine line, no boxes.
+// One tall photo box to each species, side by side and edge to edge.
 export function ExportSpecies({ eyebrow, title, items }) {
   if (!items.length) return null;
   return (
-    <section className="bg-white py-16 sm:py-20">
+    <section className="bg-white pt-16 sm:pt-20">
       <div className="container-page text-center">
         <Eyebrow center>{eyebrow}</Eyebrow>
         <h2 className="mt-5 text-balance text-2xl font-extrabold tracking-[-0.025em] text-brand-900 sm:text-4xl">{title}</h2>
-
-        <div className="relative mt-12">
-          {/* Runs behind the photos, only where all four share a row. */}
-          <DrawLine origin="left" duration={1.4} className="absolute inset-x-[12%] top-24 hidden h-px bg-gradient-to-r from-transparent via-brand-300 to-transparent lg:block" />
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
-            {items.map((item, i) => {
-              const Icon = SPECIES_ICONS.find(([re]) => re.test(item.heading))?.[1] ?? Layers;
-              return (
-                <li key={item.heading}>
-                  <Reveal delay={0.1 * i} className="group flex flex-col items-center">
-                    <div className="relative">
-                      <span aria-hidden="true" className="absolute -inset-2 rounded-full border border-brand-200 transition-all duration-500 group-hover:-inset-3 group-hover:border-accent-400" />
-                      <div className="relative h-36 w-36 overflow-hidden rounded-full bg-gradient-to-br from-brand-500 to-brand-900 sm:h-48 sm:w-48">
-                        {item.photo && (
-                          <SiteImage src={item.photo} alt="" sizes="192px" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 motion-safe:group-hover:scale-110" />
-                        )}
-                      </div>
-                      <span className="absolute -bottom-3 left-1/2 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full bg-white text-accent-600 shadow-[0_10px_24px_-10px_rgba(21,18,48,0.45)]">
-                        <Icon size={22} strokeWidth={1.4} aria-hidden="true" />
-                      </span>
-                    </div>
-                    <h3 className="mt-9 font-display text-xl font-bold text-brand-900">{item.heading}</h3>
-                    <p className="mt-2 max-w-[16rem] text-pretty text-sm leading-6 text-ink-soft">{item.text}</p>
-                  </Reveal>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
       </div>
+      <ul className="mt-12 grid sm:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
+        {items.map((item) => {
+          const Icon = SPECIES_ICONS.find(([re]) => re.test(item.heading))?.[1] ?? Layers;
+          return (
+            <li key={item.heading} className="relative isolate flex min-h-[28rem] flex-col justify-end overflow-hidden bg-brand-700 p-7 text-white">
+              {item.photo && (
+                <>
+                  <SiteImage src={item.photo} alt="" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-900/95 via-brand-900/55 to-transparent"
+                  />
+                </>
+              )}
+              <Icon size={34} strokeWidth={1.75} aria-hidden="true" />
+              <h3 className="mt-3 font-display text-3xl font-extrabold">{item.heading}</h3>
+              {item.text && <p className="mt-2 text-base leading-7 text-white/90">{item.text}</p>}
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

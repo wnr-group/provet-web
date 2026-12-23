@@ -23,6 +23,7 @@ import Pic from "@/components/ui/Pic";
 import { categoryTheme, rangeThemeVars } from "@/lib/categoryTheme";
 import RangeLogo from "@/components/ui/RangeLogo";
 import FallbackPic from "@/components/ui/FallbackPic";
+import { RANGE_PHOTOS } from "@/lib/rangePhotos";
 import { getSiteText } from "@/lib/getSiteText";
 
 // Renders a page's admin-configured sections. One component per type in
@@ -380,9 +381,6 @@ async function ReasonCards({ section, items }) {
   );
 }
 
-// Photographs fixed for this page, ahead of the category's own.
-const RANGE_PHOTOS = { blunova: "/content/ranges/blunova-prawns.webp" };
-
 // Each range's own stand-in, for when its uploaded photo is missing.
 const RANGE_FALLBACKS = {
   blunova: "/content/ranges/blunova-shrimp.jpg",
@@ -409,7 +407,7 @@ async function RangeCircles({ section }) {
                 <span className="relative mx-auto block h-56 w-56">
                   <span aria-hidden="true" className="absolute -inset-3 rounded-full border-2 border-dashed transition-transform duration-[1400ms] group-hover:rotate-90" style={{ borderColor: theme.bannerAccent }} />
                   <span className="absolute inset-0 overflow-hidden rounded-full bg-white shadow-lift">
-                    <FallbackPic src={RANGE_PHOTOS[category.slug] || category.image} fallback={RANGE_FALLBACKS[category.slug] || "/content/hero/05-farm-animals.jpg"} alt="" sizes="224px" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                    <FallbackPic src={category.pagePhoto || RANGE_PHOTOS[category.slug] || category.image} fallback={RANGE_FALLBACKS[category.slug] || "/content/hero/05-farm-animals.jpg"} alt="" sizes="224px" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
                   </span>
                 </span>
                 <span className="mt-8 flex justify-center">

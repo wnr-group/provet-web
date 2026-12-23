@@ -424,3 +424,22 @@ button.card {
    widen the page. */
 main,
 .scroll-scene { overflow-x: clip; }
+
+/* <StillMotion> (components/motion/MotionProvider.js): no entrances, fades or
+   hover movement inside. */
+.still *,
+.still *::before,
+.still *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.still [data-motion] {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+  filter: none !important;
+}
+.still :is(a, button, .card):hover {
+  translate: none !important;
+  scale: none !important;
+}

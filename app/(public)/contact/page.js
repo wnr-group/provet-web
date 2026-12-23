@@ -9,6 +9,7 @@ import { getActiveSocialLinks, getContentSections, getFeedbackForm, getAddedSect
 import PageSections from "@/components/sections/PageSections";
 import { withContactDefaults, parseDetailLines, addressLines } from "@/lib/contactContent";
 import { getSiteText } from "@/lib/getSiteText";
+import { StillMotion } from "@/components/motion/MotionProvider";
 
 // Rendered per request, like the other content pages: everything here comes
 // from Admin > Website Content > Contact Us, and nothing on the page (no
@@ -81,6 +82,7 @@ export default async function Contact({ searchParams }) {
   const detailLines = parseDetailLines(details?.body);
 
   return (
+    <StillMotion>
     <div className="bg-white">
       <PageBanner
         variant="immersive"
@@ -182,5 +184,6 @@ export default async function Contact({ searchParams }) {
       {/* Sections added in Admin > Website Content > Contact Us. */}
       <PageSections sections={added} />
     </div>
+    </StillMotion>
   );
 }

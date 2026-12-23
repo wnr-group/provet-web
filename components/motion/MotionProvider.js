@@ -75,6 +75,20 @@ export function MotionProvider({ children }) {
   );
 }
 
+// Holds a page still (the Contact page): everything inside behaves as it does
+// for reduced motion, and .still in globals.css covers what CSS drives.
+const STILL_ENV = { isMobile: false, reduced: true, canHover: false };
+
+export function StillMotion({ children }) {
+  return (
+    <MotionConfig reducedMotion="always" transition={{ duration: 0 }}>
+      <MotionEnvContext.Provider value={STILL_ENV}>
+        <div className="still">{children}</div>
+      </MotionEnvContext.Provider>
+    </MotionConfig>
+  );
+}
+
 export function useMotionEnv() {
   return useContext(MotionEnvContext);
 }

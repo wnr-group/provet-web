@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronUp, ChevronDown, Trash2, Plus, CheckCircle2, AlertCircle, PlayCircle, Upload, Copy } from "lucide-react";
 import clsx from "clsx";
 import { ImagePicker } from "@/components/admin/ImagePicker";
+import { RANGE_PHOTOS } from "@/lib/rangePhotos";
 import { borrowedPhotos } from "@/lib/newsPhotos";
 import RowsTable from "@/components/admin/RowsTable";
 import { adminUploadFile, adminCreateCategory } from "@/components/admin/adminApi";
@@ -27,6 +28,39 @@ const BODY_HINT = {
   videos: "Optional intro shown above the videos.",
   cta: "Optional supporting line under the heading.",
 };
+
+// The range circles on Why Provet: one photo per range, filled with the one on
+// the site now. Only a changed photo is saved (config.ranges); removing it goes
+// back to that one.
+function RangePhotosEditor({ config, categories = [], homeRanges, onConfig }) {
+  const chosen = config.ranges || [];
+  const tops = categories
+    .filter((c) => !c.parentId)
+    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+    .slice(0, config.limit ?? 6);
+  return (
+    <div>
+      <label className="label">Range photos</label>
+      <p className="mb-3 text-xs text-ink-soft">The photo in each range&apos;s circle. Add or reorder ranges in Categories.</p>
+      {tops.length === 0 && <p className="text-sm text-ink-soft">No ranges yet - add a top-level category first.</p>}
+      <div className="grid gap-4 sm:grid-cols-2">
+        {tops.map((c) => {
+          const builtIn = RANGE_PHOTOS[c.slug] || homeRanges.find((r) => r.slug === c.slug)?.image || c.image || "";
+          const set = (image) => {
+            const rest = chosen.filter((r) => r.slug !== c.slug);
+            onConfig({ ranges: image && image !== builtIn ? [...rest, { slug: c.slug, image }] : rest });
+          };
+          return (
+            <div key={c.id}>
+              <label className="label">{c.name}</label>
+              <ImagePicker value={chosen.find((r) => r.slug === c.slug)?.image || builtIn} onChange={set} />
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 // The details that open under each point of the homepage trust strip (the
 // "feature-strip" block): one row per point, matched to the strip's own rows
@@ -751,7 +785,7 @@ export function bodyFormatFor(section, override) {
 // `hint` / `hideConfig` / `bodyFormat` are per-block overrides from a fixed
 // page (FIXED_PAGE_DEFAULTS in the content admin): what the block does on its
 // page, type settings its layout ignores, and how its body is structured.
-export function SectionFields({ section, categories, products, editable, hint, hideConfig = false, bodyFormat, photos, gallery, borrowed, onCategoriesChange, onChange }) {
+export function SectionFields({ section, categories, products, editable, hint, hideConfig = false, bodyFormat, photos, gallery, borrowed, rangePhotos, onCategoriesChange, onChange }) {
   const definition = SECTION_TYPES[section.type] || SECTION_TYPES.richText;
   const fields = definition.fields;
   const set = (patch) => onChange({ ...section, ...patch });
@@ -836,6 +870,8 @@ export function SectionFields({ section, categories, products, editable, hint, h
       ))}
 
       {format === "species" && <SpeciesEditor config={section.config || {}} categories={categories} onConfig={onConfig} onCategoriesChange={onCategoriesChange} />}
+
+      {rangePhotos && section.type === "categoryGrid" && <RangePhotosEditor config={section.config || {}} categories={categories} homeRanges={rangePhotos} onConfig={onConfig} />}
 
       {!hideConfig && <ConfigFields section={section} categories={categories} onConfig={onConfig} gallery={gallery === "events"} />}
     </div>
