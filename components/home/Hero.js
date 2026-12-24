@@ -373,7 +373,7 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
           it) grew or shrank as the slides rotated. The content is centred
           inside it and each text block below reserves its maximum number of
           lines, so nothing shifts between slides either. */}
-      <div className="container-page relative flex h-[600px] flex-col justify-center pb-20 sm:h-[620px] sm:pb-24 lg:h-[clamp(480px,65svh,680px)]">
+      <div className="container-page relative flex h-[600px] flex-col justify-center pb-32 sm:h-[620px] sm:pb-36 lg:h-[clamp(600px,70svh,680px)]">
         {/* The copy holds still against the drifting image, then fades as the
             section leaves - the parallax reads as depth rather than the text
             sliding off on its own. */}
@@ -440,7 +440,7 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
               transition={{ duration: 0.5, delay: 0.28 }}
               // A wrapping row, so two, three or four admin figures all sit
               // evenly rather than into a fixed three-column grid.
-              className="mt-10 flex max-w-lg flex-wrap gap-x-10 gap-y-4 border-t border-white/10 pt-6"
+              className="mt-7 flex max-w-lg flex-wrap gap-x-10 gap-y-3 border-t border-white/10 pt-5"
             >
               {stats.map(({ value, label }) => (
                 <div key={`${value}-${label}`}>
