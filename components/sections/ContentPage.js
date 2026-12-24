@@ -18,7 +18,7 @@ const unsplash = (id, w = 1200, h = 900) =>
 // banner's title, intro and main photo stay the admin's (page settings); a
 // composition that pairs two photos takes its second from here.
 const BANNERS = {
-  "about/who-we-are": { variant: "split", solid: true, secondaryImage: unsplash("1582719471384-894fbb16e074", 800, 600) },
+  "about/who-we-are": { variant: "split", solid: true },
   "about/core-values": { variant: "layered", solid: true },
   "about/why-provet": { variant: "layered", solid: true },
   careers: { variant: "immersive" },
@@ -35,6 +35,12 @@ function framedImage(url, variant) {
   if (variant !== "asymmetric" || !/^https:\/\/images\.unsplash\.com\//.test(url || "")) return url;
   return url.replace(/([?&])w=\d+/, "$1w=1200").replace(/([?&])h=\d+/, "$1h=1000");
 }
+
+// Banner photos since replaced by a file in the site, keyed by the address the
+// admin saved. Any other photo is shown as it is.
+const REPLACED_HEROES = {
+  "https://idunefhzkgfcpwqwefbr.supabase.co/storage/v1/object/public/uploads/site/hero-photo-1764857078450-5c2763876309.jpg": "/content/about/who-we-are-modern-lab.jpg",
+};
 
 // Per-page layout choices for sections that are drawn in an open, editorial way
 // instead of the default boxes (components/sections/PageSections): page key ->
@@ -159,7 +165,7 @@ export default async function ContentPage({ pageKey }) {
         crumbs={pageCrumbs(pageKey, page.title, t)}
         title={page.title}
         description={page.description}
-        image={framedImage(page.heroImage || DEFAULT_HERO, bannerFor(pageKey).variant)}
+        image={REPLACED_HEROES[page.heroImage] || framedImage(page.heroImage || DEFAULT_HERO, bannerFor(pageKey).variant)}
       />
 
       <PageSections sections={withPageLayouts(pageKey, content)} navy />
