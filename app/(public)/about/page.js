@@ -14,6 +14,13 @@ import { getSiteText } from "@/lib/getSiteText";
 
 const ICONS = { mission: Target, quality: Award, team: Users };
 
+// The banner box is nearly square, which cut the head and tail off the wide
+// shrimp photo saved through the admin, so that one is swapped for a squared
+// copy. Any other photo the admin chooses is shown as it is.
+const REFRAMED = {
+  "https://idunefhzkgfcpwqwefbr.supabase.co/storage/v1/object/public/uploads/1798097317461-751c5fcf4d8c.jpg": "/content/about/banner-shrimp.jpg",
+};
+
 // See app/(public)/page.js for why this is needed - otherwise admin edits to
 // the About content blocks wouldn't show up without a rebuild.
 export const dynamic = "force-dynamic";
@@ -62,7 +69,7 @@ export default async function About() {
         description={banner?.body || undefined}
         image={banner?.image || t("images.aboutBanner")}
         imageAlt="Cattle grazing on a farm pasture"
-        secondaryImage={t("images.aboutBanner2")}
+        secondaryImage={REFRAMED[t("images.aboutBanner2")] || t("images.aboutBanner2")}
         chip={{ value: t("about.chipValue"), label: t("about.chipLabel") }}
       />
 

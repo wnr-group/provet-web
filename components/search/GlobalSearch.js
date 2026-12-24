@@ -10,12 +10,11 @@ import Highlight from "@/components/search/Highlight";
 import { MIN_QUERY_LENGTH } from "@/lib/search";
 import Pic from "@/components/ui/Pic";
 import { useSiteText } from "@/components/SiteTextProvider";
+import { productTile } from "@/lib/productTile";
 
 const DEBOUNCE_MS = 220;
 const PREVIEW_LIMIT = 5;
 
-const PRODUCT_FALLBACK_IMG =
-  "https://images.unsplash.com/photo-1664216294580-079bc527ae49?auto=format&fit=crop&w=120&h=120&q=60";
 
 const EMPTY_RESULT = {
   query: "",
@@ -42,7 +41,7 @@ function flattenResults(result, t) {
       title: p.name,
       subtitle: p.shortDescription || p.subcategory?.name || p.category?.name || "",
       meta: p.subcategory?.name || p.category?.name,
-      image: p.images?.[0] || PRODUCT_FALLBACK_IMG,
+      image: p.images?.[0] || productTile(p),
     })),
     ...result.categories.items.map((c) => ({
       id: `category-${c.id}`,
