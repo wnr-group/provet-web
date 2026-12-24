@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, PhoneCall } from "lucide-react";
+import { ArrowRight, Mail, PhoneCall } from "lucide-react";
 import { RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { CenterReveal, Parallax } from "@/components/motion/effects";
 import { getContentSections } from "@/lib/data";
@@ -8,12 +8,15 @@ import { getSiteText } from "@/lib/getSiteText";
 
 // `title` / `body` come from the homepage's "cta" block in Admin > Website
 // Content > Homepage (lib/homeContent.js); other pages use these defaults.
-export default async function CtaBanner({ title: ownTitle, body: ownBody, eyebrow, buttonLabel } = {}) {
+// With `email`, the panel is a mail-only one: the button writes to that address
+// (shown beside it) instead of opening the Contact page, and no number shows.
+export default async function CtaBanner({ title: ownTitle, body: ownBody, eyebrow, buttonLabel, email } = {}) {
   const t = await getSiteText();
   // The call button uses the first number in Admin > Website Content >
   // Contact Us > Contact details, so it always matches the contact page.
   const { phones } = contactInfo(await getContentSections("contact"));
-  const phone = phones[0];
+  const phone = email ? null : phones[0];
+  const Action = email ? "a" : Link;
   const title = ownTitle || t("cta.title");
   const body = ownBody === undefined ? t("cta.body") : ownBody;
   return (
@@ -66,13 +69,22 @@ export default async function CtaBanner({ title: ownTitle, body: ownBody, eyebro
             )}
             <RevealItem distance={12}>
               <div className="mt-7 flex flex-wrap justify-center gap-3">
-                <Link
-                  href="/contact"
+                <Action
+                  href={email ? `mailto:${email}` : "/contact"}
                   className="btn group bg-white text-brand-800 shadow-lift transition-transform duration-200 hover:-translate-y-0.5 hover:bg-mist-50"
                 >
                   {buttonLabel || t("cta.button")}
                   <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
-                </Link>
+                </Action>
+                {email && (
+                  <a
+                    href={`mailto:${email}`}
+                    className="btn group bg-white/10 text-white ring-1 ring-white/30 backdrop-blur-sm transition-transform duration-200 hover:-translate-y-0.5 hover:bg-white/20"
+                  >
+                    <Mail size={16} />
+                    {email}
+                  </a>
+                )}
                 {phone && (
                 <a
                   href={telHref(phone)}

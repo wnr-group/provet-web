@@ -117,13 +117,13 @@ function Actions({ children }) {
 // The banner's photos. The main one is the largest thing on screen when the
 // page opens, so it is fetched first (priority); the small inset photo of the
 // layered compositions is not.
-const Photo = ({ src, alt = "", className, secondary = false }) =>
+const Photo = ({ src, alt = "", className, secondary = false, sizes }) =>
   src ? (
     <Pic
       src={src}
       alt={alt}
       priority={!secondary}
-      sizes={secondary ? "(min-width: 1024px) 320px, 45vw" : "(min-width: 1024px) 50vw, 100vw"}
+      sizes={sizes || (secondary ? "(min-width: 1024px) 320px, 45vw" : "(min-width: 1024px) 50vw, 100vw")}
       className={clsx("h-full w-full object-cover", className)}
     />
   ) : null;
@@ -385,17 +385,20 @@ function Oversized({ crumb, title, description, image, chip, children }) {
 
 // ---- immersive: Careers ------------------------------------------------------------
 
-function Immersive({ crumb, title, description, image, imageAlt, chip, children }) {
+// `clearPhoto` tints only behind the words, so the rest of the photo stays crisp.
+function Immersive({ crumb, title, description, image, imageAlt, chip, children, clearPhoto = false }) {
   return (
-    <section className="relative isolate flex min-h-[26rem] items-center overflow-hidden bg-brand-900 text-white sm:min-h-[34rem]">
+    <section className={clsx("relative isolate flex items-center overflow-hidden bg-brand-900 text-white", clearPhoto ? "min-h-[22rem] sm:min-h-[28rem]" : "min-h-[26rem] sm:min-h-[34rem]")}>
       {image && (
         <Parallax distance={40} className="absolute inset-x-0 -top-[10%] -z-20 h-[120%]">
-          <Photo src={image} alt={imageAlt} />
+          <Photo src={image} alt={imageAlt} sizes="100vw" className={clearPhoto ? "object-bottom" : undefined} />
         </Parallax>
       )}
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(57,49,133,0.6)_0%,rgba(57,49,133,0.15)_45%,rgba(57,49,133,0)_100%),linear-gradient(to_right,rgba(34,28,92,0.85)_0%,rgba(34,28,92,0.65)_40%,rgba(34,28,92,0.05)_75%)]"
+        className={clearPhoto
+          ? "absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgba(21,18,48,0.78)_0%,rgba(21,18,48,0.55)_38%,rgba(21,18,48,0)_68%)]"
+          : "absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(57,49,133,0.6)_0%,rgba(57,49,133,0.15)_45%,rgba(57,49,133,0)_100%),linear-gradient(to_right,rgba(34,28,92,0.85)_0%,rgba(34,28,92,0.65)_40%,rgba(34,28,92,0.05)_75%)]"}
       />
       {/* Motion: the headline rises word by word; on scroll the copy lifts
           and fades faster than the photo drifts, so the two separate. */}
