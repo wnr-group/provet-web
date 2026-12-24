@@ -15,9 +15,8 @@ import RangeLogo from "@/components/ui/RangeLogo";
 import { packshotsFor } from "@/lib/packshots";
 import { chem } from "@/components/ui/ChemText";
 import { getSiteText } from "@/lib/getSiteText";
+import { productTile } from "@/lib/productTile";
 
-const FALLBACK_IMG =
-  "https://images.unsplash.com/photo-1664216294580-079bc527ae49?auto=format&fit=crop&w=800&h=600&q=80";
 
 // The long-form fields, in the order a vet reads them. Only the ones with
 // copy become tabs.
@@ -52,7 +51,7 @@ export default async function ProductDetail({ params }) {
   // Packshots lead the gallery when the product has them; the cards in the
   // catalogue keep using the product's own image.
   const packshots = packshotsFor(product.slug);
-  const images = packshots.length ? packshots : product.images?.length ? product.images : [FALLBACK_IMG];
+  const images = packshots.length ? packshots : product.images?.length ? product.images : [productTile(product)];
   const details = DETAIL_FIELDS.filter((field) => product[field.key]).map((field) => ({
     ...field,
     title: t(field.title),

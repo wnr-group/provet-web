@@ -8,9 +8,8 @@ import BrandSlider from "@/components/home/BrandSlider";
 import { categoryTheme, rangeThemeVars } from "@/lib/categoryTheme";
 import { themeLabel } from "@/lib/siteText";
 import { getSiteText } from "@/lib/getSiteText";
+import { productTile } from "@/lib/productTile";
 
-const FALLBACK_IMG =
-  "https://images.unsplash.com/photo-1664216294580-079bc527ae49?auto=format&fit=crop&w=600&h=450&q=80";
 
 // The homepage's flagship brands - the old site's "Top Brands" row of label
 // tiles. They sit in a sliding row: each tile is the brand's
@@ -79,7 +78,7 @@ async function BrandTile({ product, tagline, placeholder = false }) {
           </div>
         ) : (
           <SiteImage
-            src={product.images?.[0] || FALLBACK_IMG}
+            src={product.images?.[0] || productTile(product)}
             alt={product.name}
             sizes="(min-width: 1024px) 260px, (min-width: 640px) 45vw, 72vw"
             className="h-full w-full scale-[1.05] object-cover transition-transform duration-500 ease-out group-hover:scale-[1.09]"

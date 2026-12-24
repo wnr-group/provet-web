@@ -7,13 +7,12 @@ import { groupLabel } from "@/lib/groupLabel";
 import { chem } from "@/components/ui/ChemText";
 import { CATEGORY_THEMES, rangeThemeVars } from "@/lib/categoryTheme";
 import { useSiteText } from "@/components/SiteTextProvider";
+import { productTile } from "@/lib/productTile";
 
 // Every product card wears the aquaculture blue, whatever range the product or
 // the page around it belongs to.
 const CARD_COLOURS = rangeThemeVars(CATEGORY_THEMES.blunova);
 
-const FALLBACK_IMG =
-  "https://images.unsplash.com/photo-1664216294580-079bc527ae49?auto=format&fit=crop&w=600&h=450&q=80";
 
 // The product card for the catalogue, search results and the product page's
 // related rail, and (through components/ui/ProductCard) the homepage's featured row.
@@ -35,7 +34,7 @@ const FALLBACK_IMG =
 // bottom, so the cards of a row line up.
 export default function CatalogueCard({ product }) {
   const t = useSiteText();
-  const image = product.images?.[0] || FALLBACK_IMG;
+  const image = product.images?.[0] || productTile(product);
   const group = groupLabel(product.subcategory?.name || product.category?.name);
 
   return (

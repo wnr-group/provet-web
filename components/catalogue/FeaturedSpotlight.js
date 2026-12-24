@@ -12,6 +12,7 @@ import { useMotionEnv } from "@/components/motion/MotionProvider";
 import { EASE } from "@/lib/motion";
 import SiteImage from "@/components/ui/SiteImage";
 import { useSiteText } from "@/components/SiteTextProvider";
+import { productTile } from "@/lib/productTile";
 
 // The catalogue's featured product, one at a time, in a light card - a lead
 // item presented properly instead of as the first cell of the grid.
@@ -69,7 +70,7 @@ export default function FeaturedSpotlight({ products }) {
                 className="relative h-full w-full"
               >
                 <SiteImage
-                  src={product.images?.[0]}
+                  src={product.images?.[0] || productTile(product)}
                   alt={product.name}
                   sizes="(min-width: 768px) 160px, 144px"
                   className="h-full w-full scale-106 object-cover"
@@ -159,7 +160,7 @@ export default function FeaturedSpotlight({ products }) {
                       i === index ? "ring-2 ring-accent-500" : "opacity-60 ring-1 ring-brand-100 hover:opacity-100"
                     )}
                   >
-                    <SiteImage src={p.images?.[0]} sizes="36px" className="h-full w-full object-contain" />
+                    <SiteImage src={p.images?.[0] || productTile(p)} sizes="36px" className="h-full w-full object-contain" />
                   </button>
                 ))}
               </div>

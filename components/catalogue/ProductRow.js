@@ -5,9 +5,8 @@ import SiteImage from "@/components/ui/SiteImage";
 import { groupLabel } from "@/lib/groupLabel";
 import { chem } from "@/components/ui/ChemText";
 import { getSiteText } from "@/lib/getSiteText";
+import { productTile } from "@/lib/productTile";
 
-const FALLBACK_IMG =
-  "https://images.unsplash.com/photo-1664216294580-079bc527ae49?auto=format&fit=crop&w=200&h=200&q=80";
 
 // The catalogue's list view: one product per row, scannable down a column,
 // the way the animal-health catalogues list products for vets and
@@ -20,7 +19,7 @@ const FALLBACK_IMG =
 // left to the product page.
 export default async function ProductRow({ product }) {
   const t = await getSiteText();
-  const image = product.images?.[0] || FALLBACK_IMG;
+  const image = product.images?.[0] || productTile(product);
   const group = groupLabel(product.subcategory?.name || product.category?.name);
 
   return (
