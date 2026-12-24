@@ -89,13 +89,15 @@ export function ExportOverview({ eyebrow, moreLabel, title, lead, rest, closing,
       </div>
       {stats.length > 0 && <StatRibbon stats={stats} />}
       {photo && (
-        <div className="relative mt-10 h-72 w-full sm:h-[32rem]">
-          <SiteImage src={photo} alt="" sizes="100vw" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="relative mt-10 w-full">
+          <div className="relative h-72 sm:h-[32rem]">
+            <SiteImage src={photo} alt="" sizes="100vw" className="absolute inset-0 h-full w-full object-cover object-[50%_62%]" />
+            {closing && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 hidden h-48 bg-gradient-to-t from-brand-900/95 via-brand-900/60 to-transparent sm:block" />}
+          </div>
+          {/* On the photo, low enough to leave the handshake clear; on phones,
+              where there is no room for that, under it. */}
           {closing && (
-            <>
-              <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-brand-900/85 via-brand-900/25 to-transparent" />
-              <p className="container-page absolute inset-x-0 bottom-0 pb-10 text-balance text-center font-display text-xl font-bold leading-relaxed text-white sm:pb-14 sm:text-3xl sm:leading-relaxed">{closing}</p>
-            </>
+            <p className="container-page py-8 text-balance text-center font-display text-xl font-bold leading-relaxed text-brand-900 sm:absolute sm:inset-x-0 sm:bottom-0 sm:py-4 sm:text-[1.75rem] sm:leading-snug sm:text-white">{closing}</p>
           )}
         </div>
       )}
@@ -119,7 +121,7 @@ export function ExportSpecies({ eyebrow, title, items }) {
             <li key={item.heading} className="relative isolate flex min-h-[28rem] flex-col justify-end overflow-hidden bg-brand-700 p-7 text-white">
               {item.photo && (
                 <>
-                  <SiteImage src={item.photo} alt="" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+                  <SiteImage src={item.photo} alt="" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="absolute inset-0 -z-20 h-full w-full object-cover object-top" />
                   <span
                     aria-hidden="true"
                     className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-900/95 via-brand-900/55 to-transparent"

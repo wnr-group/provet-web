@@ -61,6 +61,7 @@ export default async function ExportPage() {
     <>
       <PageBanner
         variant="immersive"
+        clearPhoto
         eyebrow={t("export.eyebrow")}
         title={hero.title || t("export.title")}
         description={hero.body || undefined}
@@ -68,18 +69,18 @@ export default async function ExportPage() {
         chip={{ value: countryFigure, label: t("export.countries") }}
       />
       <ExportOverview eyebrow={t("export.eyebrow")} moreLabel={t("export.readStory")} stats={stats} {...(intro ? introduction(intro) : { rest: [] })} />
-      {segments && (
-        <ExportSpecies
-          eyebrow={t("export.segmentsEyebrow")}
-          title={segments.title}
-          items={parseHeadedItems(segments.body).map((i) => ({ ...i, photo: segments.config?.gallery?.[i.heading]?.[0] || "" }))}
-        />
-      )}
       {regions.isVisible !== false && (
         <ExportReach
           regions={parseHeadedItems(regions.body)}
           title={regions.title || undefined}
           countryFigure={countryFigure}
+        />
+      )}
+      {segments && (
+        <ExportSpecies
+          eyebrow={t("export.segmentsEyebrow")}
+          title={segments.title}
+          items={parseHeadedItems(segments.body).map((i) => ({ ...i, photo: segments.config?.gallery?.[i.heading]?.[0] || "" }))}
         />
       )}
       <ExportWhy
@@ -94,6 +95,7 @@ export default async function ExportPage() {
           title={connect.title}
           body={connect.body}
           buttonLabel={t("export.connectButton")}
+          email="info@provet.in"
         />
       )}
     </>
