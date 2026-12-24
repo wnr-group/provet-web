@@ -27,6 +27,12 @@ import { getSiteText } from "@/lib/getSiteText";
 
 const PAGE_KEY = "about/core-values";
 
+// The banner photo since replaced by a file in the site, keyed by the address
+// the admin saved. Any other photo is shown as it is.
+const REPLACED_HEROES = {
+  "https://idunefhzkgfcpwqwefbr.supabase.co/storage/v1/object/public/uploads/site/hero-photo-1454179083322-198bb4daae41.jpg": "/content/about/core-values-board.jpg",
+};
+
 // Each value's mark (components/ui/LineMark.js), matched on a word in its
 // name so it follows the admin's copy; a value that matches nothing gets
 // the default pair.
@@ -71,7 +77,7 @@ export default async function CoreValuesPage() {
         crumbs={pageCrumbs(PAGE_KEY, page.title, t)}
         title={page.title}
         description={page.description}
-        image={page.heroImage || DEFAULT_HERO}
+        image={REPLACED_HEROES[page.heroImage] || page.heroImage || DEFAULT_HERO}
       />
 
       {intro?.body && (
