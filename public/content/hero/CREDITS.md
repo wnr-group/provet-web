@@ -12,3 +12,31 @@
 Pexels License: free for commercial use, no attribution required
 (https://www.pexels.com/license/). A banner slide uses it when its background is set to Video in Admin >
 Banners ("Use the ready-made Provet video").
+
+`chicks-video.mp4` is the chick banner video with its first shot re-cut, with more room above
+the chicks, from https://www.pexels.com/video/29824543/ (same license). `lib/data.js` swaps it
+in for the uploaded copy.
+
+`08-vet-consult-barn.jpg` (third banner: vet with two farmers in an enclosed dairy barn) is an
+AI-generated image made with Google Gemini, 1493x640. `lib/data.js` swaps it in for the old photo.
+
+`09-lab-nutritionist.jpg` (second banner: nutritionist testing feed in a lab, Provet logo on the
+coat) is an AI-generated image made with Google Gemini.
+
+`every-process-video-7.mp4` and its poster (last banner): three AI-generated clips supplied by the
+Provet team (lab, warehouse, review meeting), joined into one muted 1920x672 loop.
+
+`10-lab-test-tubes.jpg` (fifth banner: scientist pipetting into test tubes) is an AI-generated
+image made with Google Gemini.
+
+`11-lab-research-team.jpg` (seventh banner: two researchers in a modern lab) is an AI-generated
+image made with Google Gemini.
+
+`mobile/02`, `03`, `05`, `07` and `08` are portrait phone versions of those banner photos, redrawn
+from them with Google Gemini (AI-generated).
+
+`lab-video-v3.mp4` and `poster-lab-video-v3.jpg` (ninth banner) are AI-generated video made with
+Google Gemini, placed beside a blurred still of the same lab to fit the banner.
+
+`mobile/09-lab-video.mp4` and `mobile/09-lab-poster.jpg` are the phone (portrait) version of the
+ninth banner video, AI-generated with Google Gemini.

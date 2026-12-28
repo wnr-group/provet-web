@@ -75,12 +75,23 @@ const subscribeVisibility = (onChange) => {
 };
 const readVisible = () => document.visibilityState === "visible";
 
+// A phone-width screen (below Tailwind's `sm`). The server renders the wide
+// layout; a phone switches over once the page hydrates.
+const PHONE_QUERY = "(max-width: 639px)";
+const subscribePhone = (onChange) => {
+  const query = window.matchMedia(PHONE_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
+const readPhone = () => window.matchMedia(PHONE_QUERY).matches;
+
 export default function Hero({ banners = [], badge = "Trusted by veterinarians nationwide", stats = STATS }) {
   const t = useSiteText();
+  const phone = useSyncExternalStore(subscribePhone, readPhone, () => false);
   const slides = useMemo(
     () =>
       banners.length
-        ? banners
+        ? banners.map((b) => (phone && b.videoMobile ? { ...b, video: b.videoMobile } : b))
         : [
             {
               id: "default",
@@ -92,7 +103,7 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
               ctaLink: "/products",
             },
           ],
-    [banners, t]
+    [banners, t, phone]
   );
 
   const [active, setActive] = useState(0);
@@ -329,10 +340,10 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
                   animate={{ opacity: 1 }}
                   transition={{ opacity: { duration: 1.1, ease: EASE } }}
                 >
-                  <HeroPhoto src={slide.image || HERO_FALLBACK} eager />
+                  <HeroPhoto src={slide.image || HERO_FALLBACK} phone={slide.imageMobile} eager />
                 </motion.div>
               ) : (
-                <HeroPhoto src={slide.image || HERO_FALLBACK} eager />
+                <HeroPhoto src={slide.image || HERO_FALLBACK} phone={slide.imageMobile} eager />
               ))}
             {mountsVideo && (
               <video
@@ -364,6 +375,8 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
                 // flashes black while the video buffers.
                 className={clsx(
                   "absolute inset-0 h-full w-full object-cover transition-opacity duration-700",
+                  // A phone video has its people low in the frame.
+                  phone && slide.videoMobile ? "object-bottom" : FOCUS[slide.video],
                   videoPlaying || (playsOnce && !ended) ? "opacity-100" : "opacity-0"
                 )}
               />
@@ -376,7 +389,7 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
             the crossfade. */}
         {slides.length > 1 && (next.image || !next.video) && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0">
-            <HeroPhoto key={next.id ?? next.image} src={next.image || HERO_FALLBACK} />
+            <HeroPhoto key={next.id ?? next.image} src={next.image || HERO_FALLBACK} phone={next.imageMobile} />
           </div>
         )}
       </motion.div>
@@ -388,7 +401,7 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
           it) grew or shrank as the slides rotated. The content is centred
           inside it and each text block below reserves its maximum number of
           lines, so nothing shifts between slides either. */}
-      <div className="container-page relative flex h-[600px] flex-col justify-center pb-32 sm:h-[620px] sm:pb-36 lg:h-[clamp(600px,70svh,680px)]">
+      <div className="container-page relative flex h-[600px] max-[389px]:h-[660px] max-[339px]:h-[700px] flex-col justify-center pb-32 sm:h-[620px] sm:pb-36 lg:h-[clamp(600px,70svh,680px)]">
         {/* The copy holds still against the drifting image, then fades as the
             section leaves - the parallax reads as depth rather than the text
             sliding off on its own. */}
@@ -416,9 +429,10 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
                 exit={{ opacity: 0, y: -16 }}
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 // One size for every slide, chosen so the longest headline
-                // (about 70 characters) fits three lines; clamped so an
-                // over-long one can't stretch the hero.
-                className="mt-5 line-clamp-3 max-w-2xl font-display text-3xl font-extrabold leading-[1.1] text-white [text-shadow:0_2px_16px_rgba(10,8,30,0.45)] sm:text-4xl"
+                // (about 70 characters) fits three lines, or four on the
+                // narrowest phones; clamped so an over-long one can't
+                // stretch the hero.
+                className="mt-5 line-clamp-4 max-w-2xl font-display text-[1.65rem] sm:line-clamp-3 font-extrabold leading-[1.1] text-white [text-shadow:0_2px_16px_rgba(10,8,30,0.45)] sm:text-4xl"
               >
                 <Typewriter text={slide.title} instant={reduced} />
               </motion.h1>
@@ -428,7 +442,7 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="mt-5 line-clamp-3 max-w-2xl leading-relaxed text-white/90 [text-shadow:0_1px_10px_rgba(10,8,30,0.5)]"
+              className="mt-5 line-clamp-4 sm:line-clamp-3 max-w-2xl leading-relaxed text-white/90 [text-shadow:0_1px_10px_rgba(10,8,30,0.5)]"
             >
               {slide.subtitle}
             </motion.p>
@@ -455,7 +469,7 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
               transition={{ duration: 0.5, delay: 0.28 }}
               // A wrapping row, so two, three or four admin figures all sit
               // evenly rather than into a fixed three-column grid.
-              className="mt-7 flex max-w-lg flex-wrap gap-x-10 gap-y-3 border-t border-white/10 pt-5"
+              className="mt-7 flex max-w-lg flex-wrap gap-x-6 gap-y-3 sm:gap-x-10 border-t border-white/10 pt-5"
             >
               {stats.map(({ value, label }) => (
                 <div key={`${value}-${label}`}>
@@ -561,18 +575,38 @@ function Typewriter({ text = "", instant = false }) {
   );
 }
 
+// Pictures and videos whose subject is off-centre: where a narrower screen
+// crops them, so the people stay in view. (The "Every Process Matters" video
+// and its poster; a file uploaded in their place is simply centred.)
+const FOCUS = {
+  "https://idunefhzkgfcpwqwefbr.supabase.co/storage/v1/object/public/uploads/1798466772908-2f052b887406.jpg": "object-[73%_center] sm:object-right",
+  "https://idunefhzkgfcpwqwefbr.supabase.co/storage/v1/object/public/uploads/1798466774101-c51dd4102550.mp4": "object-[73%_center] sm:object-right",
+};
+
 // One banner photo, filling the hero. `sizes="100vw"` because it spans the
 // viewport; the visible one loads first and at high priority (it is the
 // page's largest paint), the one loaded ahead for the next slide at low.
-function HeroPhoto({ src, eager = false }) {
-  return (
+// `phone` is the slide's portrait picture, shown on phones, if it has one.
+function HeroPhoto({ src, phone, eager = false }) {
+  const photo = (
     <SiteImage
       src={src}
       alt=""
       sizes="100vw"
       eager
       fetchPriority={eager ? "high" : "low"}
-      className="absolute inset-0 h-full w-full object-cover"
+      className={clsx(
+        "absolute inset-0 h-full w-full object-cover",
+        phone ? "object-bottom sm:object-center" : FOCUS[src]
+      )}
     />
+  );
+  if (!phone) return photo;
+  // The breakpoint is Tailwind's `sm`.
+  return (
+    <picture className="absolute inset-0">
+      <source media="(max-width: 639px)" srcSet={phone} />
+      {photo}
+    </picture>
   );
 }

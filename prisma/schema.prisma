@@ -125,6 +125,9 @@ model Banner {
   // image is then its optional poster (empty for none), shown while it loads
   // and instead of it for visitors who prefer reduced motion.
   video     String?
+  // Portrait versions shown on phones; empty shows the wide ones there too.
+  imageMobile String?
+  videoMobile String?
   ctaText   String?
   ctaLink   String?
   order     Int      @default(0)

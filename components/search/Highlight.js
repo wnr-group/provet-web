@@ -21,7 +21,7 @@ export default function Highlight({ text, query }) {
     if (index === -1) break;
     if (index > cursor) parts.push(source.slice(cursor, index));
     parts.push(
-      <mark key={index} className="rounded bg-accent-100 px-0.5 text-accent-700">
+      <mark key={index} className="rounded bg-accent-100 text-accent-700">
         {source.slice(index, index + needle.length)}
       </mark>
     );

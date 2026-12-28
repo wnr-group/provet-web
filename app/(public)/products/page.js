@@ -208,9 +208,9 @@ export default async function Products({ searchParams }) {
                         stagger={0.03}
                         className="grid grid-cols-1 gap-x-4 gap-y-6 min-[480px]:grid-cols-2 md:grid-cols-3 lg:gap-x-5 lg:gap-y-8 xl:grid-cols-4"
                       >
-                        {result.items.map((p) => (
+                        {result.items.map((p, i) => (
                           <RevealItem key={p.id} className="h-full" distance={10} duration={0.35}>
-                            <CatalogueCard product={p} />
+                            <CatalogueCard product={p} eager={i < 4} />
                           </RevealItem>
                         ))}
                       </RevealGroup>
