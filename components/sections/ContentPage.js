@@ -40,6 +40,7 @@ function framedImage(url, variant) {
 // admin saved. Any other photo is shown as it is.
 const REPLACED_HEROES = {
   "https://idunefhzkgfcpwqwefbr.supabase.co/storage/v1/object/public/uploads/site/hero-photo-1764857078450-5c2763876309.jpg": "/content/about/who-we-are-modern-lab.jpg",
+  "/content/resources/why-provet-banner.jpg": "/content/about/why-provet-lab.jpg",
 };
 
 // Per-page layout choices for sections that are drawn in an open, editorial way
