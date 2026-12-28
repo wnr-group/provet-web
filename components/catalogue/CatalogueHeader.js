@@ -10,8 +10,8 @@ import RangeLogo from "@/components/ui/RangeLogo";
 //
 // The copy on the left: the breadcrumb, the range's label as an eyebrow, the
 // title, the intro (the category's own description from the admin, or the
-// catalogue's), the product count and the brochure button. On the right from
-// md: the range's photo (Admin > Categories), or - for the whole catalogue -
+// catalogue's), the product count and the brochure button. On the right (above
+// the copy on phones): the range's photo (Admin > Categories), or - for the whole catalogue -
 // the ranges' photos overlapping. The band takes the range's tint (`tint`,
 // lib/categoryTheme.js).
 //
@@ -82,7 +82,7 @@ export default function CatalogueHeader({ title, description, eyebrow, crumbs, c
         </Reveal>
 
         {photos.length > 0 && (
-          <Reveal mode="mount" delay={0.1} distance={14} className="relative hidden md:block">
+          <Reveal mode="mount" delay={0.1} distance={14} className="relative order-first md:order-none">
             {photos.length === 1 ? (
               <Photo {...photos[0]} className="aspect-[16/11]" />
             ) : (
@@ -106,7 +106,7 @@ export default function CatalogueHeader({ title, description, eyebrow, crumbs, c
 function Photo({ src, alt = "", className }) {
   return (
     <div className={clsx("overflow-hidden rounded-2xl bg-white shadow-[0_24px_48px_-24px_rgba(32,27,75,0.45)]", className)}>
-      <SiteImage src={src} alt={alt} eager sizes="(min-width: 1024px) 520px, 45vw" className="h-full w-full object-cover" />
+      <SiteImage src={src} alt={alt} eager sizes="(min-width: 1024px) 520px, (min-width: 768px) 45vw, 100vw" className="h-full w-full object-cover" />
     </div>
   );
 }

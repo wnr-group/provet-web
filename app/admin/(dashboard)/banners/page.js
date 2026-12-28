@@ -31,6 +31,8 @@ const emptyForm = {
   media: "photo",
   image: "",
   video: "",
+  imageMobile: "",
+  videoMobile: "",
   ctaText: "Explore Products",
   ctaLink: "/products",
   order: 0,
@@ -83,6 +85,8 @@ export default function BannersAdmin() {
       media: b.video ? "video" : "photo",
       image: b.image || "",
       video: b.video || "",
+      imageMobile: b.imageMobile || "",
+      videoMobile: b.videoMobile || "",
       ctaText: b.ctaText || "",
       ctaLink: b.ctaLink || "",
       order: b.order,
@@ -105,7 +109,7 @@ export default function BannersAdmin() {
     // A photo slide saves no video, so switching back to Photo really does
     // take the video off the homepage.
     const { media: _media, ...fields } = form;
-    const payload = { ...fields, video: isVideo ? form.video : "" };
+    const payload = { ...fields, video: isVideo ? form.video : "", videoMobile: isVideo ? form.videoMobile : "" };
     setSaving(true);
     setFormError("");
     try {
@@ -326,15 +330,27 @@ export default function BannersAdmin() {
                   >
                     <ImagePicker value={form.image} onChange={(image) => set({ image })} />
                   </Field>
+                  <Field label="Phone video (optional)" hint="A tall video (9:16) shown on phones instead of the wide one.">
+                    <VideoPicker label="Phone video" value={form.videoMobile} onChange={(videoMobile) => set({ videoMobile })} />
+                  </Field>
+                  <Field label="Phone poster (optional)" hint="A tall picture shown on phones while the video loads.">
+                    <ImagePicker label="Phone poster" value={form.imageMobile} onChange={(imageMobile) => set({ imageMobile })} />
+                  </Field>
                 </div>
               ) : (
-                <div className="mt-4">
+                <div className="mt-4 space-y-5">
                   <Field
                     label="Photo"
                     required
                     hint="A wide landscape photo, at least 1920 x 1080. The left side sits under the text."
                   >
                     <ImagePicker value={form.image} onChange={(image) => set({ image })} />
+                  </Field>
+                  <Field
+                    label="Phone photo (optional)"
+                    hint="A tall photo (2:3) for phones, with the subject in the lower half so the words sit above it."
+                  >
+                    <ImagePicker label="Phone photo" value={form.imageMobile} onChange={(imageMobile) => set({ imageMobile })} />
                   </Field>
                 </div>
               )}

@@ -91,7 +91,7 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
   const slides = useMemo(
     () =>
       banners.length
-        ? banners.map((b) => (phone && PHONE_VIDEOS[b.video] ? { ...b, video: PHONE_VIDEOS[b.video] } : b))
+        ? banners.map((b) => (phone && b.videoMobile ? { ...b, video: b.videoMobile } : b))
         : [
             {
               id: "default",
@@ -340,10 +340,10 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
                   animate={{ opacity: 1 }}
                   transition={{ opacity: { duration: 1.1, ease: EASE } }}
                 >
-                  <HeroPhoto src={slide.image || HERO_FALLBACK} eager />
+                  <HeroPhoto src={slide.image || HERO_FALLBACK} phone={slide.imageMobile} eager />
                 </motion.div>
               ) : (
-                <HeroPhoto src={slide.image || HERO_FALLBACK} eager />
+                <HeroPhoto src={slide.image || HERO_FALLBACK} phone={slide.imageMobile} eager />
               ))}
             {mountsVideo && (
               <video
@@ -375,7 +375,8 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
                 // flashes black while the video buffers.
                 className={clsx(
                   "absolute inset-0 h-full w-full object-cover transition-opacity duration-700",
-                  PHONE_FOCUS[slide.video],
+                  // A phone video has its people low in the frame.
+                  phone && slide.videoMobile ? "object-bottom" : FOCUS[slide.video],
                   videoPlaying || (playsOnce && !ended) ? "opacity-100" : "opacity-0"
                 )}
               />
@@ -388,7 +389,7 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
             the crossfade. */}
         {slides.length > 1 && (next.image || !next.video) && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0">
-            <HeroPhoto key={next.id ?? next.image} src={next.image || HERO_FALLBACK} />
+            <HeroPhoto key={next.id ?? next.image} src={next.image || HERO_FALLBACK} phone={next.imageMobile} />
           </div>
         )}
       </motion.div>
@@ -574,36 +575,19 @@ function Typewriter({ text = "", instant = false }) {
   );
 }
 
-// Photos whose subject is off-centre: where a narrow screen crops them, so the
-// people stay in view.
-const PHONE_FOCUS = {
-  "/content/hero/mobile/09-lab-video.mp4": "object-bottom",
-  "/content/hero/poster-every-process-video.jpg": "object-[73%_center] sm:object-right",
-  "/content/hero/every-process-video-7.mp4": "object-[73%_center] sm:object-right",
-};
-
-// Portrait videos played on phones in place of the wide one.
-const PHONE_VIDEOS = {
-  "/content/hero/lab-video-v3.mp4": "/content/hero/mobile/09-lab-video.mp4",
-};
-
-// Portrait pictures shown on phones in place of the wide photo, made with the
-// people low in the frame so the headline sits above them.
-const PHONE_PHOTOS = {
-  "/content/hero/poster-lab-video-v3.jpg": "/content/hero/mobile/09-lab-poster.jpg",
-  "/content/hero/09-lab-nutritionist.png?full": "/content/hero/mobile/02-lab-nutritionist.png",
-  "/content/hero/08-vet-consult-barn.png": "/content/hero/mobile/03-vet-consult-barn.png",
-  "/content/hero/10-lab-test-tubes.png?full": "/content/hero/mobile/05-lab-test-tubes.png",
-  "/content/hero/11-lab-research-team.png?full": "/content/hero/mobile/07-lab-research-team.png",
-  "https://idunefhzkgfcpwqwefbr.supabase.co/storage/v1/object/public/uploads/1795438786915-e403b8398fbe.png":
-    "/content/hero/mobile/08-shrimp-pond.png",
+// Pictures and videos whose subject is off-centre: where a narrower screen
+// crops them, so the people stay in view. (The "Every Process Matters" video
+// and its poster; a file uploaded in their place is simply centred.)
+const FOCUS = {
+  "https://idunefhzkgfcpwqwefbr.supabase.co/storage/v1/object/public/uploads/1798466772908-2f052b887406.jpg": "object-[73%_center] sm:object-right",
+  "https://idunefhzkgfcpwqwefbr.supabase.co/storage/v1/object/public/uploads/1798466774101-c51dd4102550.mp4": "object-[73%_center] sm:object-right",
 };
 
 // One banner photo, filling the hero. `sizes="100vw"` because it spans the
 // viewport; the visible one loads first and at high priority (it is the
 // page's largest paint), the one loaded ahead for the next slide at low.
-function HeroPhoto({ src, eager = false }) {
-  const phone = PHONE_PHOTOS[src];
+// `phone` is the slide's portrait picture, shown on phones, if it has one.
+function HeroPhoto({ src, phone, eager = false }) {
   const photo = (
     <SiteImage
       src={src}
@@ -613,7 +597,7 @@ function HeroPhoto({ src, eager = false }) {
       fetchPriority={eager ? "high" : "low"}
       className={clsx(
         "absolute inset-0 h-full w-full object-cover",
-        phone ? "object-bottom sm:object-center" : PHONE_FOCUS[src]
+        phone ? "object-bottom sm:object-center" : FOCUS[src]
       )}
     />
   );

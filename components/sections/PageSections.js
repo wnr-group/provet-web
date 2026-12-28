@@ -654,21 +654,21 @@ async function ArticleGrid({ section, items }) {
           {items.length} {items.length === 1 ? "article" : "articles"}
         </p>
       </Enter>
-      <EnterGroup className="mt-7 grid grid-cols-1 gap-x-5 gap-y-7 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-5" stagger={0.07}>
+      <EnterGroup className="mt-7 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5 sm:gap-y-7 md:grid-cols-3 lg:grid-cols-5" stagger={0.07}>
         {items.map((item, i) => {
           const [heading, ...rest] = item.split(/\s*:\s*/);
           const text = rest.join(": ");
           return (
             <EnterItem key={i} preset="spring" className="h-full">
-              <article className="relative isolate flex h-full min-h-72 flex-col overflow-hidden rounded-l-md rounded-r-2xl bg-(--range-text) py-5 pl-7 pr-4 text-white shadow-[8px_14px_24px_-14px_rgba(20,16,60,0.55)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[10px_24px_32px_-16px_rgba(20,16,60,0.6)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+              <article className="relative isolate flex h-full min-h-72 flex-col overflow-hidden rounded-l-md rounded-r-2xl bg-(--range-text) py-5 pl-5 pr-3 sm:pl-7 sm:pr-4 text-white shadow-[8px_14px_24px_-14px_rgba(20,16,60,0.55)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[10px_24px_32px_-16px_rgba(20,16,60,0.6)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
                 {/* The spine, and two soft rings as the cover art. */}
                 <span aria-hidden="true" className="absolute inset-y-0 left-0 -z-10 w-3 border-r border-white/25 bg-black/25" />
                 <span aria-hidden="true" className="absolute -bottom-14 -right-14 -z-10 h-40 w-40 rounded-full border-[18px] border-white/10" />
                 <span aria-hidden="true" className="absolute -bottom-6 -right-6 -z-10 h-20 w-20 rounded-full bg-white/10" />
                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/80">{t("pages.articleLabel")}</p>
                 <span aria-hidden="true" className="mt-3 block h-0.5 w-8 rounded-full bg-white/70" />
-                <h3 className="mt-4 break-words font-display text-lg font-bold leading-snug">{heading}</h3>
-                {text && <p className="mt-2 text-sm leading-relaxed text-white/85">{text}</p>}
+                <h3 className="mt-4 hyphens-auto break-words font-display text-[0.95rem] font-bold leading-snug sm:text-lg">{heading}</h3>
+                {text && <p className="mt-2 text-xs leading-relaxed text-white/85 sm:text-sm">{text}</p>}
                 <p className="mt-auto pt-6 font-display text-sm font-bold tracking-wide text-white/90">{t("pages.brandName")}</p>
               </article>
             </EnterItem>

@@ -32,7 +32,8 @@ const CARD_COLOURS = rangeThemeVars(CATEGORY_THEMES.blunova);
 // white space off the top and bottom, and zoomed 5% past the frame, while the
 // widest wordmark (7% in) keeps a clear margin. The button is pinned to the
 // bottom, so the cards of a row line up.
-export default function CatalogueCard({ product }) {
+// `eager`: a card in view when the page opens, so its picture isn't lazy-loaded.
+export default function CatalogueCard({ product, eager = false }) {
   const t = useSiteText();
   const image = product.images?.[0] || productTile(product);
   const group = groupLabel(product.subcategory?.name || product.category?.name);
@@ -55,6 +56,7 @@ export default function CatalogueCard({ product }) {
           <SiteImage
             src={image}
             alt={product.name}
+            eager={eager}
             sizes="(min-width: 1280px) 250px, (min-width: 768px) 28vw, 44vw"
             className="h-full w-full scale-[1.05] object-cover transition-transform duration-700 ease-out group-hover:scale-[1.09]"
           />
