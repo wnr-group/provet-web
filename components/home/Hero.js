@@ -46,10 +46,12 @@ const VIDEO_MAX_HOLD = 30000;
 // The slide (counting from 0, so the 9th) whose video plays once and then
 // shows its poster image.
 const POSTER_AFTER_PLAY_SLIDE = 8;
-// A video that hasn't started (or has stalled) for this long - a slow
+// A video that hasn't started (or has stopped moving) for this long - a slow
 // connection, a blocked autoplay - gives up and its slide carries on as a
 // photo slide on its poster, so the slider never hangs on a black frame.
 const VIDEO_START_TIMEOUT = 5000;
+// How often a playing video is checked for progress.
+const WATCH_EVERY = 500;
 
 // A connection to spare: the data-saver flag (Chrome/Android) or a 2G/3G
 // link. Read once; it rarely changes while the page is open.
@@ -133,10 +135,8 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
   const fail = useCallback((src) => setFailed((f) => (f.has(src) ? f : new Set(f).add(src))), []);
   const wantsVideo = Boolean(slide.video) && !reduced && !lite && !failed.has(slide.video);
   const mountsVideo = wantsVideo && loaded;
-  // The video now showing (it fades in on its first frame) and whether it is
-  // waiting on the network mid-play.
+  // The video now showing (it fades in on its first frame).
   const [playingSrc, setPlayingSrc] = useState(null);
-  const [stalled, setStalled] = useState(false);
   // The 9th slide's video plays once and then gives way to its poster, which
   // holds for the usual photo time before the slider moves on. It plays again
   // each time the slider comes back to it.
@@ -169,7 +169,6 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
       // keep it running, so they skip this.
       if (slides[i].video && slides[i].video !== slides[activeRef.current].video) {
         setPlayingSrc(null);
-        setStalled(false);
         setEndedSrc(null);
         setFailed((f) => (f.has(slides[i].video) ? new Set([...f].filter((s) => s !== slides[i].video)) : f));
       }
@@ -198,15 +197,6 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [active, rotates, videoTimed, goNext]);
-
-  // The watchdog: a video that hasn't shown a frame, or has stalled, within
-  // VIDEO_START_TIMEOUT of the slide being on screen gives way to its poster.
-  useEffect(() => {
-    if (!wantsVideo || ended || paused || !onScreen || (videoPlaying && !stalled)) return;
-    const src = slide.video;
-    const t = setTimeout(() => fail(src), VIDEO_START_TIMEOUT);
-    return () => clearTimeout(t);
-  }, [wantsVideo, ended, paused, onScreen, videoPlaying, stalled, slide.video, fail]);
 
   // The current slide's video element. A callback ref with a cleanup, not a
   // plain ref: a slide fading out still holds its own <video> for a moment,
@@ -237,6 +227,33 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
     const src = slide.video;
     el.play().catch((err) => err?.name !== "AbortError" && fail(src));
   }, [mountsVideo, ended, slide.video, paused, onScreen, fail]);
+
+  // The watchdog. A video can stop without saying so - the browser pauses it
+  // to save power, the network or the decoder stalls - and a video slide only
+  // moves on when its video ends, so the banner would sit on a frozen frame.
+  // While it should be playing, check that its clock is moving: ask a stopped
+  // one to play again, and after VIDEO_START_TIMEOUT without progress give way
+  // to the poster.
+  useEffect(() => {
+    if (!wantsVideo || ended || paused || !onScreen) return;
+    const src = slide.video;
+    let last = null;
+    let still = 0;
+    const timer = setInterval(() => {
+      const el = videoRef.current;
+      const time = el?.getAttribute("src") === src ? el.currentTime : null;
+      // A finished video is left to its own "ended" handler.
+      if (time !== null && (el.ended || (time > 0 && time !== last))) {
+        last = time;
+        still = 0;
+        return;
+      }
+      still += WATCH_EVERY;
+      if (still >= VIDEO_START_TIMEOUT) fail(src);
+      else if (time !== null && el.paused) el.play().catch(() => {});
+    }, WATCH_EVERY);
+    return () => clearInterval(timer);
+  }, [wantsVideo, ended, paused, onScreen, slide.video, fail]);
 
   // Handlers for the current slide's video only: a fading-out slide's video
   // (whose handlers still carry its old index) must not move the slider on.
@@ -335,9 +352,7 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
                 onPlaying={(e) => {
                   if (!isCurrent()) return;
                   setPlayingSrc(e.currentTarget.getAttribute("src"));
-                  setStalled(false);
                 }}
-                onWaiting={() => isCurrent() && setStalled(true)}
                 onTimeUpdate={onVideoTime}
                 onEnded={(e) => {
                   if (!isCurrent()) return;
