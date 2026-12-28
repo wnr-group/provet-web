@@ -401,11 +401,13 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
           it) grew or shrank as the slides rotated. The content is centred
           inside it and each text block below reserves its maximum number of
           lines, so nothing shifts between slides either. */}
-      <div className="container-page relative flex h-[600px] max-[389px]:h-[660px] max-[339px]:h-[700px] flex-col justify-center pb-32 sm:h-[620px] sm:pb-36 lg:h-[clamp(600px,70svh,680px)]">
+      <div className="container-page relative flex h-[600px] max-[389px]:h-[660px] max-[339px]:h-[700px] flex-col justify-center pb-28 pt-6 sm:pt-0 sm:h-[620px] sm:pb-36 lg:h-[clamp(600px,70svh,680px)]">
         {/* The copy holds still against the drifting image, then fades as the
             section leaves - the parallax reads as depth rather than the text
             sliding off on its own. */}
-        <motion.div className="max-w-2xl" style={flat ? undefined : { opacity: copyFade }}>
+        {/* On phones the words sit at the top and the buttons at the foot,
+            leaving the middle of the picture - where the faces are - clear. */}
+        <motion.div className="flex h-full max-w-2xl flex-col sm:block sm:h-auto" style={flat ? undefined : { opacity: copyFade }}>
           {badge && (
             <motion.span
               initial={{ opacity: 0, y: 12 }}
@@ -452,7 +454,7 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.18 }}
-            className="mt-8 flex flex-wrap gap-3"
+            className="mt-auto flex gap-2 sm:mt-8 sm:flex-wrap sm:gap-3 max-sm:[&>a]:flex-1 max-sm:[&>a]:whitespace-nowrap max-sm:[&>a]:px-3 max-sm:[&>a]:text-[0.8rem]"
           >
             <Link href={slide.ctaLink || "/products"} className="btn-accent">
               {slide.ctaText || t("hero.defaultButton")} <ArrowRight size={16} />
@@ -469,7 +471,9 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
               transition={{ duration: 0.5, delay: 0.28 }}
               // A wrapping row, so two, three or four admin figures all sit
               // evenly rather than into a fixed three-column grid.
-              className="mt-7 flex max-w-lg flex-wrap gap-x-6 gap-y-3 sm:gap-x-10 border-t border-white/10 pt-5"
+              // Left out on phones, where they covered the picture; the
+              // same figures are further down the page.
+              className="mt-7 hidden max-w-lg flex-wrap sm:flex gap-x-6 gap-y-3 sm:gap-x-10 border-t border-white/10 pt-5"
             >
               {stats.map(({ value, label }) => (
                 <div key={`${value}-${label}`}>
