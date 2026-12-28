@@ -43,14 +43,14 @@ export default async function FeatureStrip({ items = DEFAULT_ITEMS, title = "" }
             </Reveal>
           )}
           <RevealGroup
-            className="grid gap-6 md:grid-cols-[repeat(var(--cols),minmax(0,1fr))] md:gap-10"
+            className="grid gap-6 md:grid-cols-[repeat(var(--cols),minmax(0,1fr))] md:gap-5 lg:gap-10"
             style={{ "--cols": features.length }}
             stagger={0.1}
           >
             {features.map(({ icon: Icon, title: heading, desc }) => (
               <RevealItem
                 key={heading}
-                className="group flex items-start gap-4 rounded-2xl border-l-4 border-accent-500 bg-accent-50 p-6 ring-1 ring-accent-100 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-accent-500/20"
+                className="group flex items-start gap-4 md:flex-col lg:flex-row rounded-2xl border-l-4 border-accent-500 bg-accent-50 p-6 ring-1 ring-accent-100 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-accent-500/20"
                 distance={14}
                 duration={0.5}
               >

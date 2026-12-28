@@ -88,7 +88,7 @@ export default async function SearchPage({ searchParams }) {
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center gap-1 font-display text-sm font-semibold text-ink group-hover:text-brand-700">
-                            <Highlight text={item.title} query={query} />
+                            <span><Highlight text={item.title} query={query} /></span>
                             <ArrowUpRight size={14} className="opacity-0 transition group-hover:opacity-100" />
                           </span>
                           {item.excerpt && (
