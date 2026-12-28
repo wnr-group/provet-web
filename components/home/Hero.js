@@ -401,7 +401,7 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
           it) grew or shrank as the slides rotated. The content is centred
           inside it and each text block below reserves its maximum number of
           lines, so nothing shifts between slides either. */}
-      <div className="container-page relative flex h-[600px] max-[389px]:h-[660px] max-[339px]:h-[700px] flex-col justify-center pb-28 pt-6 sm:pt-0 sm:h-[620px] sm:pb-36 lg:h-[clamp(600px,70svh,680px)]">
+      <div className="container-page relative flex h-[600px] max-[389px]:h-[660px] max-[339px]:h-[700px] flex-col justify-center pb-16 pt-14 sm:pt-0 sm:h-[620px] sm:pb-36 lg:h-[clamp(600px,70svh,680px)]">
         {/* The copy holds still against the drifting image, then fades as the
             section leaves - the parallax reads as depth rather than the text
             sliding off on its own. */}
@@ -471,16 +471,15 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
               transition={{ duration: 0.5, delay: 0.28 }}
               // A wrapping row, so two, three or four admin figures all sit
               // evenly rather than into a fixed three-column grid.
-              // Left out on phones, where they covered the picture; the
-              // same figures are further down the page.
-              className="mt-7 hidden max-w-lg flex-wrap sm:flex gap-x-6 gap-y-3 sm:gap-x-10 border-t border-white/10 pt-5"
+              // Small on phones, under the buttons, so they stay off the picture.
+              className="mt-3 flex max-w-lg flex-wrap justify-between gap-x-4 gap-y-2 border-t border-white/10 pt-2 sm:mt-7 sm:justify-start sm:gap-x-10 sm:gap-y-3 sm:pt-5"
             >
               {stats.map(({ value, label }) => (
                 <div key={`${value}-${label}`}>
-                  <dt className="font-display text-2xl font-extrabold text-white">
+                  <dt className="font-display text-lg font-extrabold leading-tight text-white sm:text-2xl sm:leading-8">
                     {value ? <Counter value={value} /> : null}
                   </dt>
-                  <dd className="text-xs text-brand-200">{label}</dd>
+                  <dd className="text-[11px] text-brand-200 sm:text-xs">{label}</dd>
                 </div>
               ))}
             </motion.dl>
@@ -496,7 +495,7 @@ export default function Hero({ banners = [], badge = "Trusted by veterinarians n
         // 2.2.2), and it holds both the rotation and the video - then a dot
         // per slide, the current one filling as its photo time or its video
         // runs.
-        <div className="absolute inset-x-0 bottom-16 z-10 sm:bottom-20">
+        <div className="absolute inset-x-0 bottom-4 z-10 sm:bottom-20">
           <div className="container-page flex items-center gap-3">
             {showsToggle && (
               <button
