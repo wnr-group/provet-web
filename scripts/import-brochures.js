@@ -1,22 +1,24 @@
-// Copies the brochure wording in content/brochures/avinova into the products, so
+// Copies the brochure wording in content/brochures into the products, so
 // it can be edited in Admin > Products. Run once, after this code is deployed:
 // an older site shows the formatting marks as they are.
 //
 //   node scripts/import-brochures.js                    show what would change
 //   node scripts/import-brochures.js --apply            back up, then write
+//   node scripts/import-brochures.js blunova [--apply]  one range only
 //   node scripts/import-brochures.js --restore <file>   put a backup back
 //
 // Only the fields a brochure says something about are written. Because a second
-// run would replace edits made in the admin, --apply refuses once a backup
-// exists, unless --force is given.
+// run would replace edits made in the admin, --apply refuses a range that was
+// imported before (it has a backup), unless --force is given.
 require("dotenv").config();
 const fs = require("node:fs");
 const prisma = require("../lib/prisma");
-const { brochureFor, brochureParts } = require("../lib/brochureText");
+const { brochureFor, brochureParts, brochureSlugs } = require("../lib/brochureText");
 const { toSource } = require("../lib/richText");
 
 const COLUMNS = ["shortDescription", "composition", "uses", "dosage", "packSize", "specifications"];
 const BACKUP = /^brochure-import-backup-.*\.json$/;
+const RANGES = ["avinova", "blunova"];
 
 function changesFor(product) {
   const blocks = brochureFor(product.slug);
@@ -54,15 +56,22 @@ async function main() {
     return;
   }
 
+  const range = RANGES.find((name) => args.includes(name));
+  const wanted = new Set(brochureSlugs(range));
   const products = await prisma.product.findMany({ select, orderBy: { slug: "asc" } });
   const updates = products
+    .filter((product) => wanted.has(product.slug))
     .map((product) => ({ product, data: changesFor(product) }))
     .filter(({ data }) => data && Object.keys(data).length);
   for (const { product, data } of updates) console.log(`${product.slug}: ${Object.keys(data).join(", ")}`);
   console.log(`${updates.length} of ${products.length} products would change.`);
   if (!args.includes("--apply")) return;
 
-  if (!args.includes("--force") && fs.readdirSync(".").some((file) => BACKUP.test(file))) {
+  const imported = fs
+    .readdirSync(".")
+    .filter((file) => BACKUP.test(file))
+    .flatMap((file) => JSON.parse(fs.readFileSync(file, "utf8")));
+  if (!args.includes("--force") && imported.some(({ slug }) => wanted.has(slug))) {
     throw new Error("Already imported (a backup exists). Running again would replace admin edits; add --force to do it anyway.");
   }
   if (!updates.length) return;
