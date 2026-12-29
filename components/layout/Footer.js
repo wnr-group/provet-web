@@ -123,11 +123,22 @@ export default async function Footer() {
       </RevealGroup>
 
       <div className="border-t border-white/10 py-5">
-        <div className="container-page flex flex-col items-center justify-between gap-2 text-xs text-brand-300 sm:flex-row">
+        <div className="container-page flex flex-col flex-wrap items-center justify-between gap-2 text-center text-xs text-brand-300 sm:flex-row">
           <p>
             &copy; {new Date().getFullYear()} {info.companyName || "Provet"}. {t("footer.rights")}
           </p>
           {motto && <p>{motto}.</p>}
+          <p>
+            Powered by{" "}
+            <a
+              href="https://www.wnradvisory.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-white transition-colors hover:text-accent-300"
+            >
+              WnR Groups
+            </a>
+          </p>
         </div>
       </div>
     </footer>
