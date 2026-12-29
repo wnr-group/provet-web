@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import clsx from "clsx";
 import { FlaskConical, ListChecks, PackageCheck, Stethoscope } from "lucide-react";
-import { ProductText } from "@/components/ui/ChemText";
+import { RichText } from "@/components/products/BrochureText";
 
 // The product's long-form fields as one tabbed card, instead of four stacked
 // blocks of text: the reader picks Composition / Uses / Dosage and reads one
@@ -95,7 +95,7 @@ export default function ProductTabs({ fields }) {
         transition={{ duration: 0.3 }}
         className="p-5 text-[15px] leading-relaxed text-ink-soft sm:p-6"
       >
-        <ProductText text={current.value} />
+        <RichText text={current.value} />
       </motion.div>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { stripMarkup } from "@/lib/richText";
 import clsx from "clsx";
 import { ChevronRight, EyeOff, LayoutGrid, FileText, Sparkles, CheckCircle2, Circle } from "lucide-react";
 import CatalogueCard from "@/components/catalogue/CatalogueCard";
@@ -124,7 +125,7 @@ function PageView({ product }) {
         <h3 className="mt-3 break-words font-display text-xl font-extrabold tracking-tight">{product.name}</h3>
         <span aria-hidden="true" className="mt-3 block h-1 w-10 rounded-full bg-accent-400" />
         {product.shortDescription && (
-          <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-brand-100">{product.shortDescription}</p>
+          <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-brand-100">{stripMarkup(product.shortDescription)}</p>
         )}
         <div className="mt-4 flex aspect-[4/3] items-center justify-center rounded-2xl bg-white p-4">
           {image ? (
