@@ -50,3 +50,6 @@ next-env.d.ts
 .claude/
 .agents/
 skills-lock.json
+
+# product text saved before a brochure import
+brochure-import-backup-*.json

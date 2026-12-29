@@ -7,6 +7,8 @@ import { getProductBySlug, getRelatedProducts } from "@/lib/data";
 import Reveal from "@/components/motion/Reveal";
 import ProductGallery from "@/components/products/ProductGallery";
 import ProductSpecs from "@/components/products/ProductSpecs";
+import BrochureText from "@/components/products/BrochureText";
+import { boldName, isMarked, namePattern, parseBrochure, stripMarkup } from "@/lib/richText";
 import CatalogueCard from "@/components/catalogue/CatalogueCard";
 import ProductTabs from "@/components/catalogue/ProductTabs";
 import ProductRail from "@/components/catalogue/ProductRail";
@@ -38,7 +40,7 @@ export async function generateMetadata({ params }) {
   if (!product) return { title: (await getSiteText())("product.notFound") };
   return {
     title: product.name,
-    description: product.shortDescription || product.name,
+    description: stripMarkup(product.shortDescription) || product.name,
   };
 }
 
@@ -52,11 +54,9 @@ export default async function ProductDetail({ params }) {
   // catalogue keep using the product's own image.
   const packshots = packshotsFor(product.slug);
   const images = packshots.length ? packshots : product.images?.length ? product.images : [productTile(product)];
-  const details = DETAIL_FIELDS.filter((field) => product[field.key]).map((field) => ({
-    ...field,
-    title: t(field.title),
-    value: product[field.key],
-  }));
+  const details = DETAIL_FIELDS.map((field) => ({ ...field, title: t(field.title), value: product[field.key] })).filter(
+    (field) => field.value
+  );
   // Siblings from the same (child) subcategory - the closest match. A product
   // filed directly on a category (none should be) falls back to that category.
   const filedUnder = product.childCategory || product.subcategory || product.category;
@@ -173,8 +173,21 @@ export default async function ProductDetail({ params }) {
               <h1 className="mt-4 break-words text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-brand-900 sm:text-4xl lg:text-5xl">
                 <ProductName name={product.name} slug={product.slug} className="h-9 sm:h-11 lg:h-14" sizes="560px" eager />
               </h1>
-              {product.shortDescription && (
-                <p className="mt-4 text-pretty text-lg leading-relaxed text-ink-soft">{chem(product.shortDescription)}</p>
+              {isMarked(product.shortDescription) ? (
+                <div className="mt-4 hyphens-auto text-justify text-lg leading-relaxed text-ink-soft">
+                  <BrochureText blocks={boldName(parseBrochure(product.shortDescription), product.name)} />
+                </div>
+              ) : product.shortDescription && (
+                <p className="mt-4 hyphens-auto text-justify text-lg leading-relaxed text-ink-soft">
+                  {/* The product's name, wherever the text uses it, in bold. */}
+                  {product.shortDescription.split(namePattern(product.name) || /(?!)/).map((part, i) =>
+                    i % 2 ? (
+                      <strong key={i} className="font-semibold text-ink">{part}</strong>
+                    ) : (
+                      <Fragment key={i}>{chem(part)}</Fragment>
+                    )
+                  )}
+                </p>
               )}
 
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
