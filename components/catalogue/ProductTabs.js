@@ -93,7 +93,12 @@ export default function ProductTabs({ fields }) {
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
-        className="p-5 text-[15px] leading-relaxed text-ink-soft sm:p-6"
+        className={clsx(
+          "p-5 text-[15px] leading-relaxed text-ink-soft sm:p-6",
+          // Brochures capitalise their headings differently; these two tabs show
+          // them all the same way.
+          (current.key === "uses" || current.key === "dosage") && "[&_h3]:uppercase [&_h4]:uppercase"
+        )}
       >
         <RichText text={current.value} />
       </motion.div>
