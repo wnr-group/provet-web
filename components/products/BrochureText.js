@@ -4,8 +4,8 @@ import { isMarked, parseBrochure, parseInline } from "@/lib/richText";
 
 // Formatted product text, keeping a brochure's headings, lists, aligned
 // composition rows and tables (see lib/richText.js). It is set in the
-// page's own text font, with the brochure's bold, superscripts and subscripts;
-// its italic is not carried over.
+// page's own text font, with the brochure's bold, italic, superscripts and
+// subscripts.
 
 function inline(nodes) {
   return nodes.map((node, i) => {
@@ -13,7 +13,7 @@ function inline(nodes) {
     const Tag = node.tag;
     const children = inline(node.children);
     if (Tag === "strong") return <Tag key={i} className="font-semibold text-ink">{children}</Tag>;
-    if (Tag === "em") return <Fragment key={i}>{children}</Fragment>;
+    if (Tag === "em") return <Tag key={i} className="italic">{children}</Tag>;
     return <Tag key={i} className="text-[0.7em] leading-none">{children}</Tag>;
   });
 }
