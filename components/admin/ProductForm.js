@@ -363,7 +363,7 @@ export default function ProductForm({ id }) {
             <Field
               label="Short description"
               htmlFor="product-short"
-              hint="Shown on product cards and at the top of the product page. Use **two stars** around words to make them bold."
+              hint="Shown on product cards and at the top of the product page. Use **two stars** around words to make them bold, or *one star* for italic."
               aside={form.shortDescription ? `${form.shortDescription.length} characters` : null}
             >
               <textarea
@@ -376,7 +376,7 @@ export default function ProductForm({ id }) {
             </Field>
           </Card>
 
-          <Card title="Product information" description="Each filled tab appears on the product page; empty ones are left out. Formatting: **bold**, ## heading, - bullet, = name | value, | table | row |, ^{superscript}, _{subscript}.">
+          <Card title="Product information" description="Each filled tab appears on the product page; empty ones are left out. Formatting: **bold**, *italic*, ## heading, - bullet, = name | value, | table | row |, ^{superscript}, _{subscript}.">
             <div className="flex flex-wrap gap-x-1 border-b border-brand-100" role="tablist" aria-label="Product information">
               {DETAIL_FIELDS.map((f) => {
                 const active = f.key === activeDetail.key;
